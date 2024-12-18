@@ -1,0 +1,171 @@
+﻿<dxg:TreeListControl
+    x:Class="PvfCode.Views.BookMark.BookMarkTreeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:bookmark="clr-namespace:PvfCode.Converts.BookMark"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:local="clr-namespace:PvfCode.Views.BookMark"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mvvmservices="clr-namespace:PvfCode.MVVMServices"
+    xmlns:root="clr-namespace:PvfCode"
+    x:Name="treeList"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    BorderBrush="{x:Null}"
+    BorderThickness="0"
+    ItemsSource="{Binding Trees, Mode=OneWay}"
+    Loaded="BookMarkTreeView_Loaded"
+    SelectedItems="{Binding SelectedNodesBindBase, Mode=TwoWay}"
+    SelectionMode="Row"
+    mc:Ignorable="d">
+    <dxmvvm:Interaction.Behaviors>
+        <mvvmservices:TreeListService />
+    </dxmvvm:Interaction.Behaviors>
+    <dxg:TreeListControl.Resources>
+        <bookmark:ConverterBookMarkRowForeBrush x:Key="ConverterBookMarkRowForeBrush" />
+        <DataTemplate x:Key="BookmarkRowTemplate">
+            <StackPanel Name="stackPanel" Orientation="Horizontal">
+                <StackPanel.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                </StackPanel.Resources>
+                <TextBlock Text="{Binding Row.Key, Mode=OneWay}" />
+                <TextBlock
+                    Padding="20,0,0,0"
+                    Foreground="#ababab"
+                    Text="{Binding Row.Value.FilePath, Mode=OneWay}"
+                    Visibility="{Binding Row.Value.IsFile, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            </StackPanel>
+        </DataTemplate>
+    </dxg:TreeListControl.Resources>
+    <dxg:TreeListControl.Columns>
+
+        <dxg:TreeListColumn
+            Name="columnKey"
+            Width="auto"
+            CellDisplayTemplate="{StaticResource BookmarkRowTemplate}"
+            FieldName="Key" />
+        <dxg:TreeListColumn
+            AllowSorting="True"
+            AllowedSortOrders="Ascending"
+            FieldName="Value.Sort"
+            SortIndex="1"
+            SortMode="Default"
+            Visible="False" />
+    </dxg:TreeListControl.Columns>
+
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView
+            x:Name="treeListView"
+            Width="auto"
+            AllowAdvancedHorizontalNavigation="False"
+            AllowAdvancedVerticalNavigation="False"
+            AllowBandMoving="False"
+            AllowBandMultiRow="False"
+            AllowBandResizing="False"
+            AllowBestFit="False"
+            AllowCascadeUpdate="False"
+            AllowChildNodeSourceUpdates="False"
+            AllowColumnFiltering="False"
+            AllowEditing="False"
+            AllowHorizontalScrollingVirtualization="True"
+            AllowTreeIndentScrolling="False"
+            AutoExpandAllNodes="False"
+            AutoWidth="False"
+            ChildNodesSelector="{Binding ChildNodesSelector}"
+            CompactPanelShowMode="CompactMode"
+            FetchSublevelChildrenOnExpand="True"
+            FocusedRow="{Binding SelectedNodeBindgBase, Mode=TwoWay}"
+            HorizontalScrollbarVisibility="Auto"
+            IsDeferredScrolling="False"
+            NavigationStyle="Row"
+            NodeImageSelector="{StaticResource BookMarkTreeNodeImageSelector}"
+            RowAnimationKind="None"
+            RowDoubleClickCommand="{Binding NodeDoubleClickCommand}"
+            ScrollBarAnnotationMode="{x:Null}"
+            ScrollingMode="Smart"
+            ShowCheckboxes="False"
+            ShowColumnHeaders="False"
+            ShowExpandButtons="True"
+            ShowHorizontalLines="False"
+            ShowIndicator="False"
+            ShowNodeImages="True"
+            ShowSelectionRectangle="True"
+            ShowVerticalLines="False"
+            TreeColumnFieldName="Key"
+            TreeDerivationMode="ChildNodesSelector"
+            UseEvenRowBackground="False"
+            VerticalScrollbarVisibility="Auto">
+            <dxg:TreeListView.RowStyle>
+                <Style TargetType="dxg:RowControl">
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Row.Value.CutStatus}" Value="True">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </dxg:TreeListView.RowStyle>
+            <dxb:BarManager.DXContextMenu>
+                <dxb:PopupMenu IsEnabled="{Binding IsPreview, Mode=OneWay, Converter={StaticResource ConverterBoolenToFalse}}">
+                    <dxb:PopupMenu.Items>
+                        <dxb:BarButtonItem
+                            Command="{Binding OnAddBookMarkCommand}"
+                            CommandParameter="false"
+                            Content="{DynamicResource BookMarkEditView_NewFolderButton}"
+                            Glyph="{Binding Source={x:Static root:Res.Instance}, Path=TreeFiles.FolderClosed}" />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnAddBookMarkCommand}"
+                            CommandParameter="true  "
+                            Content="{DynamicResource BookMarkEditView_NewBookMarkButton}"
+                            Glyph="{Binding Source={x:Static root:Res.Instance}, Path=TreeFiles.Script_16x}" />
+                        <dxb:BarItemSeparator />
+
+                        <dxb:BarButtonItem Content="{DynamicResource BookMarkEditView_ExpandAllBookMark}" ItemClick="BarButtonItem_ItemClick" />
+                        <dxb:BarButtonItem Content="{DynamicResource BookMarkEditView_CollapseAllBookMark}" ItemClick="BarButtonItem_ItemClick_1" />
+                        <dxb:BarItemSeparator />
+
+                        <dxb:BarButtonItem
+                            Command="{Binding OnUpCommand}"
+                            Content="{DynamicResource BookMarkEditView_MoveUp}"
+                            Glyph="{DynamicResource GoToUp}"
+                            KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=AltAndUp}" />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnDownCommand}"
+                            Content="{DynamicResource BookMarkEditView_MoveDown}"
+                            Glyph="{DynamicResource GoToDown}"
+                            KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=AltAndDown}" />
+                        <dxb:BarItemSeparator />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnCutCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Cut}"
+                            Glyph="{DynamicResource CutIcon}"
+                            KeyGesture="Ctrl+X" />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnPasteCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Paste}"
+                            Glyph="{DynamicResource PasteIcon}"
+                            IsEnabled="{Binding PasteIsEnabled, Mode=OneWay}"
+                            KeyGesture="Ctrl+V" />
+                        <dxb:BarItemSeparator />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnDeleteSelectedNodesCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Delete}"
+                            Glyph="{DynamicResource Action_Delete}"
+                            KeyGesture="Delete" />
+
+                        <dxb:BarButtonItem
+                            Command="{Binding OnEditBookMarkCommand}"
+                            Content="{DynamicResource BookMarkEditView_Edit}"
+                            Glyph="{DynamicResource EditComment}"
+                            KeyGesture="f2" />
+                    </dxb:PopupMenu.Items>
+                </dxb:PopupMenu>
+            </dxb:BarManager.DXContextMenu>
+        </dxg:TreeListView>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>

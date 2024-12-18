@@ -1,0 +1,112 @@
+﻿<UserControl x:Class="Controls.TextEditorFolder.PreviewControls.TextEditorPreviewAni"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxb="clr-namespace:DevExpress.Xpf.Bars;assembly=DevExpress.Xpf.Core.v23.1"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:local="clr-namespace:Controls.TextEditorFolder.PreviewControls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pvfcode="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    Width="{Binding Source={x:Static pvfcode:AppSetting.Instance}, Path=EditConfig.PreviewAniPanelWidht, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+    Height="{Binding Source={x:Static pvfcode:AppSetting.Instance}, Path=EditConfig.PreviewAniPanelHeight, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+    MinWidth="200"
+    MinHeight="200"
+    Margin="0,0,0,18"
+    BorderBrush="{DynamicResource WindowBackColor}"
+    BorderThickness="0"
+    mc:Ignorable="d">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:EventToCommand Command="{Binding TextEditorPreviewViewModelBase.LoadedCommand}"
+            CommandParameter="{Binding Document.Text}"
+            Event="Loaded" />
+        <dxmvvm:EventToCommand Command="{Binding TextEditorPreviewViewModelBase.OnUninstall2Command}" Event="Unloaded" />
+    </dxmvvm:Interaction.Behaviors>
+    <Grid Name="gridMain">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Background="{DynamicResource PreviewAniUiToolBarBackBrush}">
+
+            <dxb:ToolBarControl HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Panel.ZIndex="1"
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Background="{DynamicResource PreviewAniUiToolBarBackBrush}"
+                ShowDragWidget="True"
+                UseWholeRow="True">
+                <!--  真实坐标  -->
+                <dxb:BarCheckItem Content="{DynamicResource TextEditorPreviewAni_RealCoordinate}"
+                    Glyph="{DynamicResource Location}"
+                    IsChecked="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <!--  详情  -->
+                <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnOpenPreviewAniWindowCommand}"
+                    Content="{DynamicResource TextEditorPreviewAni_Detail}"
+                    ToolTip="{DynamicResource TextEditorPreviewAni_Detail_ToolTip}" />
+                <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnRefreshCommand}"
+                    CommandParameter="{Binding Document.Text}"
+                    Content="{DynamicResource TextEditorPreviewAni_Refresh}"
+                    Glyph="{DynamicResource RefreshIcon}" />
+            </dxb:ToolBarControl>
+        </Grid>
+        <Grid Grid.Row="1" Background="Gray">
+
+            <Canvas Grid.Row="1"
+                MaxWidth="100"
+                MaxHeight="100"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                <Image Canvas.Left="{Binding TextEditorPreviewViewModelBase.Item.Image.ImgFile.X}"
+                    Canvas.Top="{Binding TextEditorPreviewViewModelBase.Item.Image.ImgFile.Y}"
+                    Source="{Binding TextEditorPreviewViewModelBase.Item.ImageSource, Mode=OneWay}"
+                    Stretch="Fill"
+                    Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            </Canvas>
+            <Canvas Grid.Row="1"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                <Image Source="{Binding TextEditorPreviewViewModelBase.Item.ImageSource, Mode=OneWay}"
+                    Stretch="Fill"
+                    Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
+                <!--<Canvas.Background>
+                <ImageBrush ImageSource="{Binding Item.Sprite.ImageSource, Mode=OneWay}" Stretch="Fill" />
+            </Canvas.Background>-->
+            </Canvas>
+            <ProgressBar Grid.Row="1"
+                Height="24"
+                BorderBrush="{x:Null}"
+                BorderThickness="0"
+                Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                IsIndeterminate="True"
+                Style="{StaticResource ProgressVs}"
+                Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+        </Grid>
+
+        <Thumb Grid.RowSpan="2"
+            Width="12"
+            Height="12"
+            Padding="0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Cursor="SizeNWSE"
+            DragCompleted="Thumb_DragCompleted"
+            DragDelta="Thumb_DragDelta"
+            ToolTip="拖动此处改变大小"
+            ToolTipService.InitialShowDelay="50"
+            Visibility="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowAniPreviewPanel, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}">
+            <Thumb.Template>
+                <ControlTemplate>
+                    <Border Padding="0">
+                        <Image Source="{DynamicResource ResizeGripLeftXamlIcon}" />
+                    </Border>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</UserControl>

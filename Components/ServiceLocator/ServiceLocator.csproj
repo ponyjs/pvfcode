@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net6.0-windows;</TargetFrameworks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HL\HL.csproj" />
+    <ProjectReference Include="..\Settings\SettingsModel\SettingsModel.csproj" />
+    <ProjectReference Include="..\Settings\Settings\Settings.csproj" />
+  </ItemGroup>
+
+</Project>

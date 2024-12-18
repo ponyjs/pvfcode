@@ -1,0 +1,49 @@
+﻿@page "/CodeCompletionPage"
+
+<h3>智能提示数据管理</h3>
+<div class="row">
+    <div class="col-12" style="margin-bottom:10px;margin-top:10px;">
+        <Button OnClick="Test" IsAsync="true" Color="Color.Primary">TTeesstt</Button>
+        <Button OnClick="()=> Search(true)" IsAsync="true" Color="Color.Primary">获取所有</Button>
+        <Button OnClick="()=> Search(false)" IsAsync="true" Color="Color.Success">获取待审核</Button>
+    </div>
+
+    <div class="col-12" id="FileTable" style="margin-top:10px;">
+        <Table TItem="PvfCodeApi.Models.Desktop.CodeCompletionData"
+               IsStriped="true"
+               IsBordered="false"
+               ShowSkeleton="true"
+               ShowExtendButtons="true"
+               ShowDeleteButton="true"
+               ShowToolbar="true"
+               ShowRefresh="false"
+               ShowAddButton="false"
+               IsPagination="true"
+               OnQueryAsync="OnQueryAsync"
+               ShowEditButton="true"
+               OnDeleteAsync="DeleteAsync"
+               FixedExtendButtonsColumn="true"
+               @ref="TB"
+               HeaderStyle="TableHeaderStyle.Light">
+            <TableToolbarTemplate>
+                @*<TableToolbarButton TItem="Models.Kpan.ServerGroup" Color="Color.Primary" Text="批量设置到期时间" IsAsync OnClickCallback="@OnSaveEditVipTimeModelArrays" />*@
+            </TableToolbarTemplate>
+            <TableColumns>
+                <TableColumn @bind-Field="@context.Text" />
+                <TableColumn @bind-Field="@context.HaveEndSection" TextEllipsis="true" />
+                <TableColumn @bind-Field="@context.HighlightingType" />
+                <TableColumn @bind-Field="@context.CompleteText" TextEllipsis="true" />
+                <TableColumn @bind-Field="@context.CodeCompletScriptType" />
+
+                <TableColumn @bind-Field="@context.Create" FormatString="yyyy-MM-dd HH:mm:ss" Fixed="true" />
+            </TableColumns>
+            <RowButtonTemplate>
+
+                <TableCellButton Size="Size.ExtraSmall" Color="Color.Primary" Icon="fa fa-edit" Text="审核" OnClick="()=>OnAudit(context)" />
+            </RowButtonTemplate>
+        </Table>
+    </div>
+</div>
+@code {
+
+}

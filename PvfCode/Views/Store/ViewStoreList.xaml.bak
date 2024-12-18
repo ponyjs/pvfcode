@@ -1,0 +1,379 @@
+﻿<UserControl x:Class="Views.Store.ViewStoreList"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Assists="clr-namespace:PvfCode.Controls.AvatarControl"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
+    xmlns:dxmvvm1="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:enums="clr-namespace:PvfCode.Dot.Desktop.Enums;assembly=PvfCode.Dot"
+    xmlns:local="clr-namespace:Views.Store"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pvfcode="clr-namespace:PvfCode;assembly=PvfCode.Services"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:storelist="clr-namespace:PvfCode.Converts.StoreList"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    Margin="10"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    IsEnabled="{Binding IsLoading, Converter={StaticResource ConverterBoolenToFalse}}"
+    mc:Ignorable="d">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm1:EventToCommand Command="{Binding LoadedCommand}" Event="Loaded" />
+        <dxmvvm1:EventToCommand Command="{Binding UnloadedCommand}" Event="Unloaded" />
+    </dxmvvm:Interaction.Behaviors>
+    <UserControl.Resources>
+        <storelist:ConverterStoreDataType x:Key="ConverterStoreDataType" />
+        <ObjectDataProvider x:Key="StoreTypeList"
+            MethodName="GetNames"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:StoreType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <ObjectDataProvider x:Key="ValueStoreTypeList"
+            MethodName="GetValues"
+            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:StoreType" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+        <Style TargetType="{x:Type ListBoxItem}">
+            <!--<Setter Property="Background" Value="Transparent" />-->
+            <Setter Property="Height" Value="65" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="BorderBrush" Value="{x:Null}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <!--<Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#666666" />
+                </Trigger>
+            </Style.Triggers>-->
+        </Style>
+        <DataTemplate x:Key="ListBoxItemTemplate" DataType="{x:Type ListBoxItem}">
+            <Grid ShowGridLines="False">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="auto" />
+                </Grid.ColumnDefinitions>
+
+                <Assists:AvatarControlEx Width="40"
+                    Height="40"
+                    Margin="10,0,0,0"
+                    ImageSource="{Binding Avatar}" />
+                <Grid Grid.Column="1"
+                    Margin="15,0,0,0"
+                    VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center"
+                            FontSize="14"
+                            Text="{Binding Title}" />
+                        <StackPanel Margin="5,0,0,0"
+                            Orientation="Horizontal"
+                            Visibility="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.QueryData.Type, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConverterEnumToVisibility}, ConverterParameter={x:Static enums:StoreType.宏}}">
+                            <TextBlock VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="#ababab"
+                                Text="(" />
+                            <TextBlock VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="#ababab"
+                                Text="{Binding MacroType}" />
+                            <TextBlock VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="#ababab"
+                                Text=")" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1"
+                        MaxWidth="300"
+                        MaxHeight="40"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Foreground="#ababab"
+                        Text="{Binding Description}"
+                        TextWrapping="Wrap" />
+                </Grid>
+                <Grid Grid.Column="2"
+                    Margin="0,0,40,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Column="2"
+                        Margin="0,0,40,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+
+                        <Label Margin="5,0,0,0"
+                            Content="{DynamicResource ViewStoreList_Label_Author}" />
+                        <Label Margin="0,0,0,0"
+                            HorizontalAlignment="Right"
+                            HorizontalContentAlignment="Right"
+                            Content="{Binding NickName}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1"
+                        Grid.Column="2"
+                        Margin="0,0,40,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+
+                        <Label Margin="5,0,0,0"
+                            Content="{DynamicResource ViewStoreList_Label_DownloadCount}"
+                            FontSize="10"
+                            Foreground="#ababab" />
+                        <Label Margin="0,0,0,0"
+                            HorizontalAlignment="Right"
+                            HorizontalContentAlignment="Right"
+                            Content="{Binding DownLoadNumber}"
+                            FontSize="10"
+                            Foreground="#ababab" />
+                    </StackPanel>
+                </Grid>
+
+                <dxb:ToolBarControl Name="rightToolbar"
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    AllowCustomizationMenu="False"
+                    AllowQuickCustomization="False">
+                    <dxb:BarButtonItem Command="{Binding Path=DataContext.OnPreviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Cursor="Hand"
+                        Glyph="{DynamicResource PrintPreview_16x}"
+                        IsVisible="{Binding Path=DataContext.PreviewButtonVisibility, Mode=OneWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        ToolTip="{DynamicResource ViewStoreList_Button_Preview}" />
+                    <dxb:BarButtonItem Command="{Binding Path=DataContext.OnDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Cursor="Hand"
+                        Glyph="{DynamicResource Download_16x}"
+                        ToolTip="{DynamicResource ViewStoreList_Button_Download}" />
+                    <dxb:BarButtonItem Command="{Binding Path=DataContext.OnDeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}"
+                        Cursor="Hand"
+                        Glyph="{DynamicResource Action_Delete}"
+                        IsVisible="{Binding Source={x:Static pvfcode:ServiceCloud.Instance}, Path=IsAdmin, Mode=OneWay}"
+                        ToolTip="{DynamicResource ViewStoreList_Button_Delete}" />
+                </dxb:ToolBarControl>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <!--  //搜索头  -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="auto" />
+
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <!--  数据类型  -->
+            <dxe:ComboBoxEdit EditValue="{Binding QueryData.Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConverterStoreDataType}}"
+                IsEnabled="{Binding IsLoading, Converter={StaticResource ConverterBoolenToFalse}}"
+                IsTextEditable="False">
+                <dxe:ComboBoxEditItem Content="{DynamicResource ViewStoreList_StoreDataType_Bookmark}" />
+                <dxe:ComboBoxEditItem Content="{DynamicResource ViewStoreList_StoreDataType_Macro}" />
+                <dxe:ComboBoxEditItem Content="{DynamicResource ViewStoreList_StoreDataType_FileListComment}" />
+                <dxe:ComboBoxEditItem Content="{DynamicResource ViewStoreList_StoreDataType_ScriptFileTabComment}" />
+                <dxe:ComboBoxEditItem Content="{DynamicResource ViewStoreList_StoreDataType_ItemCodeHover}" />
+            </dxe:ComboBoxEdit>
+            <dxe:ComboBoxEdit Grid.Column="1"
+                MinWidth="300"
+                Margin="5,0,0,0"
+                AllowDefaultButton="False"
+                EditValue="{Binding QueryData.Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                IsEnabled="{Binding IsLoading, Converter={StaticResource ConverterBoolenToFalse}}"
+                NullText="{DynamicResource ViewStoreList_Button_Search}">
+                <dxe:ComboBoxEdit.Style>
+                    <Style TargetType="dxe:ComboBoxEdit">
+                        <Setter Property="dxmvvm:Interaction.BehaviorsTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <ContentControl>
+                                        <dxmvvm1:KeyToCommand Command="{Binding OnRefSourceCommand}" KeyGesture="Enter" />
+                                    </ContentControl>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </dxe:ComboBoxEdit.Style>
+                <dxe:ComboBoxEdit.Buttons>
+                    <dxe:ButtonInfo Command="{Binding OnRefSourceCommand}" GlyphKind="Search" />
+                    <dxe:ButtonInfo GlyphKind="Down" />
+                </dxe:ComboBoxEdit.Buttons>
+            </dxe:ComboBoxEdit>
+            <dxb:ToolBarControl Grid.Column="2"
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False">
+                <dxb:BarButtonItem Command="{Binding OnRefSourceCommand}"
+                    Glyph="{DynamicResource RefreshIcon}"
+                    IsEnabled="{Binding IsLoading, Converter={StaticResource ConverterBoolenToFalse}}" />
+            </dxb:ToolBarControl>
+            <StackPanel Grid.Column="3"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <!--  商店共享设定  -->
+                <dxe:HyperlinkEdit Margin="0,0,10,0"
+                    VerticalAlignment="Center"
+                    AllowAutoNavigate="True"
+                    Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=BarsVm.OnOpenPublicSettingCommand}"
+                    CommandParameter="{DynamicResource ViewGlobalOptions_TreeMenu_Setting_ShareSetting}"
+                    EditValue="{DynamicResource ViewStoreList_Button_UploadMyDataToStore}"
+                    FontSize="13" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="1"
+            Height="1"
+            Margin="0,10,0,10"
+            Background="#ababab" />
+        <!--  书签列表  -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="auto" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <ListBox Name="listBox"
+                    Background="Transparent"
+                    ItemTemplate="{StaticResource ListBoxItemTemplate}"
+                    ItemsSource="{Binding Items.CollectionView}"
+                    SelectedItem="{Binding SelectedItem}" />
+                <Grid VerticalAlignment="Top" Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}, Mode=OneWay}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Label Margin="0,10,0,0"
+                        HorizontalAlignment="Center"
+                        Content="{DynamicResource ViewStoreList_Label_Loading}"
+                        Foreground="Gray" />
+                    <ProgressBar Grid.Row="1"
+                        Height="24"
+                        BorderBrush="{x:Null}"
+                        BorderThickness="0"
+                        Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                        IsIndeterminate="True"
+                        Style="{StaticResource ProgressVs}" />
+                </Grid>
+            </Grid>
+
+            <GridSplitter Grid.Column="1"
+                Width="5"
+                Padding="0"
+                HorizontalAlignment="Stretch" />
+
+            <StackPanel Grid.Column="2"
+                MinWidth="300"
+                Orientation="Vertical">
+                <TextBox Margin="10,0,10,0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    FontSize="20"
+                    IsReadOnly="True"
+                    Text="{Binding ElementName=listBox, Path=SelectedItem.Title}" />
+                <Grid Margin="10,5,10,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+
+                        <Label Content="{DynamicResource ViewStoreList_Label_DownloadCount}" />
+                        <Label Grid.Column="1" Content="{Binding ElementName=listBox, Path=SelectedItem.DownLoadNumber}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1"
+                        Margin="0,0,0,0"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+                        <Button Width="80"
+                            Margin="0,0,5,0"
+                            Command="{Binding OnPreviewCommand}"
+                            Content="{DynamicResource ViewStoreList_Button_Preview}"
+                            ToolTip="{DynamicResource ViewStoreList_Label_PreviewBookmark}"
+                            Visibility="{Binding PreviewButtonVisibility, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
+                        <Button Width="90"
+                            Command="{Binding OnDownCommand}"
+                            Content="{DynamicResource ViewStoreList_Button_Download}" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Height="1"
+                    Margin="10,5,10,5"
+                    Background="Gray" />
+                <Grid Grid.Row="2" Margin="10,0,10,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+                    <Label Content="{DynamicResource ViewStoreList_Label_Description}" FontSize="15" />
+                    <TextBox Grid.Row="1"
+                        MaxWidth="400"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        FontSize="11"
+                        IsReadOnly="True"
+                        Text="{Binding ElementName=listBox, Path=SelectedItem.Description}"
+                        TextWrapping="Wrap" />
+                </Grid>
+                <StackPanel Height="1"
+                    Margin="10,5,10,5"
+                    Background="Gray" />
+                <StackPanel Grid.Row="3"
+                    Margin="10,0,10,0"
+                    Orientation="Horizontal">
+                    <Label Content="{DynamicResource ViewStoreList_Label_Author}" />
+                    <TextBox Background="Transparent"
+                        BorderThickness="0"
+                        IsReadOnly="True"
+                        Text="{Binding ElementName=listBox, Path=SelectedItem.NickName}" />
+                </StackPanel>
+                <StackPanel Grid.Row="4"
+                    Margin="10,0,10,0"
+                    Orientation="Horizontal">
+                    <Label Content="{DynamicResource ViewStoreList_Label_ShareTime}" />
+                    <TextBlock VerticalAlignment="Center" Text="{Binding ElementName=listBox, Path=SelectedItem.Create, StringFormat=yyyy-MM-dd hh:mm:ss}" />
+                </StackPanel>
+                <StackPanel Grid.Row="4"
+                    Margin="10,0,10,0"
+                    Orientation="Horizontal">
+                    <Label Content="{DynamicResource ViewStoreList_Label_UpdateTime}" />
+                    <TextBlock VerticalAlignment="Center" Text="{Binding ElementName=listBox, Path=SelectedItem.UpdateTime, StringFormat=yyyy-MM-dd hh:mm:ss}" />
+                </StackPanel>
+                <StackPanel Grid.Row="5"
+                    Height="1"
+                    Margin="10,5,10,5"
+                    Background="Gray" />
+                <TextBox Grid.Row="6"
+                    MaxWidth="400"
+                    Margin="10,10,10,0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    IsReadOnly="True"
+                    Text="{Binding ElementName=listBox, Path=SelectedItem.DetailedInstructions}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

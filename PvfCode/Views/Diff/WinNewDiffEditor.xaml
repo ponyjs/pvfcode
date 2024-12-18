@@ -1,0 +1,151 @@
+﻿<pvfcode:WindowBase
+    x:Class="PvfCode.Views.Diff.WinNewDiffEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:pvfcode="clr-namespace:PvfCode"
+    xmlns:visualcodeeditors="clr-namespace:PvfCode.Controls.VisualCodeEditors"
+    Title="{DynamicResource WinNewDiffEditor_Title}"
+    Width="1000"
+    Height="800"
+    Padding="0"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    ResizeMode="CanResizeWithGrip"
+    SizeChanged="WinNewDiffEditor_SizeChanged"
+    StateChanged="WinNewDiffEditor_StateChanged">
+    <dx:ThemedWindow.HeaderItems>
+
+        <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
+            <!--  转到下一个差异  -->
+            <dxb:BarButtonItem
+                BarItemDisplayMode="ContentAndGlyph"
+                Command="{Binding OnGoToNextDiffFileCommand}"
+                Content="{DynamicResource WinNewDiffEditor_NextDiffButton}"
+                Glyph="{DynamicResource FindNextIcon}" />
+        </dxb:ToolBarControl>
+    </dx:ThemedWindow.HeaderItems>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid Name="leftGrid" Grid.Column="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
+                    <dxb:BarButtonItem
+                        Command="{Binding SaveDocumentCommand}"
+                        CommandParameter="true"
+                        Content="{DynamicResource common_Save}"
+                        Glyph="{DynamicResource SaveStatusBar}" />
+                </dxb:ToolBarControl>
+                <dxe:ButtonEdit
+                    Name="leftButtonEdit"
+                    Grid.Column="1"
+                    AllowDefaultButton="False"
+                    EditValue="{Binding LeftSource.FilePath, Mode=OneWay}"
+                    IsReadOnly="True"
+                    NullText="{DynamicResource WinNewDiffEditor_LeftFilePathTextBoxNullText}">
+                    <dxe:ButtonEdit.Buttons>
+                        <dxe:ButtonInfo
+                            Command="{Binding LeftDocuemntSelectDiffFileCommand}"
+                            CommandParameter="false"
+                            GlyphKind="Regular"
+                            ToolTip="{DynamicResource WinNewDiffEditor_LeftFilePathBtnName_PvfPack}" />
+
+                        <dxe:ButtonInfo
+                            ButtonKind="Simple"
+                            ClickMode="Press"
+                            Command="{Binding LeftDocuemntSelectDiffFileCommand}"
+                            CommandParameter="true"
+                            ToolTip="{DynamicResource WinNewDiffEditor_LeftFilePathBtnName_Local}">
+                            <dxe:ButtonInfo.Content>
+                                <Image
+                                    Width="16"
+                                    Height="16"
+                                    Source="{DynamicResource GroupSelectCursor_16x}"
+                                    Stretch="Fill" />
+                            </dxe:ButtonInfo.Content>
+                        </dxe:ButtonInfo>
+                    </dxe:ButtonEdit.Buttons>
+                </dxe:ButtonEdit>
+            </Grid>
+
+            <Grid Grid.Column="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
+                    <dxb:BarButtonItem
+                        Command="{Binding SaveDocumentCommand}"
+                        CommandParameter="False"
+                        Content="{DynamicResource common_Save}"
+                        Glyph="{DynamicResource SaveStatusBar}" />
+                </dxb:ToolBarControl>
+                <dxe:ButtonEdit
+                    Grid.Column="1"
+                    AllowDefaultButton="False"
+                    EditValue="{Binding RightSource.FilePath, Mode=OneWay}"
+                    IsReadOnly="True"
+                    NullText="{DynamicResource WinNewDiffEditor_RightFilePathTextBoxNullText}">
+                    <dxe:ButtonEdit.Buttons>
+                        <dxe:ButtonInfo
+                            Command="{Binding RightDocumentSelectDiffFileCommand}"
+                            CommandParameter="false"
+                            GlyphKind="Regular"
+                            ToolTip="{DynamicResource WinNewDiffEditor_RightFilePathBtnName_PvfPack}" />
+                        <dxe:ButtonInfo
+                            ButtonKind="Simple"
+                            ClickMode="Press"
+                            Command="{Binding RightDocumentSelectDiffFileCommand}"
+                            CommandParameter="true"
+                            ToolTip="{DynamicResource WinNewDiffEditor_RightFilePathBtnName_Local}">
+                            <dxe:ButtonInfo.Content>
+                                <Image
+                                    Width="16"
+                                    Height="16"
+                                    Source="{DynamicResource GroupSelectCursor_16x}"
+                                    Stretch="Fill" />
+                            </dxe:ButtonInfo.Content>
+                        </dxe:ButtonInfo>
+                    </dxe:ButtonEdit.Buttons>
+                </dxe:ButtonEdit>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1">
+
+            <Grid Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+                <Label
+                    Margin="0,10,0,0"
+                    HorizontalAlignment="Center"
+                    Content="{DynamicResource WinNewDiffEditor_FirstLoad}"
+                    Foreground="Gray" />
+                <ProgressBar
+                    Grid.Row="1"
+                    Height="24"
+                    BorderBrush="{x:Null}"
+                    BorderThickness="0"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                    IsIndeterminate="True"
+                    Style="{StaticResource ProgressVs}" />
+            </Grid>
+            <visualcodeeditors:VsCodeEditor Language="{Binding Language, Mode=OneWay}" PvfCodeTheme="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=NowThemeType, Mode=OneWay}" />
+        </Grid>
+    </Grid>
+</pvfcode:WindowBase>

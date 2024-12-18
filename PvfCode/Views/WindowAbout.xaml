@@ -1,0 +1,285 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.WindowAbout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm1="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    Title="{DynamicResource WindowAbout_Title}"
+    Width="400"
+    Height="400"
+    Padding="10"
+    ResizeMode="CanResizeWithGrip"
+    SizeToContent="Height"
+    WindowStyle="ToolWindow">
+    <dxmvvm1:Interaction.Behaviors>
+        <dxmvvm1:EventToCommand Command="{Binding LoadedCommand}" Event="Loaded" />
+    </dxmvvm1:Interaction.Behaviors>
+    <Window.Resources>
+        <DataTemplate x:Key="ListBoxTemplate">
+
+            <Grid
+                Width="50"
+                Height="50"
+                ToolTip="{Binding Tooltip, Mode=OneWay}"
+                ToolTipService.InitialShowDelay="50">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+
+                <dx:DXImage
+                    Width="30"
+                    Height="30"
+                    Source="{Binding Photo}"
+                    Stretch="Fill" />
+                <TextBlock
+                    Grid.Row="1"
+                    Width="auto"
+                    Height="auto"
+                    Margin="0,5,0,0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Text="{Binding NickName, Mode=TwoWay}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal">
+            <Label
+                FontSize="32"
+                FontWeight="Bold"
+                Foreground="{DynamicResource TreeLoadingProgressForeground}">
+                pvfUtility - 2022
+            </Label>
+            <dxe:HyperlinkEdit
+                Margin="30,0,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AllowAutoNavigate="True"
+                Command="{Binding CheckAutoUpdaterCommand}"
+                EditValue="{DynamicResource common_CheckUpdate}"
+                FontSize="13" />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Row="1"
+            Margin="0,10,0,0"
+            Orientation="Vertical">
+            <Label VerticalAlignment="Center">@美国的华莱士</Label>
+            <StackPanel Orientation="Horizontal">
+                <Label>Version：</Label>
+                <Label Name="labelVersion" />
+            </StackPanel>
+        </StackPanel>
+
+        <ListBox
+            Name="listLibs"
+            Grid.Row="2"
+            Margin="0,10,0,0">
+            <ListBoxItem>AdamsLairLGPL:SevenZipSharp</ListBoxItem>
+            <ListBoxItem>DiffEditor：Monaco Editor</ListBoxItem>
+            <ListBoxItem>API Code Pack for Microsoft</ListBoxItem>
+            <ListBoxItem>Microsoft.AspNetCore.Hosting</ListBoxItem>
+            <ListBoxItem>WinCopies.WindowsAPICodePack.Shell</ListBoxItem>
+        </ListBox>
+        <StackPanel Grid.Row="3" Margin="0,20,0,0">
+
+            <StackPanel
+                Height="1"
+                Margin="0,0,0,20"
+                Background="Gray" />
+            <StackPanel Orientation="Horizontal">
+
+                <Label
+                    VerticalAlignment="Center"
+                    Content="{DynamicResource WindowAbout_ContributorList}"
+                    FontSize="15"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}" />
+                <Label
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    Content="{DynamicResource WindowAbout_Thanks}"
+                    Foreground="Gray" />
+            </StackPanel>
+            <Grid>
+
+                <Border BorderBrush="{Binding ElementName=listLibs, Path=BorderBrush}" BorderThickness="1">
+                    <ListBox
+                        x:Name="DownLoadListBox"
+                        MinHeight="80"
+                        MaxHeight="300"
+                        ItemTemplate="{StaticResource ListBoxTemplate}"
+                        ItemsSource="{Binding ContributeInfoItems}"
+                        SelectionMode="Single">
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="{x:Type ListBox}">
+
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <WrapPanel
+                                        IsItemsHost="True"
+                                        Orientation="Horizontal"
+                                        ScrollViewer.CanContentScroll="True" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.Style>
+                            <Style TargetType="{x:Type ListBox}">
+                                <Setter Property="BorderBrush" Value="Red" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="ItemContainerStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                        <Border
+                                                            x:Name="Border"
+                                                            Margin="10,3,10,3"
+                                                            VerticalAlignment="Center"
+                                                            BorderBrush="Red"
+                                                            BorderThickness="0"
+                                                            CornerRadius="10">
+                                                            <Label
+                                                                x:Name="LixtBoxItem"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand">
+                                                                <ContentPresenter />
+                                                            </Label>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <!--<Trigger Property="IsSelected" Value="True">
+
+                                                        <Setter TargetName="Border" Property="Background" Value="{DynamicResource TreeSelectedRowBackBrush}" />
+                                                    </Trigger>-->
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource TreeSelectedRowBackBrush}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.Style>
+                    </ListBox>
+                </Border>
+
+                <ProgressBar
+                    Grid.Row="1"
+                    Height="24"
+                    BorderBrush="{x:Null}"
+                    BorderThickness="0"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                    IsIndeterminate="True"
+                    Style="{StaticResource ProgressVs}"
+                    Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            </Grid>
+        </StackPanel>
+        <StackPanel Grid.Row="4" Margin="0,20,0,0">
+
+            <StackPanel
+                Height="1"
+                Margin="0,0,0,20"
+                Background="Gray" />
+            <StackPanel Orientation="Horizontal">
+
+                <Label
+                    VerticalAlignment="Center"
+                    Content="{DynamicResource WindowAbout_SponsorList}"
+                    FontSize="15"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}" />
+            </StackPanel>
+            <Grid>
+
+                <Border BorderBrush="{Binding ElementName=listLibs, Path=BorderBrush}" BorderThickness="1">
+                    <ListBox
+                        MinHeight="80"
+                        MaxHeight="300"
+                        ItemTemplate="{StaticResource ListBoxTemplate}"
+                        ItemsSource="{Binding SponsorItems}"
+                        SelectionMode="Single">
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="{x:Type ListBox}">
+
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <WrapPanel
+                                        IsItemsHost="True"
+                                        Orientation="Horizontal"
+                                        ScrollViewer.CanContentScroll="True" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.Style>
+                            <Style TargetType="{x:Type ListBox}">
+                                <Setter Property="BorderBrush" Value="Red" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="ItemContainerStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                        <Border
+                                                            x:Name="Border"
+                                                            Margin="10,3,10,3"
+                                                            VerticalAlignment="Center"
+                                                            BorderBrush="Red"
+                                                            BorderThickness="0"
+                                                            CornerRadius="10">
+                                                            <Label
+                                                                x:Name="LixtBoxItem"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand">
+                                                                <ContentPresenter />
+                                                            </Label>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <!--<Trigger Property="IsSelected" Value="True">
+
+                                                        <Setter TargetName="Border" Property="Background" Value="{DynamicResource TreeSelectedRowBackBrush}" />
+                                                    </Trigger>-->
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource TreeSelectedRowBackBrush}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.Style>
+                    </ListBox>
+                </Border>
+
+                <ProgressBar
+                    Grid.Row="1"
+                    Height="24"
+                    BorderBrush="{x:Null}"
+                    BorderThickness="0"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                    IsIndeterminate="True"
+                    Style="{StaticResource ProgressVs}"
+                    Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            </Grid>
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>

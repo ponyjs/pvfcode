@@ -1,0 +1,14 @@
+{
+  "version": "2022.08.01",
+  "url": "http://47.102.104.164:5003/d?s=n6oisn",
+  "changelog": "http://47.102.104.164:6888/Updates",
+  "mandatory": {
+    "value": true,
+    "minVersion": "2022.08.01",
+    "mode": 0
+  },
+  "checksum": {
+    "value": "E5F59E50FC91A9E52634FFCB11F32BD37FE0E2F1",
+    "hashingAlgorithm": "SHA1"
+  }
+}

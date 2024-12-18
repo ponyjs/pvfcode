@@ -1,0 +1,708 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.NpcShopEditor.WinNpcShopEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+    xmlns:dxdove="http://schemas.devexpress.com/winfx/2008/xaml/docking/visualelements"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxgt="http://schemas.devexpress.com/winfx/2008/xaml/grid/themekeys"
+    xmlns:dxi="http://schemas.devexpress.com/winfx/2008/xaml/core/internal"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:npcshopeditor="clr-namespace:PvfCode.ViewModels.NpcShopEditor"
+    xmlns:npcshopeditor1="clr-namespace:PvfCode.Views.NpcShopEditor"
+    xmlns:preview="clr-namespace:PvfCode.Views.Preview"
+    xmlns:pvfcode="clr-namespace:PvfCode"
+    xmlns:root="clr-namespace:PvfCode"
+    Title="{Binding Title}"
+    Width="1000"
+    Height="800"
+    Padding="0">
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:EventToCommand Command="{Binding OnLoadedCommand}" Event="Loaded" />
+    </dxmvvm:Interaction.Behaviors>
+    <dx:ThemedWindow.DataContext>
+        <npcshopeditor:NpcShopEditorViewModel />
+    </dx:ThemedWindow.DataContext>
+    <Window.Resources>
+        <SolidColorBrush x:Key="{dxgt:CardViewThemeKey ResourceKey=GroupPanelBackground, IsThemeIndependent=True}" Color="Yellow" />
+        <FontFamily x:Key="IconFontFZKT">Pack://application:,,,/pvfUtility;component/IconFont/FZKTJW.TTF#方正楷体简体</FontFamily>
+
+        <DataTemplate x:Key="NpcShopContentTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <dxe:ButtonEdit
+                        Name="TEXTNpcShopSearchKeyword"
+                        Width="200"
+                        Margin="10"
+                        HorizontalAlignment="Right"
+                        AllowDefaultButton="False"
+                        Background="#06080f"
+                        BorderBrush="#807253"
+                        CaretBrush="White"
+                        Foreground="White"
+                        NullText="输入物品名称查找"
+                        NullTextForeground="Gray"
+                        Text="{Binding Path=DataContext.NpcShopSearchKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <dxe:ButtonEdit.Buttons>
+                            <dxe:ButtonInfo Foreground="White" GlyphKind="Search" />
+                            <dxe:ButtonInfo
+                                Command="{Binding Path=DataContext. OnClearNpcShopSearchKeywordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Foreground="White"
+                                GlyphKind="Cancel" />
+                        </dxe:ButtonEdit.Buttons>
+                    </dxe:ButtonEdit>
+                </Grid>
+                <dxg:GridControl
+                    Grid.Row="1"
+                    AllowInitiallyFocusedRow="False"
+                    AutoGenerateColumns="AddNew"
+                    Background="Transparent"
+                    CurrentItem="{Binding CurrentItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    EnableSmartColumnsGeneration="True"
+                    ItemsSource="{Binding Items.CollectionView}"
+                    SelectedItems="{Binding SelectedItems, Mode=TwoWay}"
+                    SelectionMode="Row"
+                    ShowBorder="False">
+                    <dxg:GridControl.Resources>
+                        <Style x:Key="{dxgt:TableViewThemeKey ResourceKey=SearchPanelContentTemplate, IsThemeIndependent=true}" TargetType="{x:Type ContentControl}">
+                            <Setter Property="dx:FocusHelper2.Focusable" Value="False" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate>
+                                        <StackPanel Orientation="Vertical">
+                                            <StackPanel Background="Red" Orientation="Horizontal">
+                                                <dxg:GridSearchControl
+                                                    x:Name="PART_SearchControl"
+                                                    Width="{dxi:ThemeResource {dxgt:TableViewThemeKey ResourceKey=SearchPanelWidth}}"
+                                                    HorizontalAlignment="Left"
+                                                    View="{Binding Path=(dxg:GridControl.CurrentView), RelativeSource={RelativeSource TemplatedParent}}">
+                                                    <dxg:GridSearchControl.Margin>
+                                                        <Binding ElementName="PART_SearchControl" Path="GroupPanelShown">
+                                                            <Binding.Converter>
+                                                                <dx:BoolToObjectConverter FalseValue="{DynamicResource {dxgt:TableViewThemeKey ResourceKey=SearchPanelWithoutGroupedPanelMargin}}" TrueValue="{DynamicResource {dxgt:TableViewThemeKey ResourceKey=SearchPanelWithGroupedPanelMargin}}" />
+                                                            </Binding.Converter>
+                                                        </Binding>
+                                                    </dxg:GridSearchControl.Margin>
+                                                </dxg:GridSearchControl>
+                                                <dx:SimpleButton Margin="0,10,0,12">
+                                                    <dx:SimpleButton.Content>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image
+                                                                Width="16"
+                                                                Height="16"
+                                                                Source="pack://application:,,,/DevExpress.Images.v23.1;component/DevAV/Actions/About_16x16.png" />
+                                                            <TextBlock Text=" Справка" />
+                                                        </StackPanel>
+                                                    </dx:SimpleButton.Content>
+                                                </dx:SimpleButton>
+                                            </StackPanel>
+                                            <Border
+                                                x:Name="PART_SearchPanelBorderBottom"
+                                                BorderBrush="{dxi:ThemeResource {dxgt:TableViewThemeKey ResourceKey=SearchPanelBorderBottomBrush}}"
+                                                BorderThickness="0,0,0,1">
+                                                <Border.Visibility>
+                                                    <Binding ElementName="PART_SearchControl" Path="GroupPanelShown">
+                                                        <Binding.Converter>
+                                                            <dx:BoolToVisibilityInverseConverter />
+                                                        </Binding.Converter>
+                                                    </Binding>
+                                                </Border.Visibility>
+                                            </Border>
+                                        </StackPanel>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <Style TargetType="{x:Type dxg:GridCard}">
+                            <Setter Property="BorderBrush" Value="{x:Null}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="dxg:GridCard">
+                                        <ContentControl
+                                            x:Name="card"
+                                            Margin="0"
+                                            Padding="0"
+                                            AllowDrop="True">
+                                            <Grid
+                                                Width="36"
+                                                Height="36"
+                                                Margin="0">
+                                                <Image
+                                                    x:Name="imageBack"
+                                                    Width="36"
+                                                    Height="36"
+                                                    Source="/Images/Pngs/NpcShop/57.png" />
+                                                <dx:DXImage
+                                                    Width="30"
+                                                    Height="30"
+                                                    Source="{Binding Row.ImageSource}" />
+
+                                                <!--  封装效果  -->
+                                                <Image
+                                                    x:Name="imageSealingMark"
+                                                    Width="32"
+                                                    Height="32"
+                                                    Opacity="1" />
+                                                <Image
+                                                    x:Name="imageSelected"
+                                                    Width="36"
+                                                    Height="36"
+                                                    Opacity="1" />
+                                                <!--  封装边框  -->
+                                                <Image
+                                                    x:Name="imageBorder"
+                                                    Width="31"
+                                                    Height="31"
+                                                    Source="/Images/Pngs/NpcShop/ImageBorder.png" />
+                                                <dxe:FlyoutControl
+                                                    x:Name="flyoutControl"
+                                                    Padding="0"
+                                                    Background="Transparent"
+                                                    BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                    BorderThickness="0"
+                                                    FlowDirection="LeftToRight"
+                                                    PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                                    StaysOpen="True">
+
+                                                    <Border
+                                                        BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                        BorderThickness="0"
+                                                        Focusable="False">
+                                                        <preview:PreviewPvfItemControl x:Name="previewControl" />
+                                                    </Border>
+                                                    <dxe:FlyoutControl.Style>
+                                                        <Style TargetType="dxe:FlyoutControl">
+                                                            <Setter Property="Settings">
+                                                                <Setter.Value>
+                                                                    <dxe:FlyoutSettings Placement="Top" ShowIndicator="False" />
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Setter Property="IsOpen" Value="False" />
+                                                            <Setter Property="HorizontalOffset" Value="60" />
+                                                        </Style>
+                                                    </dxe:FlyoutControl.Style>
+                                                </dxe:FlyoutControl>
+                                            </Grid>
+                                        </ContentControl>
+                                        <ControlTemplate.Triggers>
+
+                                            <EventTrigger RoutedEvent="Control.MouseEnter">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                            <DiscreteBooleanKeyFrame KeyTime="0:0:0.5" Value="True" />
+                                                        </BooleanAnimationUsingKeyFrames>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+
+                                            <EventTrigger RoutedEvent="Control.MouseLeave">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                            <DiscreteBooleanKeyFrame KeyTime="0:0:0.05" Value="False" />
+                                                        </BooleanAnimationUsingKeyFrames>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                            <Trigger SourceName="flyoutControl" Property="IsOpen" Value="True">
+                                                <Setter TargetName="previewControl" Property="ContentEx" Value="{Binding Row.PreviewBase}" />
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding Row.EquIsSealing}" Value="True">
+                                                <Setter TargetName="imageSealingMark" Property="Source" Value="{Binding Source={x:Static pvfcode:Res.Instance}, Path=ImageSealingMark}" />
+                                                <Setter TargetName="imageSealingMark" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="imageBorder" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Row.EquIsSealing}" Value="False">
+                                                <Setter TargetName="imageSealingMark" Property="Source" Value="{Binding Source={x:Static pvfcode:Res.Instance}, Path=ImageSealingMark}" />
+                                                <Setter TargetName="imageSealingMark" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="imageBorder" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+
+                                            <Trigger Property="IsMouseOver" Value="False">
+                                                <Setter TargetName="imageBack" Property="Source" Value="/Images/Pngs/NpcShop/57.png" />
+                                            </Trigger>
+
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="imageSelected" Property="Source" Value="{Binding Source={x:Static pvfcode:Res.Instance}, Path=ItemImageSourceSelected}" />
+                                            </Trigger>
+
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter TargetName="imageSelected" Property="Source" Value="{Binding Source={x:Static pvfcode:Res.Instance}, Path=ItemImageSourceSelected}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                        <Style TargetType="dxe:SearchControl">
+                            <Setter Property="Background" Value="Red" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate>
+                                        <Label>asdf</Label>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </dxg:GridControl.Resources>
+                    <dxg:GridControl.Columns>
+                        <dxg:GridColumn FieldName="ItemName" Visible="False" />
+                    </dxg:GridControl.Columns>
+                    <dxg:GridControl.View>
+                        <dxg:CardView
+                            Name="View"
+                            AllowDragDrop="True"
+                            AllowDrop="False"
+                            CardLayout="Rows"
+                            CardMargin="0"
+                            DragDropHintTemplate="{StaticResource NpcShopDragDropHintTemplate}"
+                            IsColumnChooserVisible="False"
+                            NavigationStyle="Row"
+                            SearchColumns="ItemName"
+                            SearchPanelAllowFilter="True"
+                            SearchPanelHighlightResults="True"
+                            SearchPanelNullText="输入物品名称查找"
+                            SearchString="{Binding Path=DataContext.NpcShopSearchKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource AncestorType=Window}}"
+                            SeparatorThickness="0"
+                            ShowCardExpandButton="False"
+                            ShowColumnHeaders="False"
+                            ShowDragDropHint="True"
+                            ShowFilterPanelMode="Never"
+                            ShowGroupPanel="False"
+                            ShowGroupedColumns="False"
+                            ShowSearchPanelMode="Never"
+                            ShowSelectionRectangle="True"
+                            ShowTargetInfoInDragDropHint="True">
+                            <dxmvvm:Interaction.Behaviors>
+                                <dxmvvm:EventToCommand
+                                    Command="{Binding Path=DataContext.DragRecordOverCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    EventName="DragRecordOver"
+                                    PassEventArgsToCommand="True" />
+                                <dxmvvm:EventToCommand
+                                    Command="{Binding Path=DataContext.ShopPageDropRecordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    EventName="DropRecord"
+                                    PassEventArgsToCommand="True" />
+                            </dxmvvm:Interaction.Behaviors>
+                            <dxb:BarManager.DXContextMenu>
+                                <dxb:PopupMenu>
+                                    <dxb:PopupMenu.Items>
+
+                                        <dxb:BarButtonItem
+                                            Command="{Binding OnRemoveItemsCommand}"
+                                            Content="移除物品(设定为-1)"
+                                            Glyph="{DynamicResource Action_Delete}"
+                                            KeyGesture="Delete" />
+                                        <dxb:BarItemSeparator />
+
+                                        <dxb:BarButtonItem
+                                            Command="{Binding OnDeleteItemsCommand}"
+                                            Content="删除物品"
+                                            Glyph="{DynamicResource Action_Delete}"
+                                            KeyGesture="Ctrl +Delete" />
+                                        <dxb:BarItemSeparator />
+
+                                        <dxb:BarButtonItem
+                                            Command="{Binding OnAddPageLineCommand}"
+                                            Content="添加行"
+                                            Glyph="{DynamicResource AddClassIcon}"
+                                            KeyGesture="Ctrl +n" />
+                                    </dxb:PopupMenu.Items>
+                                </dxb:PopupMenu>
+                            </dxb:BarManager.DXContextMenu>
+                        </dxg:CardView>
+                    </dxg:GridControl.View>
+                </dxg:GridControl>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+    <dxb:BarManager>
+
+        <dxb:BarManager.Bars>
+            <dxb:Bar
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Caption="File"
+                IsMainMenu="False"
+                ShowDragWidget="True">
+                <dxb:BarEditItem
+                    Content="选择商店："
+                    EditValue="{Binding CurrentNpcShop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    IsEnabled="{Binding ShopIsOpen, Converter={StaticResource ConverterBoolenToFalse}}">
+                    <dxb:BarEditItem.EditStyle>
+                        <Style TargetType="dxe:AutoSuggestEdit">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Height" Value="21" />
+                            <Setter Property="MinWidth" Value="200" />
+                            <Setter Property="PopupHighlightedTextCriteria" Value="StartsWith" />
+                            <Setter Property="AcceptValueOnPopupContentSelectionChanged" Value="True" />
+                            <Setter Property="AllowPopupTextHighlighting" Value="True" />
+                            <Setter Property="ImmediatePopup" Value="True" />
+                            <Setter Property="NullText" Value="输入：商店ID 商店名 文件名 查找 " />
+                            <Setter Property="ItemTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Label Content="{Binding NpcName}" Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.NowEditorHighlightingColorOption.String}" />
+                                            <Label
+                                                Margin="5,0,0,0"
+                                                Content="{Binding File.ItemCode}"
+                                                Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.NowEditorHighlightingColorOption.Digits}" />
+                                            <Label Margin="5,0,0,0" Content="{Binding File.ShortName}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="dxmvvm:Interaction.BehaviorsTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <ItemsControl>
+                                            <dxmvvm:EventToCommand
+                                                Command="{Binding FindNpsShopQuerySubmittedCommand}"
+                                                EventArgsConverter="{StaticResource EventArgsConverterSenderAndArgs}"
+                                                EventName="QuerySubmitted" />
+                                            <dxmvvm:EventToCommand
+                                                Command="{Binding FindNpcShopSuggestionChosenCommand}"
+                                                EventName="SuggestionChosen"
+                                                PassEventArgsToCommand="True" />
+                                        </ItemsControl>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </dxb:BarEditItem.EditStyle>
+                    <dxb:BarEditItem.EditSettings>
+                        <dxe:AutoSuggestEditSettings IsTextEditable="True" ItemsSource="{Binding NpcShopList}" />
+                    </dxb:BarEditItem.EditSettings>
+                </dxb:BarEditItem>
+                <dxb:BarItemSeparator />
+
+                <dxb:BarButtonItem
+                    Command="{Binding OnSaveShopCommand}"
+                    Content="编译"
+                    Glyph="{DynamicResource Save_16x}"
+                    IsEnabled="{Binding ShopIsOpen}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem
+                    Command="{Binding OnCloseShopCommand}"
+                    Content="关闭商店"
+                    Glyph="{DynamicResource Close_red_16x}"
+                    IsEnabled="{Binding ShopIsOpen}" />
+                <dxb:BarItemSeparator />
+            </dxb:Bar>
+        </dxb:BarManager.Bars>
+
+        <!--  主区域  -->
+
+        <dxdo:DockLayoutManager
+            x:Name="DemoDockContainer"
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Margin="0,0,0,3"
+            DisposeOnWindowClosing="False"
+            DockingStyle="VS2010"
+            FloatingDocumentContainer="Default"
+            FloatingMode="Desktop"
+            ShowFloatWindowsInTaskbar="True">
+
+            <dxdo:LayoutGroup Name="Root">
+                <dxdo:LayoutGroup ItemWidth="3*" Orientation="Vertical">
+                    <dxdo:LayoutGroup ItemHeight="3*">
+                        <!--  文件资源管理器  -->
+                        <dxdo:LayoutGroup
+                            ClosingBehavior="HideToClosedPanelsCollection"
+                            IsEnabled="{Binding ShopIsOpen}"
+                            ItemWidth="2*"
+                            Orientation="Vertical">
+
+                            <dxdo:LayoutPanel
+                                Padding="0"
+                                Caption="装备列表"
+                                ItemHeight="*">
+                                <Grid>
+                                    <npcshopeditor1:NpcShopItemListControlEx
+                                        x:Name="equGrid"
+                                        ItemsSource="{Binding EquItems.CollectionView}"
+                                        Type="Equ" />
+                                </Grid>
+                            </dxdo:LayoutPanel>
+                            <dxdo:LayoutPanel
+                                Padding="0"
+                                Caption="道具列表"
+                                ItemHeight="*">
+                                <Grid>
+                                    <npcshopeditor1:NpcShopItemListControlEx
+                                        x:Name="stkGrid"
+                                        ItemsSource="{Binding StkItems.CollectionView}"
+                                        Type="Stk" />
+                                </Grid>
+                            </dxdo:LayoutPanel>
+                        </dxdo:LayoutGroup>
+                        <!--  文档区域  -->
+                        <dxdo:LayoutGroup
+                            dxdo:FloatGroup.SizeToContent="WidthAndHeight"
+                            DestroyOnClosingChildren="False"
+                            ItemWidth="3*"
+                            Orientation="Vertical"
+                            ShowCaption="false">
+                            <dxdo:LayoutPanel
+                                Caption="设计区"
+                                ItemHeight="3*"
+                                ShowCaption="False">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <dxb:BarContainerControl IsEnabled="{Binding ShopIsOpen}">
+
+                                        <dxb:ToolBarControl
+                                            AllowCollapse="False"
+                                            AllowCustomizationMenu="False"
+                                            AllowHide="False"
+                                            AllowQuickCustomization="False"
+                                            AllowRemove="False"
+                                            BarItemHorizontalIndent="0"
+                                            ShowDragWidget="True"
+                                            UseWholeRow="True">
+                                            <dxb:BarButtonItem
+                                                BarItemDisplayMode="ContentAndGlyph"
+                                                Command="{Binding OnAddPageCommand}"
+                                                Content="添加页"
+                                                Glyph="{DynamicResource AddLayoutItem}"
+                                                KeyGesture="Ctrl+o" />
+                                            <dxb:BarItemSeparator />
+                                            <dxb:BarButtonItem
+                                                BarItemDisplayMode="ContentAndGlyph"
+                                                Command="{Binding OnMoveLeftPageCommand}"
+                                                Content="向左移动页"
+                                                Glyph="{DynamicResource BackwardsIcon}" />
+                                            <dxb:BarButtonItem
+                                                BarItemDisplayMode="ContentAndGlyph"
+                                                Command="{Binding OnMoveRightPageCommand}"
+                                                Content="向右移动页"
+                                                Glyph="{DynamicResource ForwardsIcon}" />
+                                            <dxb:BarButtonItem
+                                                Command="{Binding TestCommand}"
+                                                Content="Test"
+                                                IsVisible="False" />
+                                        </dxb:ToolBarControl>
+                                    </dxb:BarContainerControl>
+
+                                    <ContentControl
+                                        Grid.Row="1"
+                                        FontFamily="{StaticResource IconFontFZKT}"
+                                        FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}"
+                                        IsEnabled="{Binding ShopIsOpen}"
+                                        Visibility="Visible">
+
+                                        <Grid Background="Gray">
+
+                                            <Grid
+                                                Width="310"
+                                                Height="453"
+                                                Background="#171d28"
+                                                Opacity="0.95">
+
+                                                <Border>
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="auto" />
+                                                            <RowDefinition />
+                                                        </Grid.RowDefinitions>
+
+                                                        <!--  标题栏  -->
+
+                                                        <Border BorderBrush="#65552d" BorderThickness="2.5">
+                                                            <Grid>
+
+                                                                <Grid
+                                                                    Name="gridHeader"
+                                                                    Width="310"
+                                                                    Height="21">
+                                                                    <Image Source="/Images/Pngs/NpcShop/46.png" Stretch="Fill" />
+                                                                    <Image Source="/Images/Pngs/NpcShop/47.png" Stretch="Fill" />
+
+                                                                    <Label
+                                                                        HorizontalAlignment="Center"
+                                                                        VerticalAlignment="Center"
+                                                                        Content="{Binding NpcName}"
+                                                                        FontWeight="Bold"
+                                                                        Foreground="White" />
+                                                                </Grid>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <Border
+                                                            Grid.Row="1"
+                                                            BorderBrush="#46372f"
+                                                            BorderThickness="1,0,1,1"
+                                                            CornerRadius="0,0,3,3">
+                                                            <Border
+                                                                Grid.Row="1"
+                                                                BorderBrush="#65552d"
+                                                                BorderThickness="2.5,0,2.5,2.5"
+                                                                CornerRadius="0,0,3,3">
+                                                                <Grid>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="auto" />
+                                                                        <RowDefinition Height="*" />
+                                                                    </Grid.RowDefinitions>
+                                                                    <Border
+                                                                        Width="280"
+                                                                        Margin="0,5,0,0"
+                                                                        BorderBrush="Black"
+                                                                        BorderThickness="0">
+
+                                                                        <Image
+                                                                            Height="60"
+                                                                            Source="/Images/Pngs/NpcShop/NpcShopHeader.png"
+                                                                            Stretch="Fill" />
+                                                                    </Border>
+                                                                    <TabControl
+                                                                        Grid.Row="1"
+                                                                        Margin="15,10,15,64"
+                                                                        ContentTemplate="{StaticResource NpcShopContentTemplate}"
+                                                                        ItemsSource="{Binding Pages.CollectionView}"
+                                                                        SelectedItem="{Binding CurrentPage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                        Style="{StaticResource NpcShopTabControlStyle}">
+                                                                        <TabControl.Resources>
+
+                                                                            <Style TargetType="TabItem">
+                                                                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                                                <Setter Property="Template">
+                                                                                    <Setter.Value>
+                                                                                        <ControlTemplate TargetType="TabItem">
+
+                                                                                            <Grid Width="67" Height="20">
+
+                                                                                                <Image
+                                                                                                    Name="img"
+                                                                                                    Width="67"
+                                                                                                    Height="20" />
+                                                                                                <Grid>
+                                                                                                    <Grid.ColumnDefinitions>
+                                                                                                        <ColumnDefinition Width="*" />
+                                                                                                        <ColumnDefinition Width="auto" />
+                                                                                                    </Grid.ColumnDefinitions>
+                                                                                                    <TextBlock
+                                                                                                        HorizontalAlignment="Center"
+                                                                                                        VerticalAlignment="Center"
+                                                                                                        Foreground="#c7b185"
+                                                                                                        Text="{Binding Title}" />
+                                                                                                    <dx:SimpleButton
+                                                                                                        Grid.Column="1"
+                                                                                                        Width="10"
+                                                                                                        Height="10"
+                                                                                                        Margin="0,0,3,0"
+                                                                                                        HorizontalAlignment="Right"
+                                                                                                        Background="Transparent"
+                                                                                                        BorderThickness="0"
+                                                                                                        Command="{Binding Path=DataContext.OnDeletePageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                                        CommandParameter="{Binding}"
+                                                                                                        Glyph="{DynamicResource Close}"
+                                                                                                        ToolTip="删除当前页"
+                                                                                                        ToolTipService.InitialShowDelay="50" />
+                                                                                                </Grid>
+                                                                                            </Grid>
+
+                                                                                            <ControlTemplate.Triggers>
+                                                                                                <Trigger Property="IsMouseOver" Value="False">
+                                                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/86.png" />
+                                                                                                </Trigger>
+                                                                                                <Trigger Property="IsSelected" Value="True">
+                                                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/88.png" />
+                                                                                                </Trigger>
+                                                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/87.png" />
+                                                                                                </Trigger>
+                                                                                            </ControlTemplate.Triggers>
+                                                                                        </ControlTemplate>
+                                                                                    </Setter.Value>
+                                                                                </Setter>
+                                                                            </Style>
+                                                                        </TabControl.Resources>
+                                                                    </TabControl>
+                                                                </Grid>
+                                                            </Border>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                                <Image
+                                                    Width="39"
+                                                    Height="39"
+                                                    Margin="-5,-10,0,0"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="top"
+                                                    Source="/Images/Pngs/NpcShop/48.png"
+                                                    Stretch="Fill" />
+                                                <dxe:HyperlinkEdit
+                                                    Margin="0,0,10,10"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Bottom"
+                                                    AllowAutoNavigate="True"
+                                                    EditValue="赞助商 xxx.qq.com"
+                                                    FontFamily="微软雅黑"
+                                                    NavigationUrl="https://www.baidu.com" />
+                                            </Grid>
+                                        </Grid>
+                                    </ContentControl>
+                                </Grid>
+                            </dxdo:LayoutPanel>
+
+                            <dxdo:LayoutPanel Caption="输出">
+                                <StackPanel Margin="10">
+
+                                    <Label Foreground="Gray">小提示：拖动物品即可改变物品顺序</Label>
+                                    <Label Foreground="Gray">小提示：物品列表支持多选后拖入到商店页</Label>
+                                    <Label Foreground="Gray">小提示：Ctrl+鼠标左键单点多选</Label>
+                                    <Label Foreground="Gray">小提示：Shift+鼠标左键区域多选</Label>
+                                </StackPanel>
+                            </dxdo:LayoutPanel>
+                        </dxdo:LayoutGroup>
+                        <!--  属性区域  -->
+                        <dxdo:LayoutGroup
+                            IsEnabled="{Binding ShopIsOpen}"
+                            ItemWidth="*"
+                            Orientation="Vertical">
+                            <!--  贴图列表  -->
+                            <dxdo:LayoutPanel
+                                Padding="0"
+                                Caption="商店属性"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                ItemHeight="*">
+                                <StackPanel Margin="4,10,4,0">
+                                    <controls:EditBox Caption="页标题：" Value="{Binding CurrentPage.Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <!--<controls:EditBox Caption="NpcId：" Value="{Binding NpcId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />-->
+                                </StackPanel>
+                            </dxdo:LayoutPanel>
+                            <dxdo:LayoutPanel
+                                Padding="0"
+                                Caption="物品属性"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                ItemHeight="*">
+                                <StackPanel Margin="4,10,4,0">
+                                    <controls:EditBox Caption="物品ID：" Value="{Binding CurrentPage.CurrentItem.ItemCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <controls:EditBox Caption="物品名：" Value="{Binding CurrentPage.CurrentItem.ItemName, Mode=OneWay}" />
+                                </StackPanel>
+                            </dxdo:LayoutPanel>
+                        </dxdo:LayoutGroup>
+                    </dxdo:LayoutGroup>
+                </dxdo:LayoutGroup>
+            </dxdo:LayoutGroup>
+        </dxdo:DockLayoutManager>
+    </dxb:BarManager>
+</dx:ThemedWindow>

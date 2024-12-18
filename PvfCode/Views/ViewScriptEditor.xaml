@@ -1,0 +1,22 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.ViewScriptEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    Title="{Binding Title}"
+    Width="1000"
+    Height="800"
+    Padding="0"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}">
+
+    <Grid>
+        <texteditorfolder:TextEditorBase
+            AllowCompletion="False"
+            AllowFolding="False"
+            ContentMargin="10,0,0,0"
+            Document="{Binding Document, Mode=TwoWay}"
+            IsReadOnly="{Binding IsReadOnly}" />
+    </Grid>
+</dx:ThemedWindow>

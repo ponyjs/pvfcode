@@ -1,0 +1,156 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.WinFindNpk"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:viewmodels="clr-namespace:PvfCode.ViewModels"
+    Title="NPK查询器"
+    Width="1000"
+    Height="800">
+    <Window.DataContext>
+        <viewmodels:WinFindNpkViewModel />
+    </Window.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <dxe:ButtonEdit AllowDefaultButton="False" Text="{Binding Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            <dxe:ButtonEdit.Buttons>
+                <dxe:ButtonInfo Command="{Binding OnFindCommand}" GlyphKind="Search" />
+            </dxe:ButtonEdit.Buttons>
+        </dxe:ButtonEdit>
+
+        <dxg:GridControl
+            Name="gridMonster"
+            Grid.Row="1"
+            Margin="0,1,0,0"
+            CurrentItem="{Binding SelectedItem, Mode=TwoWay}"
+            ItemsSource="{Binding Items.CollectionView}"
+            SelectedItem="{Binding SelectedItem2, Mode=TwoWay}"
+            SelectedItems="{Binding SelectedItems, Mode=TwoWay}"
+            SelectionMode="Row">
+            <dxg:GridControl.Columns>
+                <dxg:GridColumn
+                    Width="*"
+                    MinWidth="140"
+                    FieldName="ImageFileName"
+                    Header="Img名"
+                    HorizontalHeaderContentAlignment="Center"
+                    ShowAllTableValuesInCheckedFilterPopup="False"
+                    ShowAllTableValuesInFilterPopup="False">
+                    <dxg:GridColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Row.ImageFileName, Mode=OneWay}" />
+                        </DataTemplate>
+                    </dxg:GridColumn.CellTemplate>
+                </dxg:GridColumn>
+                <dxg:GridColumn
+                    Width="*"
+                    MinWidth="140"
+                    FieldName="ImagePath"
+                    Header="完整路径"
+                    HorizontalHeaderContentAlignment="Center"
+                    ShowAllTableValuesInCheckedFilterPopup="False"
+                    ShowAllTableValuesInFilterPopup="False">
+                    <dxg:GridColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Row.ImagePath, Mode=OneWay}" />
+                        </DataTemplate>
+                    </dxg:GridColumn.CellTemplate>
+                </dxg:GridColumn>
+                <dxg:GridColumn
+                    Width="auto"
+                    MinWidth="140"
+                    FieldName="ImagePath"
+                    Header="贴图数量"
+                    HorizontalHeaderContentAlignment="Center"
+                    ShowAllTableValuesInCheckedFilterPopup="False"
+                    ShowAllTableValuesInFilterPopup="False">
+                    <dxg:GridColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Row.ImgFile.Count, Mode=OneWay}" />
+                        </DataTemplate>
+                    </dxg:GridColumn.CellTemplate>
+                </dxg:GridColumn>
+                <dxg:GridColumn
+                    Width="*"
+                    MinWidth="140"
+                    FieldName="NpkFileName"
+                    Header="Npk文件名"
+                    HorizontalHeaderContentAlignment="Center"
+                    ShowAllTableValuesInCheckedFilterPopup="False"
+                    ShowAllTableValuesInFilterPopup="False">
+                    <dxg:GridColumn.CellTemplate>
+                        <DataTemplate>
+                            <dxe:HyperlinkEdit
+                                Padding="0,0,15,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                AllowAutoNavigate="False"
+                                Command="{Binding Row.OnGoToNpkFileCommand}"
+                                EditValue="{Binding Row.NpkFileName, Mode=OneWay}"
+                                ToolTip="{Binding Row.NpkFilePath, Mode=OneWay}" />
+                            <!--<TextBox Text="{Binding Row.NpkFileName, Mode=OneWay}" />-->
+                        </DataTemplate>
+                    </dxg:GridColumn.CellTemplate>
+                </dxg:GridColumn>
+            </dxg:GridControl.Columns>
+            <dxg:GridControl.View>
+                <dxg:TableView
+                    AllowBandMoving="False"
+                    AllowBandMultiRow="False"
+                    AllowBandResizing="False"
+                    AllowBestFit="False"
+                    AllowCascadeUpdate="False"
+                    AllowColumnFiltering="False"
+                    AllowColumnMoving="False"
+                    AllowEditing="True"
+                    AllowHorizontalScrollingVirtualization="True"
+                    EnableSelectedRowAppearance="True"
+                    HorizontalScrollbarVisibility="Auto"
+                    NavigationStyle="Row"
+                    ScrollBarAnnotationMode="Selected,FocusedRow,Custom "
+                    ScrollingMode="Smart"
+                    ShowAutoFilterRow="False"
+                    ShowBandsInCustomizationForm="False"
+                    ShowBandsPanel="False"
+                    ShowColumnHeaders="True"
+                    ShowDataNavigator="False"
+                    ShowEmptyText="False"
+                    ShowFilterPanelMode="Never"
+                    ShowGroupPanel="False"
+                    ShowHorizontalLines="True"
+                    ShowIndicator="True"
+                    ShowSearchPanelMode="Default"
+                    ShowSelectionRectangle="True"
+                    ShowVerticalLines="True"
+                    UseEvenRowBackground="False"
+                    VerticalScrollbarVisibility="Auto">
+
+                    <dxb:BarManager.DXContextMenu>
+                        <dxb:PopupMenu>
+                            <dxb:PopupMenu.Items>
+
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnDeleteSelectedMonsterCommand}"
+                                    Content="复制"
+                                    Glyph="{DynamicResource Action_Delete}"
+                                    KeyGesture="Delete" />
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnCopyMonsterDropToTextCommand}"
+                                    CommandParameter="{Binding ElementName=gridMonster, Path=SelectedItems, Mode=OneWay}"
+                                    Content="复制选中掉落为文本 支持多选"
+                                    Glyph="{DynamicResource CopyIcon}"
+                                    KeyGesture="Ctrl+C" />
+                            </dxb:PopupMenu.Items>
+                        </dxb:PopupMenu>
+                    </dxb:BarManager.DXContextMenu>
+                </dxg:TableView>
+            </dxg:GridControl.View>
+        </dxg:GridControl>
+    </Grid>
+</dx:ThemedWindow>

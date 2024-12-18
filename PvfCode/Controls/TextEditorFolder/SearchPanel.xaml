@@ -1,0 +1,412 @@
+﻿<UserControl
+    x:Class="PvfCode.Controls.TextEditorFolder.SearchPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:enums="clr-namespace:PvfCode.ViewModels.DocumentFolder.SearchViewModels.Enums"
+    xmlns:local="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:texteditorfolder="clr-namespace:Controls.TextEditorFolder"
+    Name="searchControl"
+    d:DesignHeight="450"
+    d:DesignWidth="900"
+    Loaded="SearchPanel_Loaded"
+    Unloaded="searchControl_Unloaded"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <ControlTemplate x:Key="PopupTemplate">
+            <TextBlock>asdgdfg4dfg4dfg48</TextBlock>
+        </ControlTemplate>
+    </UserControl.Resources>
+
+    <Grid
+        Name="gridMain"
+        Width="380"
+        Height="auto"
+        Background="{DynamicResource WindowBackColor}"
+        DataContext="{Binding ElementName=searchControl, Path=DataContext}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <!--  在查找和替换之间切换  -->
+        <dx:SimpleButton
+            Name="switchReplace"
+            Grid.Row="0"
+            Grid.Column="0"
+            Width="30"
+            Background="Transparent"
+            BorderBrush="{x:Null}"
+            BorderThickness="0"
+            ButtonKind="Toggle"
+            ClickMode="Press"
+            GlyphHeight="16"
+            GlyphWidth="16"
+            IsChecked="{Binding ShowReplacePanel, Mode=TwoWay}"
+            ToolTip="{DynamicResource DocumentTextEditor_SearchPanel_ToggleFindAndReplaceMode}">
+            <dx:SimpleButton.Style>
+                <Style TargetType="dx:SimpleButton">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ShowReplacePanel}" Value="true">
+                            <Setter Property="Glyph" Value="{DynamicResource CollapseUpSearchPanel}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ShowReplacePanel}" Value="false">
+                            <Setter Property="Glyph" Value="{DynamicResource ExpandSearchPanel}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </dx:SimpleButton.Style>
+        </dx:SimpleButton>
+
+        <!--  查找行  -->
+        <dxe:AutoSuggestEdit
+            Name="findKeywordText"
+            Grid.Column="1"
+            Padding="0"
+            AcceptsReturn="False"
+            AcceptsTab="True"
+            AllowDefaultButton="False"
+            EditValue="{Binding Config.FindKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            ImmediatePopup="{Binding ImmediatePopup}"
+            IsPopupOpen="{Binding IsPopupOpen}"
+            ItemsSource="{Binding Source={x:Static root:AppCore.EditorSearchKeywordLog}}"
+            KeyDown="ComboBoxEdit_KeyDown"
+            NullText="{DynamicResource DocumentTextEditor_SearchPanel_NullText}"
+            PopupTemplate="{StaticResource PopupTemplate}"
+            PreviewKeyDown="findKeywordText_PreviewKeyDown"
+            QuerySubmitted="{DXEvent Handler='FindKeywordText_QuerySubmitted(@sender,@args)'}"
+            TextWrapping="Wrap"
+            ValidateOnTextInput="False">
+            <dxmvvm:Interaction.Behaviors>
+                <!--  这里为什么不适用MVVM的Enter? 因为如果出现信息框再按下回车就会一直循环  -->
+                <!--<dxmvvm:KeyToCommand Command="{Binding OnFindMainCommand}" KeyGesture="Enter" />-->
+                <dxmvvm:KeyToCommand
+                    Command="{Binding OnAppedLineCommand}"
+                    CommandParameter="false"
+                    KeyGesture="Ctrl + Enter" />
+            </dxmvvm:Interaction.Behaviors>
+            <dxe:AutoSuggestEdit.Style>
+                <Style TargetType="dxe:AutoSuggestEdit">
+                    <Setter Property="BorderTemplate">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ContentControl}">
+                                <Border
+                                    x:Name="border"
+                                    Background="{DynamicResource EditorFindKeyWordTextBoxBackBrush}"
+                                    BorderBrush="{DynamicResource EditorFindKeyWordTextBoxBorderBrush}"
+                                    BorderThickness="1">
+
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                        <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                        <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                    </Trigger>
+                                    <Trigger Property="IsFocused" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                        <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver}" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding Path=ExistFind}" Value="False">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxErrorBorderBrush}" />
+                                        <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource EditorFindKeyWordTextBoxErrorBorderBrush}" />
+                                        <Setter TargetName="border" Property="BorderThickness" Value="2" />
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </dxe:AutoSuggestEdit.Style>
+            <dxe:AutoSuggestEdit.Buttons>
+                <!--  查找按钮  -->
+                <dxe:ButtonInfo Command="{Binding OnFindMainCommand}" ToolTip="{DynamicResource DocumentTextEditor_SearchPanel_FindButtonToolTip}">
+                    <dxe:ButtonInfo.Content>
+                        <Image
+                            Width="16"
+                            Height="16"
+                            Source="{DynamicResource SearchIcon}"
+                            Stretch="Fill" />
+                    </dxe:ButtonInfo.Content>
+                </dxe:ButtonInfo>
+                <!--  查找记录  -->
+                <dxe:ButtonInfo
+                    GlyphKind="Down"
+                    IsDefaultButton="True"
+                    ToolTip="{DynamicResource DocumentTextEditor_SearchPanel_FindLogs}" />
+            </dxe:AutoSuggestEdit.Buttons>
+        </dxe:AutoSuggestEdit>
+        <dxb:ToolBarControl
+            Grid.Column="2"
+            Margin="5,0,0,0"
+            AllowCustomizationMenu="False"
+            AllowQuickCustomization="False">
+            <dxb:BarSplitButtonItem
+                Name="searchButton"
+                Command="{Binding OnFindMainCommand}"
+                GlyphSize="Small">
+                <dxb:BarSplitButtonItem.PopupControl>
+                    <dxb:PopupMenu>
+                        <!--  查找下一个  -->
+                        <dxb:BarButtonItem
+                            Name="btnFindNext"
+                            Command="{Binding OnFindCommand}"
+                            CommandParameter="{x:Static enums:SearchType.Next}"
+                            Content="{DynamicResource DocumentTextEditor_SearchPanel_FindNext}"
+                            Glyph="{DynamicResource FindNextIcon}"
+                            KeyGesture="F1" />
+                        <!--  查找上一个  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnFindCommand}"
+                            CommandParameter="{x:Static enums:SearchType.Previous}"
+                            Content="{DynamicResource DocumentTextEditor_SearchPanel_FindPrevious}"
+                            Glyph="{DynamicResource FindPreviousIcon}"
+                            KeyGesture="shift+F1" />
+                        <dxb:BarItemSeparator />
+                        <!--  查找全部  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnFindCommand}"
+                            CommandParameter="{x:Static enums:SearchType.All}"
+                            Content="{DynamicResource DocumentTextEditor_SearchPanel_FindAll}"
+                            Glyph="{DynamicResource SearchIcon}" />
+                        <dxb:BarItemSeparator />
+                    </dxb:PopupMenu>
+                </dxb:BarSplitButtonItem.PopupControl>
+
+                <dxb:BarSplitButtonItem.Style>
+                    <Style TargetType="dxb:BarSplitButtonItem">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Config.SearchType}" Value="{x:Static enums:SearchType.Next}">
+                                <Setter Property="Glyph" Value="{DynamicResource FindNextIcon}" />
+                                <Setter Property="ToolTip" Value="{DynamicResource DocumentTextEditor_SearchPanel_FindNextToolTip}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Config.SearchType}" Value="{x:Static enums:SearchType.Previous}">
+                                <Setter Property="Glyph" Value="{DynamicResource FindPreviousIcon}" />
+                                <Setter Property="ToolTip" Value="{DynamicResource DocumentTextEditor_SearchPanel_FindPreviousToolTip}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Config.SearchType}" Value="{x:Static enums:SearchType.All}">
+                                <Setter Property="Glyph" Value="{DynamicResource SearchIcon}" />
+                                <Setter Property="ToolTip" Value="{DynamicResource DocumentTextEditor_SearchPanel_FindAllToolTip}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </dxb:BarSplitButtonItem.Style>
+            </dxb:BarSplitButtonItem>
+            <dxb:BarButtonItem
+                Margin="10,0,0,0"
+                Command="{Binding OnShowSearchPanelCommand}"
+                CommandParameter="false"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_Close}"
+                Glyph="{DynamicResource Close}"
+                GlyphSize="Medium"
+                KeyGesture="esc" />
+        </dxb:ToolBarControl>
+
+        <!--  替换行  -->
+        <dxe:AutoSuggestEdit
+            Name="replaceKeywordTextBox"
+            Grid.Row="1"
+            Grid.Column="1"
+            Margin="0,8,0,0"
+            Padding="0"
+            AcceptsReturn="False"
+            AcceptsTab="True"
+            AllowDefaultButton="True"
+            EditValue="{Binding Config.ReplaceKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            ItemsSource="{Binding Source={x:Static root:AppCore.EditorReplaceKeywordLog}}"
+            KeyDown="ComboBoxEdit_KeyDown_1"
+            NullText="{DynamicResource DocumentTextEditor_SearchPanel_ReplaceNullText}"
+            PreviewKeyDown="findKeywordText_PreviewKeyDown"
+            TextWrapping="Wrap"
+            Visibility="{Binding ShowReplacePanel, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}">
+            <dxmvvm:Interaction.Behaviors>
+                <!--  这里为什么不适用MVVM的Enter? 因为如果出现信息框再按下回车就会一直循环  -->
+                <!--<dxmvvm:KeyToCommand Command="{Binding OnFindMainCommand}" KeyGesture="Enter" />-->
+                <dxmvvm:KeyToCommand
+                    Command="{Binding OnAppedLineCommand}"
+                    CommandParameter="true"
+                    KeyGesture="Ctrl + Enter" />
+            </dxmvvm:Interaction.Behaviors>
+        </dxe:AutoSuggestEdit>
+        <dxb:ToolBarControl
+            Grid.Row="1"
+            Grid.Column="2"
+            Margin="5,8,0,0"
+            AllowCustomizationMenu="False"
+            AllowQuickCustomization="False"
+            Visibility="{Binding ShowReplacePanel, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}">
+
+            <dxb:BarButtonItem
+                Margin="0,0,0,0"
+                Command="{Binding OnReplaceCommand}"
+                CommandParameter="false"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_ReplaceNext}"
+                Cursor="Hand"
+                Glyph="{DynamicResource QuickReplaceXamlIcon}"
+                GlyphSize="Medium"
+                KeyGesture="Alt+R" />
+
+            <dxb:BarButtonItem
+                Margin="0,0,0,0"
+                Command="{Binding OnReplaceCommand}"
+                CommandParameter="true"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_ReplaceAll}"
+                Cursor="Hand"
+                Glyph="{DynamicResource ReplaceAllXamlIcon}"
+                GlyphSize="Medium"
+                KeyGesture="Alt+A" />
+        </dxb:ToolBarControl>
+        <!--  选项行  -->
+
+        <dxb:ToolBarControl
+            Grid.Row="2"
+            Grid.Column="1"
+            Grid.ColumnSpan="3"
+            Margin="0,12,0,0"
+            AllowCustomizationMenu="False"
+            AllowQuickCustomization="False">
+            <dxb:ToolBarControl.Resources>
+                <Style TargetType="dxb:BarCheckItem">
+                    <Style.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource EditorSearchPanelSettingBorderBrush}" />
+                            <Setter Property="BorderThickness" Value="2.3" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </dxb:ToolBarControl.Resources>
+            <!--  区分大小写  -->
+            <dxb:BarCheckItem
+                Margin="0,0,5,0"
+                CommandParameter="false"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_FindOptions_CaseSensitive}"
+                Cursor="Hand"
+                Glyph="{DynamicResource CaseSensitiveXamlIcon}"
+                GlyphSize="Medium"
+                IsChecked="{Binding Config.CaseSensitive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                KeyGesture="Alt+C" />
+            <!--  全词匹配  -->
+            <dxb:BarCheckItem
+                Margin="0,0,5,0"
+                CommandParameter="false"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_FindOptions_WholeWords}"
+                Cursor="Hand"
+                Glyph="{DynamicResource WholeWordMatchXamlIcon}"
+                GlyphSize="Medium"
+                IsChecked="{Binding Config.WholeWordMatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                KeyGesture="Alt+W" />
+            <!--  使用正则表达式  -->
+            <dxb:BarCheckItem
+                Margin="0,0,5,0"
+                CommandParameter="false"
+                Content="{DynamicResource DocumentTextEditor_SearchPanel_FindOptions_UseRegex}"
+                Cursor="Hand"
+                Glyph="{DynamicResource RegularExpressionXamlIcon}"
+                GlyphSize="Medium"
+                IsChecked="{Binding Config.RegularExpression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                KeyGesture="Alt+E" />
+            <!--  搜索或替换时 转换为繁体中文  -->
+            <dxb:BarCheckItem
+                Margin="0,0,5,0"
+                Content="TW"
+                Foreground="{DynamicResource SearchPanelTWCheckBoxForeBrush}"
+                IsChecked="{Binding Config.KeywordConvertTW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                ToolTip="{DynamicResource DocumentTextEditor_SearchPanel_FindOptions_ConvertToTraditionalChinese}" />
+            <!--  名称代码转换器 勾选此项后 输入物品名称即可搜索文档内的代码！  -->
+            <dxb:BarCheckItem
+                Margin="0,0,5,0"
+                Content="Na"
+                Foreground="{DynamicResource SearchPanelTWCheckBoxForeBrush}"
+                IsChecked="{Binding Config.NameConvertCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                ToolTip="{DynamicResource DocumentTextEditor_SearchPanel_FindOptions_NameCodeConverter}" />
+            <dxb:BarEditItem
+                BorderBrush="{x:Null}"
+                BorderThickness="0"
+                EditValue="{Binding Config.SourceType, Mode=TwoWay}">
+                <dxb:BarEditItem.EditStyle>
+                    <Style TargetType="dxe:ComboBoxEdit">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Height" Value="21" />
+                        <Setter Property="BorderBrush" Value="{x:Null}" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="ShowBorder" Value="False" />
+                        <Setter Property="FontFamily" Value="微软雅黑" />
+                    </Style>
+                </dxb:BarEditItem.EditStyle>
+                <dxb:BarEditItem.EditSettings>
+                    <dxe:ComboBoxEditSettings IsTextEditable="False" ItemsSource="{Binding Source={StaticResource KeyEditorSearchPanelSourceType}}" />
+                </dxb:BarEditItem.EditSettings>
+            </dxb:BarEditItem>
+        </dxb:ToolBarControl>
+        <StackPanel
+            Grid.Row="2"
+            Grid.Column="2"
+            Margin="0,0,5,0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Orientation="Horizontal"
+            Visibility="{Binding Config.SourceType, Mode=OneWay, Converter={StaticResource ConverterSearchResultNumVisibility}}">
+            <Label Content="查找到：" Foreground="Gray" />
+            <Label Content="{Binding SearchResultCount}" Foreground="Gray" />
+            <Label Content="项" Foreground="Gray" />
+        </StackPanel>
+        <!--  调整大小拉手  -->
+        <Thumb
+            Grid.Row="3"
+            Width="12"
+            Height="12"
+            Padding="0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Cursor="SizeWE"
+            DragDelta="Thumb_DragDelta">
+            <Thumb.Template>
+                <ControlTemplate>
+                    <Border Padding="0">
+                        <Image Source="{DynamicResource ResizeGripLeftXamlIcon}" />
+                    </Border>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+
+        <!--  底部分割行  -->
+        <Rectangle
+            Name="bottom"
+            Grid.Row="4"
+            Grid.Column="0"
+            Grid.ColumnSpan="4"
+            Height="5">
+            <Rectangle.Style>
+                <Style TargetType="{x:Type Rectangle}">
+                    <Style.Setters>
+                        <Setter Property="Fill" Value="{DynamicResource EditorSearchPanelBottomBackBrush}" />
+                    </Style.Setters>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=IsKeyboardFocusWithin, ElementName=searchControl}" Value="False">
+                            <Setter Property="Fill" Value="{DynamicResource EditorSearchPanelBottomBackBrushStatusNotFocused}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Rectangle.Style>
+        </Rectangle>
+    </Grid>
+</UserControl>

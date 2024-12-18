@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="shortcut icon" href="/static/image/icon.png" sizes="128x128">
+    <link rel="apple-touch-icon" href="/static/image/icon.png">
+
+    <title>@ViewData["Title"]</title>
+
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="home">
+
+    <div id="main">
+        <div class="navbar-fixed-container">
+            <div class="navbar navbar-inverse navbar-fixed-top " data-spy="affix" data-offset-top="1">
+                <div id='cookie-banner'></div>
+                <nav role="navigation" aria-label="Top Level">
+                    <div class="container">
+                        <div class="nav navbar-header">
+                            <a class="navbar-brand" href="/"><span>pvfUtility-for-2022</span></a>
+                            <button type="button" class="navbar-toggle" data-toggle="collapse"
+                                    data-target=".navbar-collapse" aria-label="Expand and Collapse Menu">
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                            </button>
+                        </div>
+                        <div class="navbar-collapse collapse">
+                            <ul class="nav navbar-nav navbar-left">
+                                <li>
+                                    <a id="nav-docs" target="_blank"
+                                       href="https://gitee.com/icshare/pvfUtilityWebApi">扩展插件API文档</a>
+                                </li>
+                                <li><a id="nav-updates" href="/Updates">更新日志</a></li>
+
+                                <!-- <li class='search visible-xs visible-sm'><a href="Search.html">Search</a></li> -->
+                            </ul>
+
+                            <ul class="nav navbar-nav navbar-right" role="presentation">
+                                <!-- <li>
+                                    <a href="Search.html" title="Search" class="btn search-btn" id="nav-search">
+                                        <img class="search-icon" src="static/picture/search.svg" width="16px"
+                                            height="16px" alt="Search">
+                                        <img class="search-icon-inverted" src="static/picture/search_dark.svg"
+                                            width="16px" height="16px" alt="Search">
+                                    </a>
+                                </li>
+                                <li class="search" role="presentation">
+                                    <form class="nav-search search-form" role="search" aria-label="Search">
+                                        <div class="input-group" role="presentation">
+                                            <input type="text" name="q" class="search-box form-control"
+                                                placeholder="Search Docs" aria-label="Search text">
+                                            <span class="input-group-btn">
+                                                <button tabindex="0" class="btn" type="submit" aria-label="Search">
+                                                    <img class="search-icon" src="static/picture/search.svg"
+                                                        width="16px" height="16px" alt="Search">
+                                                    <img class="search-icon-inverted"
+                                                        src="static/picture/search_dark.svg" width="16px" height="16px"
+                                                        alt="Search">
+                                                </button>
+                                            </span>
+                                        </div>
+                                    </form>
+                                </li> -->
+                                <!-- this was hiden in the home and download page, keeping it for now -->
+                                <!-- <li><a class="link-button" href="Download.html" id="nav-download">
+                                    <img class="download-icon" src="static/picture/download.svg" width="16px"
+                                        height="16px" alt="Download VS Code">
+                                    <img class="download-icon-inverted" src="static/picture/download-black.svg"
+                                        width="16px" height="16px" alt="Download VS Code">
+                                    <span>加入Q群</span></a></li> -->
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        @RenderBody()
+    </div>
+
+    <footer role="contentinfo">
+        <div class="container">
+            <div class="row">
+                <div class="left col-md-7">
+                    <ul class="links">
+
+                        <li>
+                            <a href="http://www.beian.miit.gov.cn/" onclick="followOnTwitter()" tabindex="0"></a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="right col-md-5">
+
+                    <div class="copyright">
+                        <div class="logo" href="javascript:;">
+                            <img class="microsoft-logo" src="/static/image/icon.png" height="20"
+                                 alt="Microsoft homepage">
+                            <span>&copy; 2022 pvfUtility</span>
+                          
+                            <a href="https://beian.miit.gov.cn/" target="_blank">蜀ICP备2021005903号</a>
+                        </div>
+                   
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="/static/js/index.js"></script>
+</body>
+</html>

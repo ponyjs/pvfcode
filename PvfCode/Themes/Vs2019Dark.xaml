@@ -1,0 +1,211 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/Styles/IconsDark.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <SolidColorBrush x:Key="TreeListRowBackBrushIsMouseOver">#505050</SolidColorBrush>
+
+
+    <SolidColorBrush x:Key="PvfFilePreviewBackBrush">#84052236</SolidColorBrush>
+    <SolidColorBrush x:Key="PvfFilePreviewFontBrush" Color="White" />
+    <!--  Devexpress Themes  -->
+    <!--  WaitIndicator面板的自定义主题 设定为透明背景无边框  -->
+    <ControlTemplate x:Key="{dx:WaitIndicatorThemeKey ResourceKey=WaitIndicatorContainerTemplate, ThemeName=VS2019Dark}" TargetType="{x:Type dx:WaitIndicatorContainer}">
+        <Border BorderThickness="0">
+            <ContentPresenter />
+        </Border>
+    </ControlTemplate>
+    <SolidColorBrush x:Key="WinErrorTextBackBrush">#383838</SolidColorBrush>
+
+    <!--#region PVFTreeListTabCaptionColors 文件资源管理器文档头部配色-->
+
+    <SolidColorBrush x:Key="DocumentTabCaptionBackBrush_Default">#393737</SolidColorBrush>
+    <SolidColorBrush x:Key="DocumentTabCaptionBackBrush_Hover">#454444</SolidColorBrush>
+    <SolidColorBrush x:Key="DocumentTabCaptionBackBrush_Selected">#414141</SolidColorBrush>
+    <SolidColorBrush x:Key="DocumentTabCatpionBorderTopBackBrush">#007acc</SolidColorBrush>
+    <SolidColorBrush x:Key="DocumentTabCatpionCloseBtnHoverBackBrush">#007acc</SolidColorBrush>
+
+    <!--#endregion PVFTreeListTabCaptionColors-->
+
+    <!--  PVF发布页面配色  -->
+    <SolidColorBrush x:Key="PvfReleasePanelBackbrush">#333333</SolidColorBrush>
+    <SolidColorBrush x:Key="PvfReleaseStatusPanelBorderBrush">#6ccb5f</SolidColorBrush>
+    <SolidColorBrush x:Key="PvfReleaseStatusPanelBackBrush">#393d1b</SolidColorBrush>
+    <!--  文件资源管理器 重命名文本框背景色  -->
+    <SolidColorBrush x:Key="TreeListReNameTextEditBackBrush">#272729</SolidColorBrush>
+    <!--  KorFile引用弹窗底部背景色  -->
+    <SolidColorBrush x:Key="KorStrFileQuoteTooltipBottomBackBrush">#2D2D30</SolidColorBrush>
+    <!--  文件资源管理器 当前路径输入框背景色  -->
+    <SolidColorBrush x:Key="TreeListGroupCurrentPathInputBackBrush">#404040</SolidColorBrush>
+    <SolidColorBrush x:Key="PreviewAniUiToolBarBackBrush">#333337</SolidColorBrush>
+
+
+    <SolidColorBrush x:Key="ItemCodeHoverPanelBottomBackBrush">#2d2d30</SolidColorBrush>
+
+    <!--  超链接前景色  -->
+    <SolidColorBrush x:Key="LinkTextForeBrush">#1e4fa9</SolidColorBrush>
+    <SolidColorBrush x:Key="WindowBackColor">#2d2d30</SolidColorBrush>
+    <SolidColorBrush x:Key="WindowBorderColor">#007acc</SolidColorBrush>
+    <SolidColorBrush x:Key="WindowForeground">White</SolidColorBrush>
+
+    <SolidColorBrush x:Key="LoadingProgressBarBackBrush">white</SolidColorBrush>
+    <SolidColorBrush x:Key="LoadingProgressBarForeBrush">#06b025</SolidColorBrush>
+    <!--  树列表 Lading 滚动条前景色  -->
+    <SolidColorBrush x:Key="TreeLoadingProgressForeground">#007acc</SolidColorBrush>
+    <SolidColorBrush x:Key="TreePvfItemNameColor">#ff8000</SolidColorBrush>
+
+    <SolidColorBrush x:Key="TreePvfItemCodeColor">#3296b0</SolidColorBrush>
+    <SolidColorBrush x:Key="TreePvfComment">gray</SolidColorBrush>
+    <!--  文件资源管理器差异行颜色  -->
+    <SolidColorBrush x:Key="TreePvfDiffRowBackBrush">#861b2d</SolidColorBrush>
+    <!--  文件资源管理器 差异比较器 滚动条自定义注释颜色  -->
+    <SolidColorBrush x:Key="TreeDiffScrollBarCustomRowAnnotationBrush">#773800</SolidColorBrush>
+
+    <!--  文本编辑器菜单栏 物品代码前景色  -->
+    <SolidColorBrush x:Key="EditorToolBarItemCodeBrush">#b5cea8</SolidColorBrush>
+    <!--  智能翻译作者栏背景色  -->
+    <SolidColorBrush x:Key="TextEditorCommentAuthorsGridBackBrush">#3e3e40</SolidColorBrush>
+    <!--  代码完成列表 选中行背景色  -->
+    <SolidColorBrush x:Key="CompletionListSelectItemBackBrush">#007acc</SolidColorBrush>
+    <!--  代码完成列表注释编辑器背景色  -->
+    <SolidColorBrush x:Key="CompletionCommentEditorBackBrush" Color="#424242" />
+    <SolidColorBrush x:Key="CompletionCommentTooltipTabControlBottomBackBrush">#1e1e1e</SolidColorBrush>
+
+    <!--  差异比较器背景色 👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇  -->
+
+    <SolidColorBrush x:Key="DiffLeftBackBrush">#3c0000</SolidColorBrush>
+    <SolidColorBrush x:Key="DiffRightBackBrush">#15352c</SolidColorBrush>
+    <!--  差异比较器背景色 👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆  -->
+
+    <!--  范围滚动条颜色 👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇  -->
+
+    <!--  滚动条默认情况下的背景色和边框颜色  -->
+    <SolidColorBrush x:Key="RangeScrollbarDefaultBackground">#333337</SolidColorBrush>
+    <SolidColorBrush x:Key="RangeScrollbarDefaultBorderBrush">#3b3b40</SolidColorBrush>
+    <!--  滚动条上下按钮 鼠标移入后的颜色  -->
+    <SolidColorBrush x:Key="RepeatButtonIsMouseOverBackGround">#383839</SolidColorBrush>
+    <SolidColorBrush x:Key="RepeatButtonIsMouseOverBorderBrush">#3f3f46</SolidColorBrush>
+
+    <!--  滚动条上下按钮 鼠标按下后的颜色  -->
+    <SolidColorBrush x:Key="RepeatButtonIsPressedOverBackGround">#007acc</SolidColorBrush>
+    <SolidColorBrush x:Key="RepeatButtonIsPressedOverBorderBrush">#3f3f46</SolidColorBrush>
+    <!--  滚动条上下按钮 默认状态下的颜色  -->
+    <SolidColorBrush x:Key="RepeatButtonDefaultBackGround">#333337</SolidColorBrush>
+    <SolidColorBrush x:Key="RepeatButtonIsDefaultBorderBrush">#3b3b40</SolidColorBrush>
+    <!--  滚动条上下按钮三角符号颜色  -->
+    <SolidColorBrush x:Key="RepeatButtonForeBrush">#9e9e9e</SolidColorBrush>
+    <!--  滚动条滑块默认颜色  -->
+    <SolidColorBrush x:Key="RangeScrollThumbDefaultBackBrush">#686868</SolidColorBrush>
+    <!--  滚动条滑块 按下颜色  -->
+    <SolidColorBrush x:Key="RangeScrollThumbIsDraggingBackBrush">#9e9e9e</SolidColorBrush>
+    <!--  范围滚动条颜色 👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆👆  -->
+
+    <!--  //输出编辑器背景色  -->
+    <SolidColorBrush x:Key="OutPutEditorBackColor">#252526</SolidColorBrush>
+
+    <!--  编辑器外观配色  -->
+
+    <!--  折叠引导线 配色  -->
+    <SolidColorBrush x:Key="FoldingGuideLineBrush0">#717171</SolidColorBrush>
+    <SolidColorBrush x:Key="FoldingGuideLineBrush1">#135647</SolidColorBrush>
+    <SolidColorBrush x:Key="FoldingGuideLineBrush2">#172e41</SolidColorBrush>
+    <SolidColorBrush x:Key="FoldingGuideLineBrush3">#7B4528</SolidColorBrush>
+    <SolidColorBrush x:Key="FoldingGuideLineBrush4">#7938a5</SolidColorBrush>
+    <!--  编辑器 搜索框 TW选项卡前景色  -->
+    <SolidColorBrush x:Key="SearchPanelTWCheckBoxForeBrush">#9e9e9e</SolidColorBrush>
+    <!--  编辑器 搜索框 搜索关键字控件正常边框颜色  -->
+    <SolidColorBrush x:Key="EditorFindKeyWordTextBoxBorderBrush">#3f3f46</SolidColorBrush>
+    <!--  编辑器 搜索框 搜索关键字控件未搜索到时的边框颜色  -->
+    <SolidColorBrush x:Key="EditorFindKeyWordTextBoxErrorBorderBrush">#ff99a4</SolidColorBrush>
+    <SolidColorBrush x:Key="EditorFindKeyWordTextBoxBorderBrushStatusIsMouseOver">#007acc</SolidColorBrush>
+    <!--  编辑器 搜索框 搜索关键字控件背景颜色  -->
+    <SolidColorBrush x:Key="EditorFindKeyWordTextBoxBackBrush">#333337</SolidColorBrush>
+    <SolidColorBrush x:Key="EditorSearchPanelBottomBackBrush">#007acc</SolidColorBrush>
+    <SolidColorBrush x:Key="EditorSearchPanelBottomBackBrushStatusNotFocused">#3f3f46</SolidColorBrush>
+    <!--  编辑器搜索框选项边框颜色  -->
+    <SolidColorBrush x:Key="EditorSearchPanelSettingBorderBrush">#9e9e9e</SolidColorBrush>
+
+    <!--  搜索结果标记颜色  -->
+    <SolidColorBrush x:Key="SearchResultMarkerBrush">#8F4808</SolidColorBrush>
+    <!--  编辑器背景色  -->
+    <SolidColorBrush x:Key="EditorBackground">#1e1e1e</SolidColorBrush>
+    <!--  编辑器前景色  -->
+    <SolidColorBrush x:Key="EditorForeground">white</SolidColorBrush>
+    <!--  行号前景色  -->
+    <SolidColorBrush x:Key="EditorLineNumbersForeground">#2b91af</SolidColorBrush>
+    <!--  编辑器当前行 背景色  -->
+    <SolidColorBrush x:Key="EditorCurrentLineBackgroundBrushKey">#1e1e1e</SolidColorBrush>
+    <!--  编辑器当前行 边框颜色  -->
+    <SolidColorBrush x:Key="EditorCurrentLineBorderBrushKey">#464646</SolidColorBrush>
+
+    <!--<BorderTrigger x:Key="EditorCurrentLineBorderThicknessKey">20</BorderTrigger>-->
+    <!--  编辑器不可打印字符颜色  -->
+    <SolidColorBrush x:Key="EditorNonPrintableCharacterBrush">#FF808080</SolidColorBrush>
+    <!--  链接文本颜色  -->
+    <SolidColorBrush x:Key="EditorLinkTextForegroundBrush">#FF569cd6</SolidColorBrush>
+    <!--  链接文本背景色  -->
+    <SolidColorBrush x:Key="EditorLinkTextBackgroundBrush">#FF1E1E1E</SolidColorBrush>
+    <!--  选中区域背景颜色  -->
+    <SolidColorBrush x:Key="EditorSelectionBrush">#BF264F78</SolidColorBrush>
+    <!--  选中区域边框颜色  -->
+    <SolidColorBrush x:Key="EditorSelectionBorder">#8F264F78</SolidColorBrush>
+    <!--  选中区域前景色  -->
+    <SolidColorBrush x:Key="EditorSelectionForeBrush">#FFDCDCDC</SolidColorBrush>
+
+    <!--  折叠线配色  -->
+
+    <!--  折叠切换按钮静止状态下的背景色  -->
+    <SolidColorBrush x:Key="EditorFoldingMarkerBackgroundBrush">#1e1e1e</SolidColorBrush>
+    <!--  折叠切换按钮边框和线 静止状态下的颜色  -->
+    <SolidColorBrush x:Key="EditorFoldingMarkerBrush">#a5a5a5</SolidColorBrush>
+    <!--  折叠切换按钮 获得焦点状态下的背景色  -->
+    <SolidColorBrush x:Key="EditorSelectedFoldingMarkerBackgroundBrush">#1e1e1e</SolidColorBrush>
+    <!--  折叠切换按钮边框和线 获得焦点状态下的颜色  -->
+    <SolidColorBrush x:Key="EditorSelectedFoldingMarkerBrush">White</SolidColorBrush>
+
+    <!--  编辑器底部 工具栏 滚动栏  -->
+    <Color x:Key="ControlAccentColorKey">#FF1888b8</Color>
+    <SolidColorBrush x:Key="ControlAccentBrushKey">#FF1888b8</SolidColorBrush>
+    <!--  Fill Brushes  -->
+    <SolidColorBrush x:Key="NormalBackgroundBrushKey" Color="#333337" />
+
+    <LinearGradientBrush x:Key="UnitCmbDarkBrushKey" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="1.0" Color="#444" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <!--  This Brush is used to highlight the ToggleButton on MouseOver  -->
+    <SolidColorBrush x:Key="UnitCmbHighlighColorBrushKey" Color="{StaticResource ControlAccentColorKey}" />
+
+    <SolidColorBrush x:Key="UnitCmbPressedBrushKey" Color="{StaticResource ControlAccentColorKey}" />
+
+    <SolidColorBrush x:Key="UnitCmbDisabledForegroundBrushKey" Color="#888" />
+
+    <SolidColorBrush x:Key="UnitCmbDisabledBackgroundBrushKey" Color="#EEE" />
+
+    <SolidColorBrush x:Key="UnitCmbWindowBackgroundBrushKey" Color="#333337" />
+
+    <!--  Border Brushes  -->
+    <LinearGradientBrush x:Key="UnitCmbNormalBorderBrushKey" StartPoint="0,0" EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Offset="1.0" Color="#444" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="UnitCmbDisabledBorderBrush" Color="#AAA" />
+
+    <SolidColorBrush x:Key="UnitCmbSolidBorderBrushKey" Color="#3f3f46" />
+
+    <!--  Miscellaneous Brushes  -->
+    <SolidColorBrush x:Key="UnitCmbGlyphBrushKey" Color="#444" />
+</ResourceDictionary>

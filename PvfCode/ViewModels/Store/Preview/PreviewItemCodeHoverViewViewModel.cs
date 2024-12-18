@@ -1,0 +1,25 @@
+﻿using DevExpress.Mvvm;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Highlighting;
+using PvfCode;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace PvfCode.ViewModels.Store.Preview
+{
+    public class PreviewItemCodeHoverViewViewModel:ViewModelBase
+    {
+        public TextDocument Document { get; set; }
+
+        public IHighlightingDefinition Highlighting { get; set; }
+        public PreviewItemCodeHoverViewViewModel(string text)
+        {
+            Highlighting = ThemeSwitcher.Instance.GetHighlightingDefinition("XML");
+            this.Document = new TextDocument
+            {
+                Text = text
+            };
+        }
+    }
+}

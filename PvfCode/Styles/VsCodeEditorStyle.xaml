@@ -1,0 +1,14 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:vscodeeditor="clr-namespace:PvfCode.Converts.VsCodeEditor">
+    <!--  编辑器背景色转换器  -->
+    <vscodeeditor:ConverterVsCodeEditorDefaultBackColor x:Key="ConverterVsCodeEditorDefaultBackColor" />
+    <!--  编辑器右键菜单  -->
+    <dxb:PopupMenu x:Key="MonacoEditorRightContextMenu" x:Name="MonacoEditorRightContextMenu">
+        <dxb:BarCheckItem Content="Test" />
+
+        <dxb:BarCheckItem Content="Type" />
+    </dxb:PopupMenu>
+</ResourceDictionary>

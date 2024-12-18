@@ -1,0 +1,40 @@
+﻿<texteditlib:TextEdit
+    x:Class="PvfCode.Controls.TextEditorFolder.TextEditorBase"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:folding="clr-namespace:PvfCode.ViewModels.DocumentFolder.Foldings.FoldingEnitys"
+    xmlns:local="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    folding:FoldingMargin.FoldingMarkerBackgroundBrush="{DynamicResource EditorFoldingMarkerBackgroundBrush}"
+    folding:FoldingMargin.FoldingMarkerBrush="{DynamicResource EditorFoldingMarkerBrush}"
+    folding:FoldingMargin.SelectedFoldingMarkerBackgroundBrush="{DynamicResource EditorSelectedFoldingMarkerBackgroundBrush}"
+    folding:FoldingMargin.SelectedFoldingMarkerBrush="{DynamicResource EditorSelectedFoldingMarkerBrush}"
+    EditorType="Editor"
+    EnableTextDragDrop="True"
+    EnableVirtualSpace="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableVirtualSpace, Mode=TwoWay}"
+    FontFamily="Consola"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.SizeUnitLabel.ScreenPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+    ShowEndOfLine="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowEndOfLine, Mode=TwoWay}"
+    ShowLineNumbers="True"
+    ShowSpaces="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowSpaces, Mode=TwoWay}"
+    ShowTabs="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowTabs, Mode=TwoWay}"
+    SizeUnitLabel="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=EditConfig.SizeUnitLabel}"
+    SyntaxHighlighting="{Binding Highlighting, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+    WordWrap="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.WordWrap, Mode=TwoWay}"
+    mc:Ignorable="d">
+    <texteditlib:TextEdit.Options>
+        <avalonedit:TextEditorOptions
+            AllowScrollBelowDocument="False"
+            CutCopyWholeLine="True"
+            EnableEmailHyperlinks="False"
+            EnableImeSupport="False"
+            InheritWordWrapIndentation="True"
+            ShowBoxForControlCharacters="False"
+            ShowColumnRuler="False" />
+    </texteditlib:TextEdit.Options>
+</texteditlib:TextEdit>

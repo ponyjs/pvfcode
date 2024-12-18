@@ -1,0 +1,152 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.CloudBackup.WinCloudBackup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:user="clr-namespace:PvfCode.ViewModels.User"
+    Title="{DynamicResource CloudBackupView_Title}"
+    MinWidth="500"
+    Margin="20"
+    ResizeMode="NoResize"
+    SizeToContent="WidthAndHeight">
+    <Window.DataContext>
+        <user:WinCloudBackupViewModel />
+    </Window.DataContext>
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:EventToCommand Command="{Binding LoadedCommand}" Event="Loaded" />
+    </dxmvvm:Interaction.Behaviors>
+    <Window.Resources>
+        <Style x:Key="timeBlock" TargetType="TextBlock">
+            <Setter Property="Text" Value="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Tag, StringFormat=yyyy-MM-dd HH:mm:ss}" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="{x:Null}">
+                    <Setter Property="Text" Value="{DynamicResource CloudBackupView_NotBackup}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid IsEnabled="{Binding IsLoading, Mode=OneWay, Converter={StaticResource ConverterBoolenToFalse}}">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="15,20,15,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+            <!--  备份项目  -->
+            <Label Content="{DynamicResource CloudBackupView_BackupItems}" FontWeight="DemiBold" />
+            <Label
+                Grid.Column="1"
+                Content="{DynamicResource CloudBackupView_LastBackupTime}"
+                FontWeight="DemiBold" />
+            <CheckBox
+                Grid.Row="1"
+                Content="{DynamicResource CloudBackupView_BookMark}"
+                IsChecked="{Binding BackUpData.BookMark.AllowBackUp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock
+                Grid.Row="1"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Tag="{Binding BackUpData.BookMark.BackUpTime}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+
+                        <Setter Property="Text" Value="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Tag, StringFormat=yyyy-MM-dd HH:mm:ss}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BackUpData.BookMark.BackUpTime}" Value="{x:Null}">
+                                <Setter Property="Text" Value="{DynamicResource CloudBackupView_NotBackup}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <CheckBox
+                Grid.Row="2"
+                Content="{DynamicResource CloudBackupView_FileExplorerComment}"
+                IsChecked="{Binding BackUpData.TreeListComment.AllowBackUp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock
+                Grid.Row="2"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource timeBlock}"
+                Tag="{Binding BackUpData.TreeListComment.BackUpTime}" />
+            <CheckBox
+                Grid.Row="3"
+                Content="{DynamicResource CloudBackupView_CodeIntelliSenseConfig}"
+                IsChecked="{Binding BackUpData.ItemCodeHoverConfig.AllowBackUp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock
+                Grid.Row="3"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource timeBlock}"
+                Tag="{Binding BackUpData.ItemCodeHoverConfig.BackUpTime}" />
+
+            <CheckBox
+                Grid.Row="4"
+                Content="{DynamicResource CloudBackupView_TagTranslate}"
+                IsChecked="{Binding BackUpData.SectionComment.AllowBackUp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock
+                Grid.Row="4"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource timeBlock}"
+                Tag="{Binding BackUpData.SectionComment.BackUpTime}" />
+
+            <CheckBox
+                Grid.Row="5"
+                Content="{DynamicResource CloudBackupView_AppConfig}"
+                IsChecked="{Binding BackUpData.AppSetting.AllowBackUp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock
+                Grid.Row="5"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource timeBlock}"
+                Tag="{Binding BackUpData.AppSetting.BackUpTime}" />
+        </Grid>
+        <StackPanel
+            Grid.Row="1"
+            Height="1"
+            Margin="0,10,0,5"
+            Background="Gray" />
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,10,0,5"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+
+            <dx:WaitIndicator
+                Margin="0,0,5,0"
+                HorizontalAlignment="Left"
+                Background="Transparent"
+                BorderBrush="Transparent"
+                BorderThickness="0"
+                Content="Loading..."
+                DeferedVisibility="{Binding IsLoading}" />
+            <Button
+                Width="70"
+                Margin="0,0,8,0"
+                Command="{Binding OnBackupStartCommand}"
+                Content="{DynamicResource CloudBackupView_Upload}"
+                Cursor="Hand" />
+            <Button
+                Width="70"
+                Margin="0,0,8,0"
+                Command="{Binding OnDownloadBackupStartCommand}"
+                Content="{DynamicResource CloudBackupView_Download}"
+                Cursor="Hand" />
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>

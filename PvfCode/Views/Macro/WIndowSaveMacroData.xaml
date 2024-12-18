@@ -1,0 +1,116 @@
+﻿<dx:ThemedWindow x:Class="PvfCode.Views.Macro.WIndowSaveMacroData"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    Title="{DynamicResource WindowSaveMacroData_Title}"
+    Width="400"
+    Padding="10"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    ResizeMode="NoResize"
+    SizeToContent="Height"
+    WindowStyle="ToolWindow">
+
+    <Grid IsEnabled="{Binding IsLoading, Converter={StaticResource ConverterBoolenToFalse}}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <controls:EditBox x:Name="TextName" Caption="{DynamicResource WindowSaveMacroData_Label_MacroName}" />
+        <Grid Name="savePathPanel"
+            Grid.Row="1"
+            Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Content="{DynamicResource WindowSaveMacroData_Label_SavePath}" />
+            <dxe:ButtonEdit Name="btnSavePath"
+                Grid.Column="1"
+                DefaultButtonClick="btnSavePath_DefaultButtonClick"
+                IsReadOnly="True"
+                NullText="{DynamicResource WindowSaveMacroData_PleaseSelectSavePath}" />
+        </Grid>
+        <!--  //共享信息  -->
+        <GroupBox Grid.Row="2"
+            Margin="0,10,0,0"
+            Header="{DynamicResource WindowSaveMacroData_ShareInfo}"
+            Visibility="{Binding ElementName=ixShareCheckBox, Path=IsChecked, Converter={StaticResource ConvertBoolenToVisibility}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+                <controls:EditBox Caption="{DynamicResource WindowSaveMacroData_Label_SimpleDescription}"
+                    NullText="{DynamicResource WindowSaveMacroData_Label_SimpleDescription_ToolTip}"
+                    Value="{Binding MacroDataDto.Instructions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <dxlc:GroupBox Grid.Row="1"
+                    Margin="0,10,0,0"
+                    Padding="0"
+                    Header="{DynamicResource WindowSaveMacroData_Label_DetailDescription}">
+                    <texteditlib:TextEdit MinHeight="100"
+                        Padding="0"
+                        Document="{Binding DetailedInstructionsDocument}"
+                        EditorType="Search"
+                        HorizontalScrollBarVisibility="Auto"
+                        ShowLineNumbers="False"
+                        SyntaxHighlighting="{Binding Highlighting}" />
+                </dxlc:GroupBox>
+
+                <Label Grid.Row="2"
+                    Margin="0,5,0,0"
+                    Content="{DynamicResource WindowSaveMacroData_NotLogin}"
+                    Foreground="Gray"
+                    Visibility="{Binding IsLogin, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
+            </Grid>
+        </GroupBox>
+        <Grid Grid.Row="3" Margin="0,12,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+
+                <ProgressBar Grid.Column="0"
+                    Height="24"
+                    Margin="0,0,10,0"
+                    BorderBrush="{x:Null}"
+                    BorderThickness="1"
+                    Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                    IsIndeterminate="True"
+                    Style="{StaticResource ProgressVs}"
+                    Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            </Grid>
+            <StackPanel Grid.Column="1"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+
+                <CheckBox Name="ixShareCheckBox"
+                    Margin="0,0,10,0"
+                    Content="{DynamicResource WindowSaveMacroData_Share}"
+                    Cursor="Hand"
+                    IsChecked="{Binding IsShare, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Name="BtnSave"
+                    Width="70"
+                    Margin="0,0,8,0"
+                    Click="BtnSave_Click"
+                    Content="{DynamicResource common_Save}" />
+                <Button Name="BtnCancel"
+                    Width="70"
+                    Margin="0,0,0,0"
+                    Click="BtnCancel_Click"
+                    Content="{DynamicResource common_Cancel}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</dx:ThemedWindow>

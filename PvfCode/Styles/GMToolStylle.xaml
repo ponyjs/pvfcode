@@ -1,0 +1,43 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:gmtool="clr-namespace:PvfCode.Converts.GMTool"
+    xmlns:pvfcode="clr-namespace:PvfCode">
+    <gmtool:ConverterJobAvatar x:Key="ConverterJobAvatar" />
+    <gmtool:ConverterTopUpValueType x:Key="ConverterTopUpValueType" />
+    <gmtool:ConverterTopUpType x:Key="ConverterTopUpType" />
+    <gmtool:ConverterPostalType x:Key="ConverterPostalType" />
+    <gmtool:ConverterAmplify_optionStyle x:Key="ConverterAmplify_optionStyle" />
+    <Style x:Key="CharacJobImageStyle2" TargetType="Image">
+        <Setter Property="Source" Value="{Binding Row, Mode=OneWay, Converter={StaticResource ConverterJobAvatar}}" />
+    </Style>
+    <Style
+        x:Key="ItemNameRarity"
+        BasedOn="{StaticResource treeCellTextBlack}"
+        TargetType="TextBlock">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="{x:Null}">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.ItemNameBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="0">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor0}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="1">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor1}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="2">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor2}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="3">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor3}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="4">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor4}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Row.Rarity}" Value="5">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

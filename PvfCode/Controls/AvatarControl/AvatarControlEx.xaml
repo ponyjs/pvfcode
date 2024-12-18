@@ -1,0 +1,40 @@
+﻿<UserControl
+    x:Class="PvfCode.Controls.AvatarControl.AvatarControlEx"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:PvfCode.Controls.AvatarControl"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Name="avatar"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <local:ConvertXy x:Key="ConvertXy" />
+        <local:ConvertCenter x:Key="ConvertCenter" />
+        <GeometryGroup x:Key="clipGeometry" FillRule="Nonzero">
+            <EllipseGeometry
+                Center="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ConvertCenter}}"
+                RadiusX="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ConvertXy}}"
+                RadiusY="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ConvertXy}}" />
+        </GeometryGroup>
+    </UserControl.Resources>
+    <Grid>
+        <Image
+            Name="image1"
+            Width="{Binding ElementName=avatar, Path=Width}"
+            Height="{Binding ElementName=avatar, Path=Height}"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Clip="{StaticResource ResourceKey=clipGeometry}"
+            Source="{Binding Path=ImageSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource AncestorType=local:AvatarControlEx, Mode=FindAncestor}}"
+            Stretch="Fill" />
+        <Ellipse
+            Width="280"
+            Height="280"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Stroke="{Binding ElementName=avatar, Path=BorderBrush}"
+            StrokeThickness="2" />
+    </Grid>
+</UserControl>

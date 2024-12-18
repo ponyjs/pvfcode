@@ -1,0 +1,87 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace PvfUtility.Extension.Base.Models.Enums
+{
+    /// <summary>
+    /// 文件类型 扩展使用
+    /// </summary>
+    public enum FileTypeExtension
+    {
+        equ,
+        ani,
+        act,
+        stk,
+        ptl,
+        key,
+        dgn,
+        tbl,
+        ai,
+        atk,
+        map,
+        mob,
+        obj,
+        gdata,
+        qst,
+        skl,
+        ui,
+        als,
+        txt,
+        til,
+        msn,
+        aic,
+        shp,
+        wrd,
+        npc,
+        apd,
+        etc,
+        rep,
+        co,
+        nut,
+        cre,
+        lst,
+        evt,
+        emo,
+        dat,
+        chi,
+        jap,
+        kor,
+        log,
+        exj,
+        cmb,
+        twn,
+        ora,
+        sd,
+        str,
+        rgn,
+        chr,
+        bt,
+        lay,
+        wdm,
+        mm,
+        cbt,
+        ani__,
+        info,
+        vm,
+        evn,
+        img,
+        bm,
+        stm,
+        hsp,
+        pet,
+        xml,
+        bak,
+        gdata_,
+        glist,
+        bin,
+        dl,
+        blu,
+        als__,
+        ani_new,
+        tlk,
+        未知
+    }
+}

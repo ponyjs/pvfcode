@@ -1,0 +1,76 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:command="clr-namespace:PvfCode.NPK.Studio.Command"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:npktreevms="clr-namespace:PvfCode.NPK.Studio.ViewModels.NpkTreeVms">
+    <npktreevms:NpkNodeImageSelector x:Key="NpkNodeImageSelector" />
+    <Style x:Key="npkTreeTextBlackStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="NpkFileRightButtonStyle" TargetType="dx:SimpleButton">
+        <Setter Property="ToolTipService.InitialShowDelay" Value="50" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="20" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Visibility" Value="{Binding ElementName=root, Path=IsMouseOver, Mode=OneWay, Converter={StaticResource ConverterBoolenToVisibility}}" />
+        <Setter Property="CommandParameter" Value="{Binding Row, Mode=OneWay}" />
+    </Style>
+    <DataTemplate x:Key="treeNpkFileColumnTemplate">
+        <StackPanel
+            Name="root"
+            Background="Transparent"
+            Orientation="Horizontal">
+
+            <TextBlock Style="{StaticResource npkTreeTextBlackStyle}" Text="{Binding Row.Value.FileName, Mode=OneWay}" />
+
+            <Label Margin="8,0,0,0" Foreground="Gray">Count：</Label>
+            <TextBlock
+                Foreground="Gray"
+                Style="{StaticResource npkTreeTextBlackStyle}"
+                Text="{Binding Row.Value.Count, Mode=OneWay}" />
+            <dx:SimpleButton
+                Margin="8,0,0,0"
+                Command="{Binding Source={x:Static command:AppCore.MainVm}, Path=TreeGroup.OnGoToNpkFileCommand}"
+                Glyph="{DynamicResource FolderClosed_16x}"
+                Style="{StaticResource NpkFileRightButtonStyle}"
+                ToolTip="按住鼠标左键单击 在文件资源管理器中打开文件夹" />
+            <dx:SimpleButton
+                Margin="3,0,0,0"
+                Command="{Binding Source={x:Static command:AppCore.MainVm}, Path=OnCloseNpkFileCommand}"
+                Glyph="{DynamicResource Close_red_16x}"
+                Style="{StaticResource NpkFileRightButtonStyle}"
+                ToolTip="按住鼠标左键单击 关闭该文件" />
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="treeimagePackColumnTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource npkTreeTextBlackStyle}" Text="{Binding Row.Name, Mode=OneWay}" />
+            <Label Margin="8,0,0,0" Foreground="Gray">Count：</Label>
+            <TextBlock
+                Foreground="Gray"
+                Style="{StaticResource npkTreeTextBlackStyle}"
+                Text="{Binding Row.Count, Mode=OneWay}" />
+        </StackPanel>
+    </DataTemplate>
+    <npktreevms:TreeColumnTemplateSelector
+        x:Key="TreeColumnTemplateSelector"
+        ImagePack="{StaticResource treeimagePackColumnTemplate}"
+        NpkFile="{StaticResource treeNpkFileColumnTemplate}" />
+
+    <Style x:Key="FileListTreeRowStyle" TargetType="{x:Type dxg:RowControl}">
+        <Style.Triggers>
+            <!--<DataTrigger Binding="{Binding Row.Value.IsShearStatus}" Value="True">
+                <Setter Property="Opacity" Value="0.5" />
+            </DataTrigger>-->
+            <Trigger Property="SelectionState" Value="Focused">
+                <Setter Property="Background" Value="{DynamicResource NpkTreeRowSelectedBackBrush}" />
+            </Trigger>
+            <Trigger Property="SelectionState" Value="Selected">
+                <Setter Property="Background" Value="{DynamicResource NpkTreeRowSelectedBackBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

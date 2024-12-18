@@ -1,0 +1,360 @@
+﻿using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.AvalonEdit.Rendering;
+using PvfCode.Controls.TextEditorFolder;
+using PvfCode.ViewModels.DocumentFolder.EditorHoverTooltip.CommentHoverTooltip;
+using PvfCode.ViewModels.DocumentFolder.LinkFolder;
+using System;
+using System.Collections.Generic;
+
+using System.Text.RegularExpressions;
+using System.Windows.Documents;
+using System.Windows.Input;
+
+namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
+{
+    /// <summary>
+    /// 脚本文件翻译 线条构造器
+    /// </summary>
+    public class ScriptCommentLineGenerator : VisualLineElementGenerator, IDisposable
+    {
+        private readonly DocumentHighlighter Hig;
+        private readonly TextEditorBase Editor;
+        private const string SectionEndFlag = "SectionEnd";
+        private const string SectionFlag = "Section";
+        private const string StringFlag = "String";
+        private readonly PvfFile File;
+        private readonly PvfFileType FileType;
+
+        private HashSet<string> SectionNames = new HashSet<string>
+        {
+            "Section","SectionEnd","String"
+        };
+
+        private readonly FilePathLinkGoToDocumentPathDelegate FilePathGoToDocument;
+
+        public ScriptCommentLineGenerator(TextEditorBase editorBase, DocumentHighlighter highlighter, PvfFile file)
+        {
+            this.File = file;
+            this.FileType = file.FileType;
+            this.Hig = highlighter;
+            this.Editor = editorBase;
+            FilePathGoToDocument = new FilePathLinkGoToDocumentPathDelegate(FilePathLinkGoToFilePath);
+        }
+
+        public override VisualLineElement ConstructElement(int offset)
+        {
+            var line = this.CurrentContext.Document.GetLineByOffset(offset);
+            if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;
+
+            var higline = this.Hig.HighlightLine(line.LineNumber);
+            if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
+            {
+                foreach (var item in higline.Sections)
+                {
+                    if (item.Offset == offset)
+                    {
+                        switch (item.Color.Name)
+                        {
+                            case StringFlag:
+                                string text = this.CurrentContext.Document.GetText(item);
+                                if (string.IsNullOrEmpty(System.IO.Path.GetExtension(text.Replace("`", string.Empty))))
+                                {
+                                    return new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
+                                }
+                                else
+                                {
+                                    //这些文件是脚本文件不是lst弃用文件地址创建 这个写法并不适用于所有类型 但目前是没问题
+                                    if (AppSetting.Instance.PvfConfig.LstFileUseScriptFile.Contains(this.File.FileName))
+                                    {
+                                        return null;
+                                    }
+                                    return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, item.Length - 1);
+                                }
+
+                            case SectionEndFlag:
+                            case SectionFlag:
+                                var linkText = new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
+                                return linkText;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        public override int GetFirstInterestedOffset(int startOffset)
+        {
+            //return -1;
+            var line = this.CurrentContext.Document.GetLineByOffset(startOffset);
+            if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return -1;//如果该行已经折叠 则不要绘制
+            if (line.Length > 0)
+            {
+                var higline = this.Hig.HighlightLine(line.LineNumber);
+
+                if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
+                {
+                    foreach (var item in higline.Sections)
+                    {
+                        if (item.Offset >= startOffset && this.SectionNames.Contains(item.Color.Name))
+                        {
+                            switch (item.Color.Name)
+                            {
+                                case StringFlag:
+
+                                    return item.Offset;
+
+                                case SectionEndFlag:
+                                case SectionFlag:
+                                    return item.Offset;
+                            }
+                        }
+                    }
+                }
+            }
+            return -1;
+        }
+
+        #region 跳转文件
+
+        private void FilePathLinkGoToFilePath(TextSegment textSegment, string? fullPath = null)
+        {
+            var isCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+            if (!isCtrl)
+            {
+                return;
+            }
+            if (fullPath != null)
+            {
+                if (fullPath.Contains(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist").Replace("{0}", string.Empty)))
+                {
+                    AppCore.ShowMsg(fullPath, true);
+                    return;
+                }
+                ScriptGoToFile(fullPath);
+
+                SelectText(new TextSegment()
+                {
+                    StartOffset = textSegment.StartOffset + 1,
+                    EndOffset = textSegment.EndOffset - 1,
+                });
+                return;
+            }
+            string text = this.Editor.Document.GetText(textSegment).Replace("`", "");
+            if (string.IsNullOrEmpty(text)) return;
+
+            var pvf = AppCore.ViewModelBase.PVF;
+            if (this.File != null && this.File.FileType == PvfFileType.lst)
+            {
+                //跳转文件
+                if (pvf.FindFilePath(text, out string? newFilePath))
+                {
+                    AppCore.ViewModelBase.RootDocument.AddDocument(newFilePath, true);
+                }
+                else
+                {
+                    AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), text));
+                }
+            }
+            else
+            {
+                if (this.FileType == PvfFileType.nut)
+                {
+                    text = text.Replace("\"", "");
+                    if (!string.IsNullOrEmpty(System.IO.Path.GetExtension(text)))
+                    {
+                        //是文件路径
+                        text = text.ToLower().Replace("\\", "/").Replace("../", string.Empty);
+                        if (pvf.FileAny(text))
+                        {
+                            AppCore.ViewModelBase.RootDocument.AddDocument(text, true);
+                        }
+                        else
+                        {
+                            string temp = $"sqr/{text}";
+
+                            if (pvf.FileAny(temp))
+                            {
+                                text = temp;
+                                AppCore.ViewModelBase.RootDocument.AddDocument(text, true);
+                            }
+                            else
+                            {
+                                //查找路径
+                                if (pvf.FindFilePath(text, out string? newFilePath))
+                                {
+                                    AppCore.ViewModelBase.RootDocument.AddDocument(newFilePath, true);
+                                }
+                                else
+                                {
+                                    AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), text));
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        //this.Focusable = false;
+
+                        //ToolTip.IsOpen = true;
+                        //翻译？
+                    }
+                }
+                else
+                {
+                    //是文件路径
+                    ScriptGoToFile(text);
+                }
+                //seg.StartOffset
+            }
+            SelectText(new TextSegment()
+            {
+                StartOffset = textSegment.StartOffset + 1,
+                EndOffset = textSegment.EndOffset - 1,
+            });
+        }
+
+        /// <summary>
+        /// 脚本文件转到文件
+        /// </summary>
+        /// <param name="filePath"></param>
+        private void ScriptGoToFile(string filePath)
+        {
+            try
+            {
+                //%s/PokeThrowTry.ani 这种类型的文件如何找寻路径
+                if (this.File == null)
+                {
+                    return;
+                }
+
+                filePath = filePath.Replace("\\", "/").ToLower();
+                var pvf = AppCore.ViewModelBase.PVF;
+                var fileType = System.IO.Path.GetExtension(filePath).ToLower();
+
+                if (fileType != ".img")
+                {
+                    string? newFilePath = filePath;
+                    if (pvf.FileAny(newFilePath))
+                    {
+                        AppCore.ViewModelBase.RootDocument.AddDocument(newFilePath, true);
+                    }
+                    else
+                    {
+                        var header = System.IO.Path.GetDirectoryName(this.File.FileName);
+                        newFilePath = System.IO.Path.Combine(header, filePath).ToLower().Replace("\\", "/");
+                        if (pvf.FileAny(newFilePath))
+                        {
+                            AppCore.ViewModelBase.RootDocument.AddDocument(newFilePath, true);
+                        }
+                        else
+                        {
+                            if (pvf.FindFilePath(filePath, out newFilePath))
+                            {
+                                AppCore.ViewModelBase.RootDocument.AddDocument(newFilePath, true);
+                            }
+                            else
+                            {
+                                if (filePath.Contains("../"))
+                                {
+                                    Regex rege = new Regex("\\.\\./", RegexOptions.Compiled);
+
+                                    int count = rege.Matches(filePath).Count;//找到 .//的数量
+
+                                    var leftPath = System.IO.Path.GetDirectoryName(this.File.FileName);
+
+                                    for (int i = 0; i < count; i++)
+                                    {
+                                        if (string.IsNullOrEmpty(leftPath))
+                                        {
+                                            AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), filePath));
+                                            return;
+                                        }
+                                        leftPath = System.IO.Path.GetDirectoryName(leftPath);
+                                    }
+                                    string? fullPath;
+                                    var rightPath = filePath.Replace("../", "");
+
+                                    if (string.IsNullOrEmpty(leftPath))
+                                    {
+                                        fullPath = rightPath;
+                                    }
+                                    else
+                                    {
+                                        fullPath = System.IO.Path.Combine(leftPath, rightPath).Replace("\\", "/").ToLower();
+                                    }
+
+                                    if (pvf.FileAny(fullPath))
+                                    {
+                                        AppCore.ViewModelBase.RootDocument.AddDocument(fullPath, true);
+                                    }
+                                    else
+                                    {
+                                        AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), fullPath));
+                                        return;
+                                    }
+                                }
+                                else
+                                {
+                                    if (this.FileType == PvfFileType.twn && fileType == ".map")
+                                    {
+                                        string twnFileName = System.IO.Path.GetFileNameWithoutExtension(filePath);
+                                        string nFileName = "map/" + filePath.Replace($"/{twnFileName}", $"/(r){twnFileName}");
+                                        if (pvf.FileAny(nFileName))
+                                        {
+                                            AppCore.ViewModelBase.RootDocument.AddDocument(nFileName, true);
+                                        }
+                                        else
+                                        {
+                                            AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), filePath));
+                                        }
+                                    }
+                                    else
+                                    {
+                                        AppCore.Logger.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExist"), filePath));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (fileType.ToLower() == ".img")
+                {
+                    GoToNpk(filePath.Replace("`", "").ToLower());
+                }
+            }
+            catch (Exception ex)
+            {
+                AppCore.Logger.ErrorUploadDialog(ex, "HoverHyperLinkGroup.ScriptGoToFile");
+            }
+        }
+
+        /// <summary>
+        /// 跳转NPK
+        /// </summary>
+        private void GoToNpk(string imgName)
+        {
+            var status = ImagePack2Service.Instance.ImgGoToNpkFile(imgName.Replace("%04d", "0001")
+                  //.Replace("%02d%02", "0001")
+                  .Replace("%02d%02d", "0001"));
+            if (status.IsError)
+            {
+                AppCore.ShowMsg(status.Msg, true);
+            }
+        }
+
+        private void SelectText(TextSegment textSegment)
+        {
+            this.Editor.Dispatcher.BeginInvoke(() =>
+            {
+                this.Editor.Select(textSegment.StartOffset, textSegment.Length);
+            });
+        }
+
+        #endregion 跳转文件
+
+        public void Dispose()
+        {
+        }
+    }
+}

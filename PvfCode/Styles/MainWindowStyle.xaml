@@ -1,0 +1,195 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:root="clr-namespace:PvfCode">
+
+    <!--  向后导航子按钮魔板  -->
+    <DataTemplate x:Key="DocumentNavigationBackBarCheckTemplate">
+        <ContentControl>
+            <dxb:BarCheckItem
+                Command="{Binding OnClickCommand}"
+                Content="{Binding}"
+                GroupIndex="1"
+                IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <dxb:BarCheckItem.ContentTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </StackPanel.Resources>
+                            <TextBlock Text="{Binding FilePath}" />
+                            <Label Visibility="{Binding TextVisibility, Converter={StaticResource ConvertBoolenToVisibility}}">：</Label>
+                            <TextBlock
+                                Name="textDocumentText"
+                                Foreground="Gray"
+                                Text="{Binding Text}"
+                                Visibility="{Binding TextVisibility, Converter={StaticResource ConvertBoolenToVisibility}}" />
+
+                            <StackPanel
+                                Margin="10,0,0,0"
+                                Orientation="Horizontal"
+                                Visibility="{Binding TextVisibility, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                                <Label Foreground="Gray">行：</Label>
+                                <TextBlock Foreground="Gray" Text="{Binding Line}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </dxb:BarCheckItem.ContentTemplate>
+            </dxb:BarCheckItem>
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="subPvfOpenLogItemTemplate">
+        <ContentControl>
+
+            <dxb:BarButtonItem
+                Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=BarsVm.OnOpenPvfFileCommand}"
+                CommandParameter="{Binding Key}"
+                Content="{Binding Key}"
+                IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Converter={StaticResource ConverterBoolenToFalse}}" />
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="subBookMarkItemTemplate" />
+    <DataTemplate x:Key="CustomNotificationTemplate">
+        <Border Background="{DynamicResource WindowBackColor}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Border Background="#FF3D3D3D">
+                    <Image Source="{Binding Icon}" Stretch="Fill" />
+                </Border>
+                <Border
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            FontSize="18"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource WindowForeground}"
+                            Text="{Binding Title}" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{DynamicResource WindowForeground}"
+                            Text="{Binding Message}"
+                            TextWrapping="Wrap" />
+                        <dxe:HyperlinkEdit
+                            Padding="0,0,15,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            AllowAutoNavigate="False"
+                            Command="{Binding MethodsCommand}"
+                            EditValue="{Binding ButtonTitle}"
+                            Visibility="{Binding ButtonVisibility}" />
+                        <dxe:HyperlinkEdit
+                            Padding="0,0,15,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            AllowAutoNavigate="False"
+                            Command="{Binding Command2}"
+                            EditValue="{Binding ButtonTitle}"
+                            Visibility="{Binding ButtonVisibility2}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!--  打开PVF文件样式  -->
+    <Style x:Key="BarOpenPvfFileStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnOpenPvfFileCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Converter={StaticResource ConverterBoolenToFalse}}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_OpenPvfPack}" />
+        <Setter Property="KeyGesture" Value="Ctrl+O" />
+
+        <Setter Property="Glyph" Value="/Images/Svgs/OpenFolder_16x.svg" />
+    </Style>
+    <!--  保存封包样式  -->
+    <Style x:Key="BarSavePvfFileStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnSavePvfFileCommand}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_SavePvfPack}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+        <Setter Property="KeyGesture" Value="Ctrl+Shift+s" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="50" />
+        <Setter Property="Glyph" Value="{DynamicResource Save_16x}" />
+    </Style>
+    <!--  封包另存为  -->
+    <Style x:Key="BarSaveAsPvfFileStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnSavePvfFileAsCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_SavePvfPackAs}" />
+        <Setter Property="KeyGesture" Value="Ctrl+Alt+A" />
+
+        <Setter Property="Glyph" Value="{DynamicResource SaveAs_16x}" />
+    </Style>
+
+    <!--  刷新文件资源管理器  -->
+    <Style x:Key="BarRefTreeFileListStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnRefTreeListCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_RefTreeList}" />
+        <Setter Property="KeyGesture" Value="ctrl+r" />
+        <Setter Property="Glyph" Value="{DynamicResource RefreshIcon}" />
+    </Style>
+    <!--  关闭封包  -->
+    <Style x:Key="BarClosePvfFileStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnClosePvfFileCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_CloseCurrentPvfPack}" />
+        <Setter Property="KeyGesture" Value="Ctrl+Alt+C" />
+        <Setter Property="Glyph" Value="/Images/Svgs/ClosePvf.svg" />
+    </Style>
+    <!--  退出  -->
+    <Style x:Key="BarExitStyle" TargetType="dxb:BarButtonItem">
+        <Setter Property="Command" Value="{Binding BarsVm.OnExitCommand}" />
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_File_Exit}" />
+        <Setter Property="KeyTip" Value="X" />
+    </Style>
+
+    <!--  全局搜索  -->
+    <Style x:Key="BarPublicSeearch" TargetType="dxb:BarButtonItem">
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_Search_GlobalSearch}" />
+        <Setter Property="Glyph" Value="/Images/Svgs/FindinFiles_16x.svg" />
+        <Setter Property="KeyGesture" Value="F3" />
+        <Setter Property="Command" Value="{Binding OnSearchPvfCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+    </Style>
+    <!--  代码搜索器  -->
+    <Style x:Key="BarSeearchItemCodeTool" TargetType="dxb:BarButtonItem">
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_Search_CodeSearcher}" />
+        <Setter Property="Glyph" Value="{DynamicResource CodeIcon}" />
+        <Setter Property="KeyGesture" Value="F7" />
+        <Setter Property="Command" Value="{Binding BarsVm.OnOpenWindowItemCodeSearchCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+    </Style>
+    <!--  名称搜索器  -->
+    <Style x:Key="BarSeearchItemNameTool" TargetType="dxb:BarButtonItem">
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_Search_NameSearcher}" />
+        <Setter Property="Glyph" Value="{DynamicResource ItemName}" />
+        <Setter Property="KeyGesture" Value="F8" />
+        <Setter Property="Command" Value="{Binding BarsVm.OnOpenWindowItemNameSearchCommand}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+    </Style>
+    <!--  NPK搜索器  -->
+    <Style x:Key="BarSeearchNpkTool" TargetType="dxb:BarButtonItem">
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_Search_NpkSearcher}" />
+
+        <Setter Property="Command" Value="{Binding BarsVm.OnOpenNpkSearchPanelCommand}" />
+    </Style>
+    <!--  发布PVF  -->
+    <Style x:Key="BarPvfRelease" TargetType="dxb:BarButtonItem">
+        <Setter Property="Content" Value="{DynamicResource mainWin_bar_Main_subItem_Tools_Publish}" />
+        <Setter Property="BarItemDisplayMode" Value="ContentAndGlyph" />
+        <Setter Property="Command" Value="{Binding BarsVm.OnPvfReleaseCommand}" />
+        <Setter Property="Glyph" Value="{DynamicResource PvfRelease}" />
+        <Setter Property="IsEnabled" Value="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+    </Style>
+</ResourceDictionary>

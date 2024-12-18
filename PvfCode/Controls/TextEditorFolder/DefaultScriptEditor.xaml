@@ -1,0 +1,68 @@
+﻿<texteditlib:TextEdit
+    x:Class="PvfCode.Controls.TextEditorFolder.DefaultScriptEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:local="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    EditorType="Editor"
+    EnableTextDragDrop="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableTextDragDrop, Mode=TwoWay}"
+    EnableVirtualSpace="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableVirtualSpace, Mode=TwoWay}"
+    FontFamily="Consola"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.SizeUnitLabel.ScreenPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+    ShowEndOfLine="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowEndOfLine, Mode=TwoWay}"
+    ShowLineNumbers="True"
+    ShowSpaces="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowSpaces, Mode=TwoWay}"
+    ShowTabs="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowTabs, Mode=TwoWay}"
+    SizeUnitLabel="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=EditConfig.SizeUnitLabel}"
+    SyntaxHighlighting="{Binding Highlighting, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+    WordWrap="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.WordWrap, Mode=TwoWay}"
+    mc:Ignorable="d">
+    <texteditlib:TextEdit.Options>
+        <avalonedit:TextEditorOptions
+            AllowScrollBelowDocument="False"
+            CutCopyWholeLine="True"
+            EnableEmailHyperlinks="False"
+            EnableImeSupport="True" />
+    </texteditlib:TextEdit.Options>
+    <dxb:BarManager.DXContextMenu>
+        <dxb:PopupMenu>
+            <dxb:PopupMenu.Items>
+
+                <!--<dxb:BarButtonItem Command="{Binding DocumentTextSaveAsCommand}" Content="另存为..." />-->
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem
+                    Command="Cut"
+                    Content="{DynamicResource DefaultScriptEditor_RightClickMenu_Cut}"
+                    Glyph="{DynamicResource CutIcon}"
+                    KeyGesture="Ctrl+X" />
+                <dxb:BarButtonItem
+                    Command="Copy"
+                    Content="{DynamicResource DefaultScriptEditor_RightClickMenu_Copy}"
+                    Glyph="{DynamicResource CopyIcon}"
+                    KeyGesture="Ctrl+C" />
+                <dxb:BarButtonItem
+                    Command="Paste"
+                    Content="{DynamicResource DefaultScriptEditor_RightClickMenu_Paste}"
+                    Glyph="{DynamicResource PasteIcon}"
+                    KeyGesture="Ctrl+V" />
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem
+                    Command="SelectAll"
+                    Content="{DynamicResource DefaultScriptEditor_RightClickMenu_SelectAll}"
+                    Glyph="{DynamicResource SelectAllIcon}"
+                    KeyGesture="Ctrl+A" />
+                <dxb:BarItemSeparator />
+
+                <dxb:BarButtonItem Command="Undo" Content="{DynamicResource DefaultScriptEditor_RightClickMenu_Undo}" />
+                <dxb:BarButtonItem Command="Redo" Content="{DynamicResource DefaultScriptEditor_RightClickMenu_Redo}" />
+            </dxb:PopupMenu.Items>
+        </dxb:PopupMenu>
+    </dxb:BarManager.DXContextMenu>
+</texteditlib:TextEdit>

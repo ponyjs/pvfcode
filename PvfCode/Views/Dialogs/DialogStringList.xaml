@@ -1,0 +1,74 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.Dialogs.DialogStringList"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    Title="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=AppName}"
+    MinWidth="300"
+    Padding="15"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    ResizeMode="NoResize"
+    SizeToContent="WidthAndHeight"
+    WindowStyle="SingleBorderWindow">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image
+                Width="60"
+                Height="60"
+                Source="{DynamicResource Question_16x}" />
+            <TextBlock
+                Grid.Column="1"
+                Margin="0,10,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="14"
+                Text="{Binding Message}"
+                TextWrapping="Wrap" />
+        </Grid>
+        <ListBox
+            Grid.Row="1"
+            Margin="0,20,0,20"
+            HorizontalContentAlignment="Center"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding StringList}" />
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,8,0,5"
+            HorizontalAlignment="Center"
+            Orientation="Horizontal">
+            <StackPanel.Resources>
+                <Style TargetType="Button">
+                    <Setter Property="Margin" Value="5,0,5,0" />
+                    <Setter Property="Cursor" Value="Hand" />
+                </Style>
+            </StackPanel.Resources>
+            <Button
+                Name="BtnYes"
+                Width="70"
+                Click="BtnYes_Click"
+                Content="{Binding YseTitle}" />
+            <Button
+                Name="BtnNo"
+                Width="70"
+                Click="BtnNo_Click"
+                Content="{Binding NoTitle}" />
+            <Button
+                Name="BtnCancel"
+                Width="70"
+                Click="BtnCancel_Click"
+                Content="{Binding CancelTitle}" />
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>

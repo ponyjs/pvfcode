@@ -1,0 +1,123 @@
+﻿@page "/PvfCommentPage"
+@inherits ComponentBaseEx
+<h3>注释管理</h3>
+
+<div class="row">
+
+    <div class="col-12" style="margin-bottom:10px;margin-top:10px;">
+        <Button OnClick="GetAllPvfComment" IsAsync="true" Color="Color.Warning">获取所有</Button>
+        <Button OnClick="GetNotShareComments" IsAsync="true" Color="Color.Warning">加载待审核</Button>
+    </div>
+
+    <div class="col-12" id="FileTable" style="margin-top:10px;">
+        <Table TItem="PvfCodeApi.Models.Desktop.PvfComment"
+               IsStriped="true"
+               IsBordered="false"
+               ShowSkeleton="true"
+               ShowExtendButtons="true"
+               ShowDeleteButton="true"
+               ShowToolbar="true"
+               ShowRefresh="false"
+               ShowAddButton="false"
+               IsPagination="true"
+               OnQueryAsync="OnQueryAsync"
+               ShowEditButton="true"
+               OnDeleteAsync="OnDeleteAsync"
+               FixedExtendButtonsColumn="true"
+               OnSaveAsync="OnEditAsync"
+               @ref="TB"
+               HeaderStyle="TableHeaderStyle.Light">
+            <TableToolbarTemplate>
+                @*<TableToolbarButton TItem="Models.Kpan.ServerGroup" Color="Color.Primary" Text="批量设置到期时间" IsAsync OnClickCallback="@OnSaveEditVipTimeModelArrays" />*@
+            </TableToolbarTemplate>
+            <TableColumns>
+                <TableColumn @bind-Field="@context.UserId" Width="80" Fixed="true" />
+                <TableColumn @bind-Field="@context.FileType" Width="120" TextEllipsis="true" Fixed="true" />
+                <TableColumn @bind-Field="@context.Section" Width="80" />
+                <TableColumn @bind-Field="@context.PvfCommentType" Width="200" TextEllipsis="true" />
+                <TableColumn @bind-Field="@context.Comment" Width="100" />
+                <TableColumn @bind-Field="@context.Authors" Width="80" />
+
+                <TableColumn @bind-Field="@context.Create" FormatString="yyyy-MM-dd HH:mm:ss" Width="200" Fixed="true" />
+            </TableColumns>
+            <RowButtonTemplate>
+
+                <TableCellButton Size="Size.ExtraSmall" Color="Color.Primary" Icon="fa fa-edit" Text="审核" OnClick="()=>OnAudit(context)" />
+            </RowButtonTemplate>
+        </Table>
+    </div>
+</div>
+
+<Modal @ref="ModalAudit" IsBackdrop="false" IsFade="true">
+    <ModalDialog Title="审核" IsCentered="true" Size="Size.ExtraExtraLarge" ShowMaximizeButton="true" IsDraggable="false" IsScrolling="false" ShowFooter="false">
+        <BodyTemplate>
+
+            <div class="row" style="z-index:inherit">
+                <div class="col-12" style="margin-bottom:10px;margin-top:10px;">
+                    <Button OnClick="()=>SaveItemAsync(this.AuditItems)" IsAsync="true" Color="Color.Primary">保存</Button>
+                </div>
+
+                <div class="row" style="z-index:inherit">
+                    @if (this.AuditItems != null)
+                    {
+
+                        foreach (var item in this.AuditItems)
+                        {
+
+                            <div class="col-12" style="margin-top:20px;">
+
+                                <ValidateForm Model="item">
+                                    <div class="row">
+                                        <div class="form-group col-12">
+
+                                            <Select @bind-Value="@item.FileType" IsDisabled="true"></Select>
+                                        </div>
+                                        <div class="form-group col-12">
+
+                                            <BootstrapInput @bind-Value="@item.PvfCommentType" IsDisabled="true"></BootstrapInput>
+                                        </div>
+                                        <div class="form-group col-12">
+
+                                            <BootstrapInput @bind-Value="@item.Section" IsDisabled="true"></BootstrapInput>
+                                        </div>
+                                        <div class="form-group col-12">
+
+                                            <Textarea @bind-Value="@item.Comment" rows="@ToCount(item.Comment)"></Textarea>
+                                        </div>
+                                        <div class="form-group col-12">
+
+                                            <BootstrapInput @bind-Value="@item.Authors"></BootstrapInput>
+                                        </div>
+                                    </div>
+
+                                    <Button Text="删除" OnClick="()=>OnDeleteAuditItemAsync(item)" Color="Color.Danger" style="margin-top:10px;"></Button>
+                                </ValidateForm>
+                            </div>
+                            <div class="col-12" style="margin-top:10px;">
+                                <div style="height:23px;background:gray;" align-items-centerjustify-content-center login-center></div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </BodyTemplate>
+    </ModalDialog>
+</Modal>
+
+@code{
+
+    private int ToCount(string str)
+    {
+        if (str == null)
+        {
+            return 0;
+        }
+        return str.Split("\r\n").Count() + 1;
+    }
+}
+@*<Modal @ref="ModalAudit" IsBackdrop="false" IsFade="true">
+        <ModalDialog Title="审核" IsCentered="true" Size="Size.ExtraExtraLarge" ShowMaximizeButton="true" IsDraggable="false" IsScrolling="false" ShowFooter="false">
+            <BodyTemplate>
+            </BodyTemplate>
+        </ModalDialog>
+    </Modal>*@

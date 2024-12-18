@@ -1,0 +1,397 @@
+﻿<UserControl
+    x:Class="PvfCode.Views.ViewPvfRelease"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:cs="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:enums="clr-namespace:PvfCode.Models.Pvf.Enums;assembly=PvfCode.Models"
+    xmlns:local="clr-namespace:PvfCode.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pvfrelease="clr-namespace:PvfCode.Converts.PvfRelease"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    IsEnabled="{Binding IsLoading, Mode=OneWay, Converter={StaticResource ConverterBoolenToFalse}}"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <pvfrelease:ConverterPvfRelease_TargetType x:Key="ConverterPvfRelease_TargetType" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+
+            <Border CornerRadius="5">
+                <Grid
+                    Height="70"
+                    Margin="10"
+                    Background="{DynamicResource PvfReleasePanelBackbrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image
+                        Width="30"
+                        Height="30"
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Source="{DynamicResource FolderClosed_16x}" />
+                    <dxe:ButtonEdit
+                        Grid.Column="1"
+                        Height="24"
+                        VerticalAlignment="Center"
+                        AllowDefaultButton="False"
+                        IsReadOnly="True"
+                        NullText="{DynamicResource ViewPvfRelease_Button_BrowseDirectoryNullText}"
+                        Text="{Binding TargetFolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <dxe:ButtonEdit.Buttons>
+                            <dxe:ButtonInfo
+                                Command="{Binding OnSelectTargetPathCommand}"
+                                Content="{DynamicResource ViewPvfRelease_Button_BrowseDirectory}"
+                                GlyphKind="Regular"
+                                ToolTip="{DynamicResource ViewPvfRelease_Button_BrowseDirectory}" />
+                        </dxe:ButtonEdit.Buttons>
+                    </dxe:ButtonEdit>
+                    <dx:SimpleButton
+                        Grid.Column="2"
+                        Width="90"
+                        Height="50"
+                        Margin="10,0,10,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding OnStartCommand}"
+                        Content="{DynamicResource ViewPvfRelease_Button_Release}"
+                        Glyph="{DynamicResource PvfRelease}"
+                        GlyphAlignment="Left"
+                        GlyphHeight="30"
+                        GlyphToContentOffset="15"
+                        GlyphWidth="30" />
+                </Grid>
+            </Border>
+            <Border Grid.Row="1" Margin="10">
+
+                <Grid>
+                    <!--  发布结果状态面板  -->
+                    <Grid Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+
+                        <Border
+                            Background="{DynamicResource PvfReleaseStatusPanelBackBrush}"
+                            BorderBrush="{DynamicResource PvfReleaseStatusPanelBorderBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=PvfConfig.ReleaseLog.LastReleaseType, Converter={StaticResource ConvertNullToVisibility}}">
+                            <Grid Margin="10">
+                                <Grid Visibility="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=PvfConfig.ReleaseLog.LastLog.IsSuccess, Converter={StaticResource ConvertBoolenToVisibility}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="auto" />
+                                    </Grid.RowDefinitions>
+                                    <Image Margin="0,0,5,0" Source="{DynamicResource StatusOK_16x}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <!--  已在：  -->
+                                        <Label Content="{DynamicResource ViewPvfRelease_Label_AlreadyIn}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=PvfConfig.ReleaseLog.LastLog.Time, StringFormat=yyyy-MM-dd HH:mm:ss}" />
+                                        <Label Margin="5,0,0,0" Content="{DynamicResource ViewPvfRelease_Label_As}" />
+                                        <!--  以  -->
+                                        <Label Margin="5,0,5,0" Content="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfConfig.ReleaseLog.LastReleaseType}" />
+                                        <Label Content="{DynamicResource ViewPvfRelease_Label_Mode}" />
+                                        <!--  模式发布  -->
+                                    </StackPanel>
+                                    <dxe:HyperlinkEdit
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="-5,0,0,0"
+                                        VerticalAlignment="Center"
+                                        AllowAutoNavigate="True"
+                                        Command="{Binding OnOpenTargetFolderCommand}"
+                                        EditValue="{DynamicResource ViewPvfRelease_Button_OpenDirectory}"
+                                        ToolTip="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfConfig.ReleaseLog.LastLog.TargetPath, Mode=OneWay}" />
+                                </Grid>
+                                <Grid Visibility="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=PvfConfig.ReleaseLog.LastLog.IsSuccess, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="auto" />
+
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="auto" />
+                                    </Grid.RowDefinitions>
+                                    <Image Margin="0,0,5,0" Source="{DynamicResource StatusInvalidOutline_16x}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Label Content="{DynamicResource ViewPvfRelease_Label_AlreadyIn}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=PvfConfig.ReleaseLog.LastLog.Time, StringFormat=yyyy-MM-dd HH:mm:ss}" />
+                                        <Label
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Margin="5,0,0,0"
+                                            Foreground="Red">
+                                            Error：
+                                        </Label>
+                                    </StackPanel>
+
+                                    <Grid Grid.Row="1" Grid.Column="1">
+                                        <TextBox
+                                            BorderThickness="0"
+                                            Foreground="Red"
+                                            IsReadOnly="True"
+                                            Text="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfConfig.ReleaseLog.ClientLog.Error}"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <!--  发布过程状态  -->
+                    <Grid Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}">
+                        <Border
+                            Background="{DynamicResource PvfReleaseStatusPanelBackBrush}"
+                            BorderBrush="{DynamicResource PvfReleaseStatusPanelBorderBrush}"
+                            BorderThickness="1">
+
+                            <dx:WaitIndicator
+                                HorizontalAlignment="Left"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"
+                                Content="{Binding WaitIndicatorContent, Mode=OneWay}"
+                                DeferedVisibility="True" />
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Border
+                Grid.Row="2"
+                Margin="10"
+                Background="{DynamicResource PvfReleasePanelBackbrush}"
+                CornerRadius="8">
+                <Grid Margin="15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.ColumnSpan="2" Content="{DynamicResource ViewPvfRelease_GroupBox_ReleaseOptions}" />
+
+                    <Label
+                        Grid.Row="1"
+                        Margin="0,10,0,0"
+                        Content="{DynamicResource ViewPvfRelease_Label_ReleaseDirectory}" />
+                    <dxe:ButtonEdit
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Margin="0,10,0,0"
+                        AllowDefaultButton="False"
+                        IsReadOnly="True"
+                        NullText="发布目标路径..."
+                        Text="{Binding TargetFolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <dxe:ButtonEdit.Buttons>
+                            <dxe:ButtonInfo
+                                Command="{Binding OnSelectTargetPathCommand}"
+                                Content="选择发布目录"
+                                GlyphKind="Regular"
+                                ToolTip="选择发布目录" />
+                        </dxe:ButtonEdit.Buttons>
+                    </dxe:ButtonEdit>
+                    <Label
+                        Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Content="{DynamicResource ViewPvfRelease_Label_TargetFramework}" />
+
+                    <dxe:ComboBoxEdit
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Margin="0,10,0,0"
+                        EditValue="{Binding TargetType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConverterPvfRelease_TargetType}}"
+                        IsTextEditable="False">
+                        <dxe:ComboBoxEditItem Content="{DynamicResource ViewPvfRelease_TargetType_Client}" />
+                        <dxe:ComboBoxEditItem Content="{DynamicResource ViewPvfRelease_TargetType_Server}" />
+                    </dxe:ComboBoxEdit>
+
+                    <Label
+                        Grid.Row="4"
+                        Grid.Column="1"
+                        Margin="0,12,0,0"
+                        Content="{DynamicResource ViewPvfRelease_Label_Tips}"
+                        Foreground="Gray"
+                        Visibility="{Binding TargetType, Mode=OneWay, Converter={StaticResource ConverterEnumToVisibility}, ConverterParameter={x:Static enums:PvfReleaseType.客户端}}" />
+                    <Label
+                        Grid.Row="5"
+                        Grid.Column="1"
+                        Margin="0,12,0,0"
+                        Content="{DynamicResource ViewPvfRelease_Label_Tips2}"
+                        Foreground="Gray"
+                        Visibility="{Binding TargetType, Mode=OneWay, Converter={StaticResource ConverterEnumToVisibility}, ConverterParameter={x:Static enums:PvfReleaseType.服务端}}" />
+                    <Label
+                        Grid.Row="6"
+                        Grid.Column="1"
+                        Margin="0,20,0,0"
+                        Content="{DynamicResource ViewPvfRelease_Label_Tips3}"
+                        Foreground="#caba57" />
+                </Grid>
+            </Border>
+
+            <Border
+                Grid.Row="3"
+                Margin="10"
+                Background="{DynamicResource PvfReleasePanelBackbrush}"
+                CornerRadius="8"
+                Visibility="{Binding TargetType, Mode=OneWay, Converter={StaticResource ConverterEnumToVisibility}, ConverterParameter={x:Static enums:PvfReleaseType.客户端}}">
+                <Grid Margin="15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto " />
+                        <RowDefinition Height="auto " />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal">
+
+                        <Label Content="{DynamicResource ViewPvfRelease_GroupBox_ProjectSelection}" />
+                        <dxe:HyperlinkEdit
+                            Margin="20,0,0,0"
+                            VerticalAlignment="Center"
+                            AllowAutoNavigate="True"
+                            Command="{Binding OnSelectallCommand}"
+                            CommandParameter="True"
+                            EditValue="{DynamicResource ViewPvfRelease_Button_SelectAll}" />
+                        <dxe:HyperlinkEdit
+                            Margin="20,0,0,0"
+                            VerticalAlignment="Center"
+                            AllowAutoNavigate="True"
+                            Command="{Binding OnSelectallCommand}"
+                            CommandParameter="False"
+                            EditValue="{DynamicResource ViewPvfRelease_Button_InvertSelection}" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Margin="0,10,0,0"
+                        DataContext="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfConfig.ReleaseLog.ClientReleaseOptions}">
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_ClearDropFiles}"
+                            IsChecked="{Binding SetDropFileBlank, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteCreationRate}"
+                            IsChecked="{Binding DeleteEquCreationRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_AddBomb}"
+                            IsChecked="{Binding AddGiftBomb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_ClearMonsterRewardItem}"
+                            IsChecked="{Binding ClearQuestMonsterRewardItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteClearRewardItem}"
+                            IsChecked="{Binding DeleteQuestClearRewardItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteEnemyRewardItem}"
+                            IsChecked="{Binding DeleteQuestEnemyRewardItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteDungeon}"
+                            IsChecked="{Binding DeleteMapDungeon, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_SetMonsterCode1}"
+                            IsChecked="{Binding SetMapMonsterCode1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_SetAiCharacterRandomApcId}"
+                            IsChecked="{Binding SetMapAiCharacterCodeRandomApcId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_SetLotteryMachineProbability1000}"
+                            IsChecked="{Binding SetLotteryRate1000, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteCommonChampionDropItem}"
+                            IsChecked="{Binding DeleteMobCommonChampionDropItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteItem}"
+                            IsChecked="{Binding DeleteMobItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteDesign}"
+                            IsChecked="{Binding DeletePackageSections, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_ReplaceRandomList}"
+                            IsChecked="{Binding ReplaceMoboxRandomList, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteOutputIndex}"
+                            IsChecked="{Binding DeletePetEggOutputIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_ClearRefillItem}"
+                            IsChecked="{Binding ClearEtcRefillItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_DeleteMapSpecification}"
+                            IsChecked="{Binding DeleteDungeonMapSpecification, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_ConfuseMiniCrate}"
+                            IsChecked="{Binding ConfusePetCanItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_SetEmancipateOutput}"
+                            IsChecked="{Binding SetEquEmancipateOutput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Content="{DynamicResource ViewPvfRelease_Options_SetDesignOutput}"
+                            IsChecked="{Binding SetPackageOutput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

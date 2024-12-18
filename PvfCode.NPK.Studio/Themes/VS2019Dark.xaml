@@ -1,0 +1,7 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/Icons/IconDark.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="NpkTreeRowBackBrush">#252526</SolidColorBrush>
+    <SolidColorBrush x:Key="NpkTreeRowSelectedBackBrush">#383838</SolidColorBrush>
+</ResourceDictionary>

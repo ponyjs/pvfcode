@@ -1,0 +1,305 @@
+﻿@model List<PvfCode.Dot.Desktop.AdvertisingPosition.AdvertisingPositionInfoDto>
+@{
+    ViewData["Title"] = "pvfUtility";
+    Layout = "Layout_DesktopPvfUtility";
+}
+<link rel="stylesheet" href="static/css/Desktop/Theme-VS2019Light.css" data-theme="VS2019Light" title="浅色">
+
+<link rel="alternate stylesheet" href="static/css/Desktop/Theme-VS2019Blue.css" disabled data-theme="VS2019Blue"
+      title="蓝色">
+<link rel="alternate stylesheet" href="static/css/Desktop/Theme-VS2019Dark.css" disabled data-theme="VS2019Dark"
+      title="深色">
+<div class="updates-banner home ">
+    <div class="container">
+        <p class="message">
+            <span>
+                加入官方交流群：①群<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=4ZvJmNhAdNrurBzAlP7pTpIG0X7s7ROe&jump_from=webapi">
+                    651052546<span style="color:red;font-size:11px;vertical-align:central;">(已满)</span>
+                </a>
+            </span>
+            <span>
+                ②群<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=9WvzinMK3Yt_1LYNcX1NSnnj8En-p2Qc&jump_from=webapi&authKey=S/1KH2vwpk1o/1+9qjoX1M9DVLk4BFzfCiMfFhPq/p9B1sVyCC8dkqjNEL4K0Joz">
+    614973243<span style="color: red; font-size: 11px; ">(已满)</span>
+</a>
+            </span>
+            <span>
+                ③群<a target="_blank" href="http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pyJuY4p3n3nRknTG3LeEzmwhr11P5k9_&authKey=ZbwtJVtaSKZWu6ddIgmmH%2BZpSKQ57WiJc94OjdThd5ICsh6EVG3g3EpJFH5Hn6zo&noverify=0&group_code=859753162">
+                    <span style="color: #00FF00 ">859753162 </span>
+                </a>
+            </span>
+            <br />
+            <span style="margin-left:5px;">
+                访问量-今日/昨日：@ViewData["todayAccessCount"]/@ViewData["yesterdayAccessCount"]
+            </span>
+            <span>
+                <a style="margin-left:20px;" target="_blank" href="https://gitee.com/icshare/pvfUtilityWebApi">扩展插件API文档</a>
+            </span>
+        </p>
+    </div>
+</div>
+
+<style>
+    .advertisingItem {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+</style>
+
+@*广告位*@
+<div class="container-fluid advertisingBack" style="margin-top:5px;padding:0px;padding-bottom:5px;">
+    @if (Model != null)
+    {
+        var top = Model.FirstOrDefault(it => it.IsTop);
+        if (top != null)
+        {
+            <div class=" col-xs-12" style="margin:0px; height:auto;margin-top:5px;">
+                <div class="updates-banner  text-left advertisingItem">
+                    <div class="message">
+                        <a href="@top.Url" class="text-center" target="_blank" style="margin-left: 5px; " title="@top.Tooltip">
+                            @if (!string.IsNullOrEmpty(top.ImageUrl))
+                            {
+                                <img height="28" width="28" src="@top.ImageUrl" />
+                            }
+                            @top.Title
+                        </a>
+                    </div>
+                </div>
+            </div>
+            Model.Remove(top);
+        }
+
+        foreach (var item in Model)
+        {
+            //col - md - 6 col - sm - 6
+            string? shortTitle = string.IsNullOrEmpty(item.ShortTitle) ? item.Title : item.ShortTitle;
+            <div class="col-md-6 col-sm-6" style="margin:0px; height:auto;margin-top:5px;">
+                <div class="updates-banner  text-left advertisingItem">
+                    <div class="">
+                        <a href="@item.Url" target="_blank" style="margin-left: 5px; " title="@item.Title">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img height="28" width="28" src="@item.ImageUrl" />
+                            }
+                            @shortTitle
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div role="main" id="main-content">
+
+    <!-- Swimlanes -->
+    <div class="swimlane-container">
+
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/itemCodeHover.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/itemCodeHover.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>代码智能提示</h2>
+                        <p>
+                            允许自定义 在文件=>选项...中配置
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/FilePathValidation.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/FilePathValidation.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>文件地址效验</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/DropDemo.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/DropDemo.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>文件资源管理器选中项目投放</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/AniResizeGrip.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/AniResizeGrip.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>ani预览</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/kor_reference.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/kor_reference.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>引用计算</h2>
+                        <p>
+                            查看描述引用详情
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="meet-intellisense" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/ScriptCodeCompletion.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/ScriptCodeCompletion.gif' style="max-width: 800px;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>智能补全</h2>
+                        <p>
+                            支持：脚本文件、松鼠脚本 支持自定义智能补全。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="powerful-debugging" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5 col-sm-push-7">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/TreeFileList.png" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/TreeFileList.png' style="max-width: 800;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-sm-pull-4">
+                        <h2>文件资源管理器高亮.</h2>
+                        <p>
+                            文件资源管理器实现高亮的同时还拥有非凡的性能！
+                            <br>
+                            高亮节点更易区分
+                            <br>
+                            支持自定义高亮主题配色。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="built-in-git" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/TranslationCode.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/TranslationCode.gif' style="max-width: 800;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-5 col-sm-push-1">
+                        <h2>代码翻译.</h2>
+                        <p>按住Ctrl后，鼠标点击标签或字符串均可翻译.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="hundreds-of-extensions" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-7 col-sm-push-5">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/FilePathLink.gif" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/FilePathLink.gif' style="max-width: 800;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-5 col-sm-pull-7">
+                        <h2>文件地址跳转.</h2>
+                        <p>
+                            带下划线的文件链接均可使用Ctrl+鼠标左键点击跳转
+                            <br>不再使用繁琐的鼠标右键并选中！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="deploy" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-7">
+                        <a href="https://icshare.gitee.io/pvf-utility/Images/Data migration.png" target="_blank">
+                            <img src='https://icshare.gitee.io/pvf-utility/Images/Data migration.png' style="max-width: 800;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-4 col-sm-push-1">
+                        <h2>旧版数据迁移</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var defaultTheme = '@ViewData["defaultTheme"]';
+    var doc = document;
+    var themes = [
+        doc.querySelector('link[data-theme="VS2019Light"]'),
+        doc.querySelector('link[data-theme="VS2019Blue"]'),
+        doc.querySelector('link[data-theme="VS2019Dark"]')
+    ];
+
+    function SetTheme(theme) {
+        themes.forEach(t => {
+
+            if (t.dataset.theme === theme) {
+                t.disabled = false;
+            } else {
+                t.disabled = true;
+
+            }
+        });
+    }
+    if (defaultTheme!= null) {
+
+        SetTheme(defaultTheme);
+
+    }
+        // SetTheme("VS2019Blue");
+</script>

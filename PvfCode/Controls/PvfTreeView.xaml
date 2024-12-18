@@ -1,0 +1,420 @@
+﻿<dxg:TreeListControl
+    x:Class="PvfCode.Controls.PvfTreeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:local="clr-namespace:PvfCode.ViewModels.TreeFolder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:modelRoot="clr-namespace:PvfCode.ViewModels.TreeFolder"
+    xmlns:mvvmservices="clr-namespace:PvfCode.MVVMServices"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:treefolder="clr-namespace:PvfCode.ViewModels.TreeFolder"
+    Name="tree"
+    d:DesignHeight="300"
+    d:DesignWidth="300"
+    AllowDrop="True"
+    BorderBrush="{x:Null}"
+    BorderThickness="0"
+    CurrentItem="{Binding SelectedNodeBindgBase, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+    Drop="{DXEvent Handler='TreeList_Drop(@sender,@args)'}"
+    ItemsSource="{Binding TreeGroupData.Trees, Mode=OneWay}"
+    Loaded="PvfTreeView_Loaded"
+    SelectedItems="{Binding SelectedNodesBindBase, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+    SelectionMode="{Binding TreeType, Mode=OneWay, Converter={StaticResource ConvertMultiSelectMode}}"
+    ShowBorder="False"
+    mc:Ignorable="d">
+    <dxmvvm:Interaction.Behaviors>
+        <mvvmservices:TreeListService />
+    </dxmvvm:Interaction.Behaviors>
+    <!--
+        SortIndex="0"
+        SortMode="Custom"
+
+        SortOrder="Ascending"
+    -->
+    <dxg:TreeListControl.Columns>
+        <dxg:TreeListColumn
+            Name="columnKey"
+            Width="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=TreeSetting.AllowHorizontalScrollingAutoWidth, Converter={StaticResource ConverterAllowHorizontalScrolling}}"
+            CellTemplate="{Binding TreeColumnDataTemplate, Mode=OneWay}"
+            FieldName="Key"
+            SortIndex="0"
+            SortMode="Custom"
+            SortOrder="Ascending" />
+    </dxg:TreeListControl.Columns>
+
+    <dxg:TreeListControl.View>
+
+        <local:CustomTreeListView
+            x:Name="treeListView"
+            Width="auto"
+            AllowAdvancedHorizontalNavigation="False"
+            AllowAdvancedVerticalNavigation="False"
+            AllowBandMoving="False"
+            AllowBandMultiRow="False"
+            AllowBandResizing="False"
+            AllowBestFit="False"
+            AllowCascadeUpdate="False"
+            AllowChildNodeSourceUpdates="False"
+            AllowColumnFiltering="False"
+            AllowDragDrop="False"
+            AllowEditing="False"
+            AllowHorizontalScrollingVirtualization="True"
+            AllowRecursiveNodeChecking="True"
+            AllowTreeIndentScrolling="False"
+            AutoExpandAllNodes="{Binding TreeType, Mode=OneWay, Converter={StaticResource ConvertAutoExpandAllNodes}}"
+            AutoWidth="False"
+            ChildNodesSelector="{Binding TreeGroupData.ChildNodesSelector}"
+            CompactPanelShowMode="CompactMode"
+            CustomColumnSort="View_CustomColumnSort"
+            CustomColumnSortCommand="{Binding CustomColumnSortCommand}"
+            EnableDynamicLoading="True"
+            FetchSublevelChildrenOnExpand="True"
+            HorizontalScrollbarVisibility="Auto"
+            IsDeferredScrolling="False"
+            KeyboardNavigation.DirectionalNavigation="Cycle"
+            MouseLeftButtonDown="{DXEvent Handler='TreeListView_MouseLeftButtonDown(@sender,@args)'}"
+            MouseLeftButtonUp="{DXEvent Handler='TreeListView_MouseLeftButtonUp(@sender,@args)'}"
+            NavigationStyle="Row"
+            NodeExpanded="{DXEvent Handler='NodeExpanded(@sender,@args)'}"
+            PreviewKeyDown="treeListView_PreviewKeyDown"
+            PreviewTextInput="treeListView_PreviewTextInput"
+            RowAnimationKind="None"
+            RowDoubleClickCommand="{Binding NodeDoubleClickCommand}"
+            RowStyle="{Binding FileListRowStyle, Mode=OneWay}"
+            ScrollBarAnnotationMode="Selected,FocusedRow,Custom "
+            ScrollBarCustomRowAnnotation="{DXEvent Handler='TreeListView_ScrollBarCustomRowAnnotation(@sender,@args)'}"
+            ScrollingMode="Smart"
+            ShowCheckboxes="False"
+            ShowColumnHeaders="False"
+            ShowExpandButtons="True"
+            ShowHorizontalLines="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.ShowHorizontalLines, Mode=OneWay}"
+            ShowIndicator="False"
+            ShowNodeImages="False"
+            ShowSearchPanelMode="Never"
+            ShowSelectionRectangle="{Binding ShowSelectionRectangle, Mode=OneWay}"
+            ShowTargetInfoInDragDropHint="True"
+            ShowVerticalLines="False"
+            TreeColumnFieldName="Key"
+            TreeDerivationMode="ChildNodesSelector"
+            UseEvenRowBackground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.UseEvenRowBackground, Mode=OneWay}"
+            VerticalScrollbarVisibility="Auto">
+            <dxg:TreeListView.ScrollBarAnnotationsAppearance>
+                <dxg:ScrollBarAnnotationsAppearance>
+                    <dxg:ScrollBarAnnotationsAppearance.FocusedRow>
+                        <dxg:ScrollBarAnnotationInfo
+                            Width="10"
+                            MinHeight="2"
+                            Alignment="Full"
+                            Brush="#a31515" />
+                    </dxg:ScrollBarAnnotationsAppearance.FocusedRow>
+                    <dxg:ScrollBarAnnotationsAppearance.Selected>
+                        <dxg:ScrollBarAnnotationInfo
+                            Width="3"
+                            MinHeight="3"
+                            Alignment="Right"
+                            Brush="#5da9dc" />
+                    </dxg:ScrollBarAnnotationsAppearance.Selected>
+                </dxg:ScrollBarAnnotationsAppearance>
+            </dxg:TreeListView.ScrollBarAnnotationsAppearance>
+
+            <dxb:BarManager.DXContextMenu>
+                <dxb:PopupMenu IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}">
+                    <dxb:PopupMenu.Items>
+                        <!--  转到文件  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnGoToFileCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_GoTo}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='转到文件...', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="F1" />
+                        <dxb:BarItemSeparator />
+                        <!--  在文件资源管理器选中  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnGoTreeNodeCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_SelectNodeInFileExplorer}"
+                            Glyph="{DynamicResource TreeViewIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='转到文件资源管理器', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <dxb:BarItemSeparator />
+                        <dxb:BarButtonItem
+                            Command="{Binding ElementName=treeListView, Path=Commands.ExpandAllNodes}"
+                            CommandParameter="false"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_ExpandAll}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='展开所有节点', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  折叠所有节点  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding ElementName=treeListView, Path=Commands.CollapseAllNodes}"
+                            CommandParameter="true"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_CollapseAll}" />
+                        <dxb:BarButtonItem Content="{DynamicResource FileExplorer_RightClickMenu_ReturnToParentNode}" />
+                        <dxb:BarItemSeparator />
+                        <!--  使用差异比较器打开SubItem  -->
+                        <dxb:BarSubItem
+                            Content="{DynamicResource FileExplorer_RightClickMenu_OpenThisDocumentWithDiffComparer}"
+                            Glyph="{DynamicResource DiffIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='使用差异比较器打开', Converter={StaticResource ConverterContextMenuITemIsVisibility}}">
+                            <dxb:BarButtonItem
+                                Command="{Binding OnOpenDiffWindowCommand}"
+                                CommandParameter="true"
+                                Content="{DynamicResource FileExplorer_RightClickMenu_OpenToDiffComparerLeft}"
+                                Glyph="{DynamicResource DiffLeftIcon}" />
+                            <dxb:BarItemSeparator />
+                            <dxb:BarButtonItem
+                                Command="{Binding OnOpenDiffWindowCommand}"
+                                CommandParameter="false"
+                                Content="{DynamicResource FileExplorer_RightClickMenu_OpenToDiffComparerRight}"
+                                Glyph="{DynamicResource DiffRightIcon}" />
+                        </dxb:BarSubItem>
+                        <dxb:BarItemSeparator />
+                        <!--  <发送邮件  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnSendPostalCommand}"
+                            Content="发送邮件到：在线角色"
+                            Glyph="{DynamicResource SendTestMail_16x}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='发送邮件', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=CtrlAndEnter}" />
+                        <dxb:BarItemSeparator />
+
+                        <!--  提取  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnExtractSelectedsFilesCommand}"
+                            CommandParameter="0"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Extract}"
+                            Glyph="{DynamicResource ExtractFilesIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='提取main', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  提取到  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnExtractSelectedsFilesCommand}"
+                            CommandParameter="1"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='提取', Converter={StaticResource ConverterContextMenuITemIsVisibility}}">
+                            <dxb:BarButtonItem.ContentTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource FileExplorer_RightClickMenu_ExtractTo}" />
+                                        <TextBlock Text="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfPackDefaultExtractDir, NotifyOnTargetUpdated=True, Mode=OneWay}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </dxb:BarButtonItem.ContentTemplate>
+                        </dxb:BarButtonItem>
+                        <!--  提取到7z压缩包...  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnExtractSelectedsFilesCommand}"
+                            CommandParameter="2"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_ExtractTo7z}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='提取', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  提取为lst  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnExtractToLstItemsCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_ExtractAsLst}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='提取为lst', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  添加到查找视图...  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnSelectedItemsAddToSearchResultPanelCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_AddToFindView}"
+                            Glyph="{DynamicResource AddSearchResultPanelIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='添加到查找视图', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <dxb:BarItemSeparator />
+                        <!--  导入...  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnImportFilesCommand}"
+                            CommandParameter="false"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Import}"
+                            Glyph="{DynamicResource ImportFilesIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='导入', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  导入到：  -->
+                        <dxb:BarButtonItem
+                            Name="importAs"
+                            Command="{Binding OnImportFilesCommand}"
+                            CommandParameter="true"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='导入', Converter={StaticResource ConverterContextMenuITemIsVisibility}}">
+                            <dxb:BarButtonItem.ContentTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource FileExplorer_RightClickMenu_ImportTo}" />
+
+                                        <TextBlock Text="{Binding Path=DataContext.SelectedNodeBindgBase.Value, Mode=OneWay, Converter={StaticResource ConverterContextMenuImportFIlesButton}, RelativeSource={RelativeSource AncestorType=dxb:PopupMenu}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </dxb:BarButtonItem.ContentTemplate>
+                        </dxb:BarButtonItem>
+                        <dxb:BarItemSeparator />
+                        <!--  获取代码  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnGetSelectedFileItemCodeCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_GetCode}"
+                            Glyph="{DynamicResource CodeIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='获取代码', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Ctrl+E" />
+                        <!--  获取：名称  代码  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnGetSelectedFileItemNameAndItemCodeCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_GetCode_Name}"
+                            Glyph="{DynamicResource ItemName}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='获取代码', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  获取：路径  代码  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnGetSelectedFileFullPathndItemCodeCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_GetCode_Path}"
+                            Glyph="{DynamicResource ItemName}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="False" />
+                        <dxb:BarItemSeparator />
+                        <!--  剪切  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnCopyFilesCommand}"
+                            CommandParameter="0"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Cut}"
+                            Glyph="{DynamicResource CutIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='复制剪切', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Ctrl+X" />
+                        <!--  复制  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnCopyFilesCommand}"
+                            CommandParameter="1"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Copy}"
+                            Glyph="{DynamicResource CopyIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='复制剪切', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Ctrl+C" />
+                        <!--  粘贴  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnCopyFilesCommand}"
+                            CommandParameter="2"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Paste}"
+                            Glyph="{DynamicResource PasteIcon}"
+                            IsEnabled="{Binding Source={x:Static treefolder:TreeFileCopyHelper.Instance}, Path=PasedIsEnabled}"
+                            IsVisible="{Binding TreeType, ConverterParameter='粘贴', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Ctrl+V" />
+                        <dxb:BarItemSeparator />
+                        <!--  删除  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnDeleteSelectedNodesCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Delete}"
+                            Glyph="{DynamicResource Action_Delete}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='删除', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Delete" />
+                        <dxb:BarItemSeparator />
+                        <dxb:BarSubItem Content="生成">
+                            <dxb:BarButtonItem
+                                Command="{Binding OnCreateShopPackageCommand}"
+                                Content="生成商城礼包代码"
+                                IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}" />
+                        </dxb:BarSubItem>
+                        <!--  SubItem新建...  -->
+                        <dxb:BarSubItem
+                            Content="{DynamicResource FileExplorer_RightClickMenu_New}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='新建空白文件', Converter={StaticResource ConverterContextMenuITemIsVisibility}}">
+                            <!--  新建文件...  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding OnAddNewPvfFileCommand}"
+                                Content="{DynamicResource FileExplorer_RightClickMenu_NewFile}"
+                                Glyph="{DynamicResource NewFile_16x}"
+                                KeyGesture="Ctrl+N" />
+                            <!--  新建文件夹...  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding OnAddNewFolderCommand}"
+                                CommandParameter="{Binding ElementName=tree, Path=CurrentItem, Mode=OneWay}"
+                                Content="{DynamicResource FileExplorer_RightClickMenu_NewFolder}"
+                                Glyph="{DynamicResource NewFolder_16x}"
+                                KeyGesture="Ctrl+D" />
+                        </dxb:BarSubItem>
+                        <!--  重命名  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnRenameNodeCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Rename}"
+                            Glyph="{DynamicResource RenameImage}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='重命名', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="F2" />
+                        <!--  批量重命名...  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnViewReNmaeNodesCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_BatchRename}"
+                            IsVisible="{Binding TreeType, ConverterParameter='重命名', Converter={StaticResource ConverterContextMenuITemIsVisibility}}"
+                            KeyGesture="Ctrl+F12" />
+                        <!--  移除选中  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnRemoveSelectedNodesCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_RemoveSelected}"
+                            Glyph="{DynamicResource ClearWindowContent}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='移除选中', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <dxb:BarItemSeparator />
+                        <!--  编辑注释  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnEditCommentCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_EditComment}"
+                            Glyph="{DynamicResource EditComment}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='编辑注释', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  添加到书签  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnAddBookMarkCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_AddToBookmark}"
+                            Glyph="{DynamicResource BookMarkIcon}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='添加到书签', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <dxb:BarItemSeparator />
+                        <!--  批处理  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnBatchOperationCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_BatchProcess}"
+                            Glyph="{DynamicResource CollapseGroup_16x}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='批处理', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <!--  lst管理器  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnOpenLstToolsCommand}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='lst管理器', Converter={StaticResource ConverterContextMenuITemIsVisibility}}">
+                            <dxb:BarButtonItem.ContentTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource FileExplorer_RightClickMenu_LstManager}" />
+                                        <TextBlock Foreground="Gray" Text="{DynamicResource FileExplorer_RightClickMenu_LstManager_RightText}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </dxb:BarButtonItem.ContentTemplate>
+                        </dxb:BarButtonItem>
+                        <dxb:BarItemSeparator />
+                        <!--  属性  -->
+                        <dxb:BarButtonItem
+                            Command="{Binding OnOpenViewFileAttributesCommand}"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_Property}"
+                            IsEnabled="{Binding RelativeSource={RelativeSource self}, Path=IsVisible}"
+                            IsVisible="{Binding TreeType, ConverterParameter='属性', Converter={StaticResource ConverterContextMenuITemIsVisibility}}" />
+                        <dxb:BarButtonItem
+                            Command="{Binding OnShowSearchPanelCommand}"
+                            CommandParameter="true"
+                            Content="{DynamicResource FileExplorer_RightClickMenu_ShowSearchPanel}"
+                            IsVisible="False"
+                            KeyGesture="Ctrl+F" />
+                        <dxb:BarItemSeparator />
+                    </dxb:PopupMenu.Items>
+                </dxb:PopupMenu>
+            </dxb:BarManager.DXContextMenu>
+        </local:CustomTreeListView>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>

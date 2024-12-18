@@ -1,0 +1,307 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.PvfTreeFolder.ViewReNmaeNodes"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:pvfcode="clr-namespace:PvfCode"
+    xmlns:treefolder="clr-namespace:PvfCode.ViewModels.TreeFolder"
+    xmlns:treelist="clr-namespace:PvfCode.ValidationRules.TreeList"
+    Name="win"
+    Title="{DynamicResource ViewReNmaeNodes_Title}"
+    Width="600"
+    Height="600">
+    <dxmvvm:Interaction.Behaviors>
+
+        <dxmvvm:EventToCommand
+            Command="{Binding LoadedCommand}"
+            CommandParameter="{Binding ElementName=tree}"
+            EventName="Loaded" />
+    </dxmvvm:Interaction.Behaviors>
+    <Window.Resources>
+        <DataTemplate x:Key="errorTemplate">
+            <TextBlock Foreground="Red" Text="{Binding ErrorContent}" />
+        </DataTemplate>
+        <DataTemplate x:Key="PvfFileTreeColumnRenameTemplate">
+            <StackPanel
+                Margin="0,0,10,0"
+                AllowDrop="True"
+                DataContext="{Binding Row, Mode=OneWay}"
+                Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,3,0"
+                    FontSize="8"
+                    FontWeight="Bold"
+                    Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.NewFileFlagBrush, Mode=OneWay}"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{Binding Path=Value.ChangedViewText, Mode=OneWay}"
+                    Visibility="{Binding Path=Value.ChangedViewText, Converter={StaticResource ConvertNullToVisibility}}" />
+                <TextBlock
+                    Margin="5,0,0,0"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{DynamicResource ViewReNmaeNodes_Label_New}" />
+
+                <dxe:TextEdit
+                    MinWidth="200"
+                    dxe:ValidationService.AllowAccessibilityAlerts="True"
+                    Background="{DynamicResource TreeListReNameTextEditBackBrush}"
+                    BorderThickness="0.5"
+                    ErrorToolTipContentTemplate="{StaticResource errorTemplate}"
+                    Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.FileNameBrush, Mode=OneWay}"
+                    NullText="{DynamicResource ViewReNmaeNodes_Label_NewFileNameNullText}">
+
+                    <dxe:TextEdit.Resources>
+                        <treelist:BindingProxy x:Key="TargetProxy" Data="{Binding Value, Mode=OneWay}" />
+                        <treelist:BindingProxy x:Key="SourceProxy" Data="{Binding Path=DataContext.Trees, RelativeSource={RelativeSource AncestorType=dxg:TreeListControl}}" />
+                    </dxe:TextEdit.Resources>
+                    <dxe:TextEdit.EditValue>
+                        <Binding
+                            Mode="TwoWay"
+                            Path="Value.NewFileName"
+                            UpdateSourceTrigger="PropertyChanged">
+                            <Binding.ValidationRules>
+                                <treelist:TreeListReNameNewFileNameRequiredValidationRule>
+                                    <treelist:ComparisonNode Source="{Binding Data, Source={StaticResource SourceProxy}}" Value="{Binding Data, Source={StaticResource TargetProxy}}" />
+                                </treelist:TreeListReNameNewFileNameRequiredValidationRule>
+                            </Binding.ValidationRules>
+                        </Binding>
+                    </dxe:TextEdit.EditValue>
+                </dxe:TextEdit>
+                <TextBlock
+                    Margin="5,0,0,0"
+                    Foreground="Gray"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{DynamicResource ViewReNmaeNodes_Label_Old}" />
+                <TextBlock
+                    Margin="0,0,3,0"
+                    Foreground="Gray"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{Binding Value.FileName, Mode=OneWay}" />
+                <TextBlock
+                    Name="treeComment"
+                    Padding="5,0,0,0"
+                    Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.CommentBrush, Mode=OneWay}"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{Binding Value.Comment, Mode=OneWay}"
+                    Visibility="{Binding ElementName=treeComment, Mode=OneWay, Path=Text, Converter={StaticResource ConvertTreeColumnVisibility}}" />
+                <TextBlock
+                    Name="treeItemName"
+                    Padding="15,0,0,0"
+                    Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.ItemNameBrush, Mode=OneWay}"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{Binding Value.ItemName, Mode=OneWay}"
+                    Visibility="{Binding ElementName=treeItemName, Mode=OneWay, Path=Text, Converter={StaticResource ConvertTreeColumnVisibility}}" />
+                <TextBlock
+                    Name="treeItemCode"
+                    Padding="5,0,0,0"
+                    Foreground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.ItemCodeBrush, Mode=OneWay}"
+                    Style="{StaticResource treeCellTextBlack}"
+                    Text="{Binding Value.ItemCodeStr, Mode=OneWay}"
+                    Visibility="{Binding ElementName=treeItemCode, Mode=OneWay, Path=Text, Converter={StaticResource ConvertTreeColumnVisibility}}" />
+            </StackPanel>
+        </DataTemplate>
+        <treefolder:TreeListReNmaeCellTemplateSelector
+            x:Key="TreeListReNmaeCellTemplateSelector"
+            File="{StaticResource PvfFileTreeColumnRenameTemplate}"
+            Folder="{StaticResource PvfFileTreeColumnTemplate}" />
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal">
+            <Image Source="{DynamicResource StatusWarning_16x}" />
+            <Label
+                Margin="5,0,0,0"
+                Content="{DynamicResource ViewReNmaeNodes_Label_SelectedFile}"
+                Foreground="Gray" />
+            <Label
+                Margin="5,0,0,0"
+                Content="{DynamicResource ViewReNmaeNodes_Label_AltDown}"
+                Foreground="Gray" />
+            <Label
+                Margin="10,0,0,0"
+                Content="{DynamicResource ViewReNmaeNodes_Label_AltUp}"
+                Foreground="Gray" />
+        </StackPanel>
+        <Grid Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Label
+                Margin="0,10,0,0"
+                HorizontalAlignment="Center"
+                Content="{DynamicResource ViewReNmaeNodes_Label_Loading}"
+                Foreground="Gray" />
+            <ProgressBar
+                Grid.Row="1"
+                Height="24"
+                BorderBrush="{x:Null}"
+                BorderThickness="0"
+                Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                IsIndeterminate="True"
+                Style="{StaticResource ProgressVs}" />
+        </Grid>
+
+        <dxg:TreeListControl
+            Name="tree"
+            Grid.Row="1"
+            CurrentItem="{Binding CurrentItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            ItemsSource="{Binding Trees, Mode=OneWay}"
+            SelectedItem="{Binding FocusedRow}"
+            SelectedItems="{Binding SelectedItems, Mode=TwoWay}"
+            SelectionMode="Row"
+            ShowBorder="False">
+            <dxg:TreeListControl.Columns>
+                <!--  Width="auto" 则自动滚动条 但略卡  -->
+                <!--    -->
+                <dxg:TreeListColumn
+                    Name="columnKey"
+                    Width="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=TreeSetting.AllowHorizontalScrollingAutoWidth, Converter={StaticResource ConverterAllowHorizontalScrolling}}"
+                    CellTemplateSelector="{StaticResource TreeListReNmaeCellTemplateSelector}"
+                    CellToolTipBinding="{Binding Path=Value.DetailedComment}"
+                    FieldName="Key"
+                    SortMode="Custom"
+                    SortOrder="Ascending"
+                    ToolTipService.InitialShowDelay="50" />
+            </dxg:TreeListControl.Columns>
+
+            <dxg:TreeListControl.View>
+                <treefolder:CustomTreeListView
+                    x:Name="treeListView"
+                    Width="auto"
+                    AllowAdvancedHorizontalNavigation="False"
+                    AllowAdvancedVerticalNavigation="False"
+                    AllowBandMoving="False"
+                    AllowBandMultiRow="False"
+                    AllowBandResizing="False"
+                    AllowBestFit="False"
+                    AllowCascadeUpdate="False"
+                    AllowChildNodeSourceUpdates="False"
+                    AllowColumnFiltering="False"
+                    AllowDragDrop="False"
+                    AllowEditing="False"
+                    AllowHorizontalScrollingVirtualization="True"
+                    AllowRecursiveNodeChecking="True"
+                    AllowTreeIndentScrolling="False"
+                    AutoExpandAllNodes="True"
+                    AutoWidth="False"
+                    ChildNodesSelector="{Binding ChildNodesSelector}"
+                    CompactPanelShowMode="CompactMode"
+                    CustomColumnSort="View_CustomColumnSort"
+                    EnableDynamicLoading="True"
+                    FetchSublevelChildrenOnExpand="True"
+                    HorizontalScrollbarVisibility="Auto"
+                    IsDeferredScrolling="False"
+                    NavigationStyle="Row"
+                    NodeImageSelector="{StaticResource PvfTreeNodeImageSelector}"
+                    RowAnimationKind="None"
+                    RowDoubleClick="treeListView_RowDoubleClick"
+                    RowDoubleClickCommand="{Binding NodeDoubleClickCommand}"
+                    RowStyle="{StaticResource FileListTreeRowStyle}"
+                    ScrollBarAnnotationMode="Selected,FocusedRow,Custom "
+                    ScrollingMode="Smart"
+                    ShowCheckboxes="False"
+                    ShowColumnHeaders="False"
+                    ShowExpandButtons="True"
+                    ShowHorizontalLines="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.ShowHorizontalLines, Mode=OneWay}"
+                    ShowIndicator="False"
+                    ShowNodeImages="True"
+                    ShowSearchPanelMode="Never"
+                    ShowSelectionRectangle="False"
+                    ShowTargetInfoInDragDropHint="True"
+                    ShowVerticalLines="False"
+                    TreeColumnFieldName="Key"
+                    TreeDerivationMode="ChildNodesSelector"
+                    UseEvenRowBackground="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.UseEvenRowBackground, Mode=OneWay}"
+                    VerticalScrollbarVisibility="Auto">
+                    <dxg:TreeListView.ScrollBarAnnotationsAppearance>
+                        <dxg:ScrollBarAnnotationsAppearance>
+                            <dxg:ScrollBarAnnotationsAppearance.FocusedRow>
+                                <dxg:ScrollBarAnnotationInfo
+                                    Width="10"
+                                    MinHeight="2"
+                                    Alignment="Full"
+                                    Brush="#a31515" />
+                            </dxg:ScrollBarAnnotationsAppearance.FocusedRow>
+                            <dxg:ScrollBarAnnotationsAppearance.Selected>
+                                <dxg:ScrollBarAnnotationInfo
+                                    Width="3"
+                                    MinHeight="3"
+                                    Alignment="Right"
+                                    Brush="#5da9dc" />
+                            </dxg:ScrollBarAnnotationsAppearance.Selected>
+                        </dxg:ScrollBarAnnotationsAppearance>
+                    </dxg:TreeListView.ScrollBarAnnotationsAppearance>
+
+                    <dxb:BarManager.DXContextMenu>
+                        <dxb:PopupMenu>
+                            <dxb:PopupMenu.Items>
+                                <dxb:BarButtonItem
+                                    Command="{Binding ElementName=treeListView, Path=Commands.ExpandAllNodes}"
+                                    CommandParameter="false"
+                                    Content="{DynamicResource ViewReNmaeNodes_ContextMenu_ExpandAll}" />
+                                <dxb:BarButtonItem
+                                    Command="{Binding ElementName=treeListView, Path=Commands.CollapseAllNodes}"
+                                    CommandParameter="true"
+                                    Content="{DynamicResource ViewReNmaeNodes_ContextMenu_CollapseAll}" />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnDeleteSelectedNodesCommand}"
+                                    CommandParameter="{Binding ElementName=tree, Path=SelectedItems, Mode=OneWay}"
+                                    Content="{DynamicResource ViewReNmaeNodes_ContextMenu_RemoveSelected}"
+                                    Glyph="{DynamicResource Action_Delete}"
+                                    KeyGesture="Delete" />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnIncreasingUpwardCommand}"
+                                    CommandParameter="{Binding ElementName=tree, Path=CurrentItem, Mode=OneWay}"
+                                    Content="{DynamicResource ViewReNmaeNodes_ContextMenu_Up}"
+                                    KeyGesture="{Binding Source={x:Static pvfcode:KeyGestureStaticValue.Instance}, Path=AltAndUp}" />
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnIncreasingDownwardCommand}"
+                                    CommandParameter="{Binding ElementName=tree, Path=CurrentItem, Mode=OneWay}"
+                                    Content="{DynamicResource ViewReNmaeNodes_ContextMenu_Down}"
+                                    KeyGesture="{Binding Source={x:Static pvfcode:KeyGestureStaticValue.Instance}, Path=AltAndDown}" />
+                            </dxb:PopupMenu.Items>
+                        </dxb:PopupMenu>
+                    </dxb:BarManager.DXContextMenu>
+                </treefolder:CustomTreeListView>
+            </dxg:TreeListControl.View>
+        </dxg:TreeListControl>
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,10,0,10"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <CheckBox
+                Margin="0,0,10,0"
+                Content="{DynamicResource ViewReNmaeNodes_CheckBox_ApplyToLst}"
+                IsChecked="{Binding ReNameApplyTolstFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Visibility="Collapsed" />
+            <Button
+                Width="90"
+                Height="30"
+                Margin="0,0,9,0"
+                Command="{Binding OnSaveCommand}"
+                CommandParameter="{Binding ElementName=win}"
+                Content="{DynamicResource common_Save}" />
+            <Button
+                Width="90"
+                Height="30"
+                Margin="0,0,9,0"
+                Command="{Binding OnCancelCommand}"
+                CommandParameter="{Binding ElementName=win}"
+                Content="{DynamicResource common_Cancel}" />
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>

@@ -1,0 +1,541 @@
+﻿<UserControl
+    x:Class="PvfCode.Controls.TextEditorFolder.DocumentTextEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:advanced="clr-namespace:WpfRangeControls;assembly=WpfRangeControls"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:avEditEx="clr-namespace:TextEditLib;assembly=TextEditLib"
+    xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:local="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:previewcontrols="clr-namespace:Controls.TextEditorFolder.PreviewControls"
+    xmlns:pvfcode="clr-namespace:PvfCode;assembly=PvfCode.Dot"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:textedit="clr-namespace:PvfCode.Converts.TextEdit"
+    xmlns:verticalscrollbarhighlighted="clr-namespace:PvfCode.ViewModels.DocumentFolder.VerticalScrollBarHighlighted"
+    x:Name="documentEditor"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    AllowDrop="True"
+    mc:Ignorable="d">
+
+    <dxmvvm:Interaction.Behaviors>
+
+        <dxmvvm:EventToCommand Command="{Binding OnMouseUpCommand}" Event="MouseUp" />
+    </dxmvvm:Interaction.Behaviors>
+    <UserControl.Resources>
+
+        <textedit:ConvertEditorTopBarPathWidth x:Key="ConvertEditorTopBarPathWidth" />
+        <!--  编辑器行号Margin  -->
+        <Style TargetType="{x:Type avalonedit:LineNumberMargin}">
+            <Setter Property="Margin" Value="15,0,15,0" />
+        </Style>
+        <VisualBrush
+            x:Key="VisualBrush"
+            AlignmentX="Left"
+            AlignmentY="Top"
+            AutoLayoutContent="False"
+            Stretch="Uniform"
+            Visual="{Binding ElementName=editor, Path=TextArea.TextView}" />
+
+        <DataTemplate x:Key="itemTemplate">
+            <Rectangle
+                Name="elp"
+                Height="2"
+                HorizontalAlignment="Stretch"
+                advanced:RangePanel.Position="{Binding Position}"
+                Fill="#949494" />
+        </DataTemplate>
+        <DataTemplate x:Key="MarkSameWordTemplate">
+            <Rectangle
+                Width="7"
+                Height="5"
+                HorizontalAlignment="Center"
+                advanced:RangePanel.Position="{Binding Position}"
+                Fill="#773800" />
+        </DataTemplate>
+        <verticalscrollbarhighlighted:VerticalScrollBarHighlightedSelectorTemplate
+            x:Key="VerticalScrollBarHighlightedSelectorTemplate"
+            MarkSameWordTemplate="{StaticResource MarkSameWordTemplate}"
+            SelectedTemplate="{StaticResource itemTemplate}" />
+        <textedit:ConvertEditorSaveButtonIcon x:Key="ConvertEditorSaveButtonIcon" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <dxb:BarContainerControl>
+
+                <dxb:ToolBarControl
+                    AllowCollapse="False"
+                    AllowCustomizationMenu="False"
+                    AllowHide="False"
+                    AllowQuickCustomization="False"
+                    AllowRemove="False"
+                    BarItemHorizontalIndent="0"
+                    ShowDragWidget="True"
+                    UseWholeRow="True">
+                    <!--  保存此文档  -->
+                    <dxb:BarSplitButtonItem
+                        BarItemDisplayMode="Default"
+                        Command="{Binding OnSaveCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveThisDocument}"
+                        Glyph="{Binding TextIsChanged, Mode=OneWay, Converter={StaticResource ConvertEditorSaveButtonIcon}}"
+                        KeyGesture="Ctrl+S">
+                        <dxb:BarSplitButtonItem.PopupControl>
+                            <dxb:PopupMenu>
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnSaveCommand}"
+                                    CommandParameter="true"
+                                    Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveThisDocument}"
+                                    KeyGesture="Ctrl+S" />
+                                <dxb:BarItemSeparator />
+
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnSaveAllDocumentCommand}"
+                                    CommandParameter="true"
+                                    Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveAllOpenedDocument}"
+                                    KeyGesture="Ctrl+shift+d" />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarButtonItem Command="{Binding OnSaveToAniFileCommand}" Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveAsAni}" />
+                                <dxb:BarButtonItem Command="{Binding OnSaveToScriptFileCommand}" Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveAsScript}" />
+                                <dxb:BarItemSeparator />
+                            </dxb:PopupMenu>
+                        </dxb:BarSplitButtonItem.PopupControl>
+                    </dxb:BarSplitButtonItem>
+                    <dxb:BarButtonItem
+                        Command="{Binding OnSaveAllDocumentCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_SaveAllOpenedDocument}"
+                        Glyph="/Images/Svgs/Edit/SaveAll_16x.svg"
+                        KeyGesture="Ctrl+shift+d" />
+                    <dxb:BarItemSeparator />
+                    <!--  查找|替换  -->
+                    <dxb:BarSplitButtonItem
+                        BarItemDisplayMode="Default"
+                        Command="{Binding SearchPanel.OnShowSearchPanelCommand}"
+                        CommandParameter="true"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_FindOrReplace}"
+                        Glyph="{DynamicResource EditorShowSerchPanel}"
+                        KeyGesture="Ctrl+F">
+                        <dxb:BarSplitButtonItem.PopupControl>
+                            <dxb:PopupMenu>
+                                <dxb:BarButtonItem
+                                    Command="{Binding SearchPanel.OnShowSearchPanelCommand}"
+                                    CommandParameter="true"
+                                    Content="{DynamicResource DocumentTextEditor_BarToolControl_Find}"
+                                    Glyph="{DynamicResource EditorShowSerchPanel}"
+                                    KeyGesture="Ctrl+F" />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarButtonItem
+                                    Command="{Binding SearchPanel.OnShowReplacePanelCommand}"
+                                    Content="{DynamicResource DocumentTextEditor_BarToolControl_Replace}"
+                                    Glyph="{DynamicResource QuickReplaceIcon}"
+                                    KeyGesture="Ctrl+H" />
+                                <dxb:BarItemSeparator />
+                                <dxb:BarButtonItem Command="{Binding OnGoToLineCommand}" Content="GotoLine" />
+                            </dxb:PopupMenu>
+                        </dxb:BarSplitButtonItem.PopupControl>
+                    </dxb:BarSplitButtonItem>
+                    <dxb:BarItemSeparator />
+                    <!--  注释选中行  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnCommentCodeCommand}"
+                        Content="DocumentTextEditor_BarToolControl_CommentSelectedLine"
+                        Glyph="{DynamicResource CommentCode}"
+                        IsVisible="{Binding File.FileType, Converter={StaticResource ConverterFileTypeShowCommentBarButton}, Mode=OneWay}"
+                        KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=CtrlAndBackslash}" />
+                    <!--  取消对选中行的注释  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnUncommentCodeCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_UnCommentSelectedLine}"
+                        Glyph="{DynamicResource UncommentCode}"
+                        IsVisible="{Binding File.FileType, Converter={StaticResource ConverterFileTypeShowCommentBarButton}, Mode=OneWay}"
+                        KeyGesture="Ctrl+D" />
+
+                    <dxb:BarItemSeparator />
+                    <!--  添加自定义代码补全  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OpenWindowAddCodeCompletionDataCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_AddCustomCodeCompletion}"
+                        Glyph="{DynamicResource AddClassIcon}" />
+                    <dxb:BarItemSeparator />
+                    <!--  ani预览  -->
+                    <dxb:BarCheckItem
+                        Command="{Binding OnPrivewAniCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_AniPreview}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowAniPreviewPanel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        IsVisible="{Binding File.FileType, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static pvfcode:PvfFileType.ani}, Mode=OneWay}" />
+                    <dxb:BarItemSeparator />
+                    <!--  单击复制代码  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnCopyItemCodeCommand}"
+                        Content="{Binding File.ItemCode, Mode=OneWay}"
+                        Foreground="{DynamicResource EditorToolBarItemCodeBrush}"
+                        IsVisible="{Binding File.ItemCode, Converter={StaticResource ConverterNullToIsVisibilityBoolen}}"
+                        ToolTip="{DynamicResource DocumentTextEditor_BarToolControl_CopyItemCode}" />
+                    <dxb:BarItemSeparator />
+
+                    <!--  复制当前行并在下一行粘贴  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnCopyNowLinePasteNextLineCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_CopyCurrentLineAndPasteInNextLine}"
+                        IsVisible="False"
+                        KeyGesture="Ctrl+D" />
+                    <!--  关闭当前文档  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnCloseCommand}"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_CloseCurrentDocument}"
+                        IsVisible="False"
+                        KeyGesture="Ctrl+W" />
+                    <!--  向上移动行  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnMovingCurrentRowUpAndDownCommand}"
+                        CommandParameter="True"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_MoveUpLine}"
+                        IsVisible="False"
+                        KeyGesture="Alt + Up" />
+                    <!--  向下移动行  -->
+                    <dxb:BarButtonItem
+                        Command="{Binding OnMovingCurrentRowUpAndDownCommand}"
+                        CommandParameter="False"
+                        Content="{DynamicResource DocumentTextEditor_BarToolControl_MoveDownLine}"
+                        IsVisible="False"
+                        KeyGesture="Alt + Down" />
+                </dxb:ToolBarControl>
+            </dxb:BarContainerControl>
+
+            <dxe:ButtonEdit
+                Name="pathTextBox"
+                Grid.Column="1"
+
+                MinWidth="0"
+                HorizontalAlignment="Stretch"
+                VerticalContentAlignment="Center"
+                AllowDefaultButton="False"
+                BorderBrush="{x:Null}"
+                BorderThickness="0"
+                IsReadOnly="False"
+                ShowTooltipForTrimmedText="True"
+                Text="{Binding Path=ToolBarFullPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                TextTrimming="CharacterEllipsis">
+                <dxe:ButtonEdit.Buttons>
+                    <dxe:ButtonInfo
+                        Command="{Binding OnCopyFilePathCommand}"
+                        IsLeft="False"
+                        ToolTip="复制路径"
+                        ToolTipService.InitialShowDelay="50">
+                        <dxe:ButtonInfo.Content>
+                            <Image
+                                Width="12"
+                                Height="12"
+                                Source="{DynamicResource CopyIcon}"
+                                Stretch="Fill" />
+                        </dxe:ButtonInfo.Content>
+                    </dxe:ButtonInfo>
+                </dxe:ButtonEdit.Buttons>
+                <dxmvvm:Interaction.Behaviors>
+                    <dxmvvm:KeyToCommand Command="{Binding OnOpenNewDocumentCommand}" KeyGesture="Enter" />
+                </dxmvvm:Interaction.Behaviors>
+            </dxe:ButtonEdit>
+        </Grid>
+
+        <Grid Name="gridMain" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="auto" />
+            </Grid.ColumnDefinitions>
+            <local:SearchPanel
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Panel.ZIndex="1"
+                AllowDrop="True"
+                DataContext="{Binding SearchPanel}"
+                MaxWidthValue="{Binding ElementName=editor, Path=ActualWidth, Mode=OneWay}"
+                Visibility="{Binding Visibility, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
+            <previewcontrols:TextEditorPreviewAni
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Panel.ZIndex="1"
+                MaxHeightValue="{Binding ElementName=editor, Path=ActualHeight, Mode=OneWay}"
+                MaxWidthValue="{Binding ElementName=editor, Path=ActualWidth, Mode=OneWay}">
+                <previewcontrols:TextEditorPreviewAni.Style>
+                    <Style TargetType="previewcontrols:TextEditorPreviewAni">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowAniPreviewPanel, Mode=OneWay}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TextEditorPrivewViewVisibility}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </previewcontrols:TextEditorPreviewAni.Style>
+            </previewcontrols:TextEditorPreviewAni>
+            <!--  Visibility="{Binding TextEditorPrivewViewVisibility, Converter={StaticResource ConvertBoolenToVisibility}}"  -->
+
+            <local:TextEditorBase
+                x:Name="editor"
+                AllowCompletion="True"
+                AllowFolding="True"
+                Document="{Binding Document, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                EditorType="Editor"
+                EnableTextDragDrop="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableTextDragDrop, Mode=TwoWay}"
+                EnableVirtualSpace="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableVirtualSpace, Mode=TwoWay}"
+                Encoding="{Binding EditorEdcoding, Mode=OneWay}"
+                FileType="{Binding File.FileType, Mode=OneWay}"
+                FontFamily="Consola"
+                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.SizeUnitLabel.ScreenPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Foreground="{DynamicResource EditorForeground}"
+                IsActive="{Binding IsActive, Mode=TwoWay}"
+                Line="{Binding FocusCaretLine, Mode=TwoWay}"
+                PvfEncodingType="{Binding NowEncoding, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                PvfFile="{Binding File, Mode=OneWay}"
+                ShowEndOfLine="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowEndOfLine, Mode=TwoWay}"
+                ShowLineNumbers="True"
+                ShowSpaces="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowSpaces, Mode=TwoWay}"
+                ShowTabs="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowTabs, Mode=TwoWay}"
+                SizeUnitLabel="{Binding Source={x:Static appsetting:AppSetting.Instance}, Mode=OneWay, Path=EditConfig.SizeUnitLabel}"
+                SyntaxHighlighting="{Binding Highlighting, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                TextIsChanged="{Binding TextIsChanged, Mode=TwoWay}"
+                VerticalScrollBarVisibilityBase="Disabled"
+                WordWrap="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.WordWrap, Mode=TwoWay}">
+                <dxmvvm:Interaction.Behaviors>
+                    <dxmvvm:EventToCommand
+                        Command="{Binding TextEditLoadCommand}"
+                        CommandParameter="{Binding ElementName=editor}"
+                        Event="Loaded" />
+                </dxmvvm:Interaction.Behaviors>
+                <avEditEx:TextEdit.Options>
+                    <avalonedit:TextEditorOptions
+                        AllowScrollBelowDocument="False"
+                        CutCopyWholeLine="True"
+                        EnableEmailHyperlinks="False"
+                        EnableImeSupport="True"
+                        HighlightCurrentLine="False"
+                        InheritWordWrapIndentation="True"
+                        ShowBoxForControlCharacters="False" />
+                </avEditEx:TextEdit.Options>
+
+                <dxb:BarManager.DXContextMenu>
+                    <dxb:PopupMenu>
+                        <dxb:PopupMenu.Items>
+                            <!--  在文件资源管理器选中  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding OnGoToTreeFileViewCommand}"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_SelectNodeInFileExplorer}"
+                                Glyph="{DynamicResource TreeViewIcon}" />
+                            <dxb:BarItemSeparator />
+                            <!--  刷新  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding RefDocumentTextCommand}"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Refresh}"
+                                Glyph="{DynamicResource RefreshIcon}" />
+                            <dxb:BarItemSeparator />
+                            <!--  保存  -->
+                            <dxb:BarButtonItem Command="{Binding OnSaveCommand}" Content="{DynamicResource DocumentTextEditor_RightClickMenu_Save}" />
+                            <!--  另存为...  -->
+                            <dxb:BarButtonItem Command="{Binding DocumentTextSaveAsCommand}" Content="{DynamicResource DocumentTextEditor_RightClickMenu_SaveAs}" />
+                            <dxb:BarItemSeparator />
+                            <!--  剪切  -->
+                            <dxb:BarButtonItem
+                                Command="Cut"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Cut}"
+                                Glyph="{DynamicResource CutIcon}"
+                                KeyGesture="Ctrl+X" />
+                            <!--  复制  -->
+                            <dxb:BarButtonItem
+                                Command="Copy"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Copy}"
+                                Glyph="{DynamicResource CopyIcon}"
+                                KeyGesture="Ctrl+C" />
+                            <!--  粘贴  -->
+                            <dxb:BarButtonItem
+                                Command="Paste"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Paste}"
+                                Glyph="{DynamicResource PasteIcon}"
+                                KeyGesture="Ctrl+V" />
+                            <dxb:BarItemSeparator />
+                            <!--  格式化文档  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding BeautifyCodeCommand}"
+                                CommandParameter="False"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_FormatDocument}"
+                                IsVisible="{Binding File.FileType, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static pvfcode:PvfFileType.nut}}" />
+                            <!--  格式化选定内容  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding BeautifyCodeCommand}"
+                                CommandParameter="True"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_FormatSelection}"
+                                IsVisible="{Binding File.FileType, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static pvfcode:PvfFileType.nut}}" />
+                            <dxb:BarItemSeparator />
+                            <!--  全选  -->
+                            <dxb:BarButtonItem
+                                Command="SelectAll"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_SelectAll}"
+                                Glyph="{DynamicResource SelectAllIcon}"
+                                KeyGesture="Ctrl+A" />
+                            <dxb:BarItemSeparator />
+                            <!--  撤销  -->
+                            <dxb:BarButtonItem
+                                Command="Undo"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Undo}"
+                                KeyGesture="Ctrl+Z" />
+                            <!--  重做  -->
+                            <dxb:BarButtonItem Command="Redo" Content="{DynamicResource DocumentTextEditor_RightClickMenu_Redo}" />
+                            <dxb:BarItemSeparator />
+                            <!--  大纲显示(L)  -->
+                            <dxb:BarSubItem Content="{DynamicResource DocumentTextEditor_RightClickMenu_OutlineDisplay}">
+                                <!--  切换大纲显示展开  -->
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnSwitchFoldingCommand}"
+                                    CommandParameter="True"
+                                    Content="{DynamicResource DocumentTextEditor_RightClickMenu_ToggleOutlineDisplayExpand}"
+                                    KeyGesture="Ctrl+M" />
+                                <!--  切换大纲显示折叠  -->
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnSwitchFoldingCommand}"
+                                    CommandParameter="False"
+                                    Content="{DynamicResource DocumentTextEditor_RightClickMenu_ToggleOutlineDisplayCollapse}"
+                                    KeyGesture="Ctrl+L" />
+                                <dxb:BarItemSeparator />
+                                <!--  折叠当前区域  -->
+                                <dxb:BarButtonItem
+                                    Command="{Binding OnSwitchFoldingCurrentRangeCommand}"
+                                    Content="{DynamicResource DocumentTextEditor_RightClickMenu_CollapseCurrentRegion}"
+                                    KeyGesture="Ctrl+U" />
+                            </dxb:BarSubItem>
+                            <dxb:BarItemSeparator />
+                            <!--  新建lst空行  -->
+                            <dxb:BarButtonItem
+                                Command="{Binding OnInsertLstNullLineCommand}"
+                                Content="{DynamicResource DocumentTextEditor_RightClickMenu_NewLstEmptyLine}"
+                                IsVisible="{Binding File.FileType, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static pvfcode:PvfFileType.lst}}"
+                                KeyGesture="Ctrl+O" />
+                        </dxb:PopupMenu.Items>
+                    </dxb:PopupMenu>
+                </dxb:BarManager.DXContextMenu>
+            </local:TextEditorBase>
+
+            <!--<Grid Grid.Column="1" Width="100">
+
+            -->
+            <!--<ZoomAndPan:ZoomAndPanControl
+                    x:Name="zoomAndPanControl"
+                    Width="100"
+                    Height="{Binding ElementName=editor, Path=ActualHeight}"
+                    Background="Transparent">
+                    <Grid Height="{Binding ElementName=editor, Path=ActualHeight}">
+            -->
+            <!--<Rectangle Width="100" Fill="{StaticResource VisualBrush}" />-->
+            <!--
+                        <avEditEx:TextEditDefault
+                            Width="100"
+                            Document="{Binding Document, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                            FontFamily="Consola"
+                            FontSize="2"
+                            Foreground="{DynamicResource EditorForeground}"
+                            ShowLineNumbers="False"
+                            SyntaxHighlighting="{Binding Highlighting, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                            VerticalScrollBarVisibility="Disabled"
+                            WordWrap="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.WordWrap, Mode=TwoWay}" />
+
+                        <Canvas Height="{Binding ElementName=editor, Path=ActualHeight}" Visibility="Visible">
+                            <Thumb
+                                x:Name="overviewZoomRectThumb"
+                                Canvas.Top="50"
+                                Width="{Binding ElementName=zoomAndPanControl, Path=ContentViewportWidth}"
+                                Height="100"
+                                DragDelta="overviewZoomRectThumb_DragDelta"
+                                Opacity="0.3">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="{x:Type Thumb}">
+
+                                        <Border
+                                            Background="Yellow"
+                                            BorderBrush="Black"
+                                            BorderThickness="1"
+                                            CornerRadius="1" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Canvas>
+                    </Grid>
+            -->
+            <!--<ZoomAndPan:ZoomAndPanControl.RenderTransform>
+                        <ScaleTransform CenterX="0" CenterY="0" ScaleX="0.5" ScaleY="0.8" />
+                    </ZoomAndPan:ZoomAndPanControl.RenderTransform>-->
+            <!--
+                </ZoomAndPan:ZoomAndPanControl>-->
+            <!--
+            </Grid>-->
+
+            <!--<Grid
+                Grid.Column="1"
+                Width="100"
+                Background="#1e1e1e">
+                <Rectangle
+                    Width="100"
+                    Height="{Binding ElementName=editor, Path=TextArea.TextView.ActualHeight}"
+                    Fill="{StaticResource VisualBrush}" />
+                <Canvas Height="{Binding ElementName=editor, Path=TextArea.TextView.ActualHeight}" Visibility="Visible">
+                    <Thumb
+                        x:Name="overviewZoomRectThumb"
+                        Canvas.Top="50"
+                        Width="100"
+                        Height="60"
+                        DragDelta="overviewZoomRectThumb_DragDelta"
+                        Opacity="0.1">
+                        <Thumb.Template>
+                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                <Border
+                                    Background="Yellow"
+                                    BorderBrush="Black"
+                                    BorderThickness="1"
+                                    CornerRadius="1" />
+                            </ControlTemplate>
+                        </Thumb.Template>
+                    </Thumb>
+                </Canvas>
+            </Grid>-->
+
+            <Grid Name="gridScrollMap" Grid.Column="2">
+
+                <advanced:RangeScrollbar
+                    x:Name="rscrollbar"
+                    Width="23"
+                    Margin="0,0,0,0"
+                    BorderThickness="1"
+                    ItemTemplateSelector="{StaticResource VerticalScrollBarHighlightedSelectorTemplate}"
+                    ItemsSource="{Binding Path=VerticalScrollBarHighlightedMagager.Items}"
+                    LargeChange="{Binding ElementName=editor, Path=ViewportSizeEx, Mode=TwoWay}"
+                    Maximum="{Binding ElementName=editor, Path=MaxNumEx, Mode=TwoWay}"
+                    Minimum="0"
+                    SmallChange="10"
+                    ViewportSize="{Binding ElementName=editor, Path=ViewportSizeEx, Mode=TwoWay}"
+                    Value="{Binding ElementName=editor, Path=VerticalOffsetEx, Mode=TwoWay}" />
+            </Grid>
+
+            <dx:WaitIndicator
+                HorizontalAlignment="Center"
+                Background="Transparent"
+                BorderBrush="Transparent"
+                BorderThickness="0"
+                Content="Loading..."
+                DeferedVisibility="{Binding IsLoading, Mode=OneWay}" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,497 @@
+﻿<dx:ThemedWindow x:Class="PvfCode.Views.BatchOperation.BatchOperationView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:batch="clr-namespace:PvfCode.Converts.Batch"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:macro="clr-namespace:PvfCode.Views.Macro"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    Name="win"
+    Title="{DynamicResource BatchOperationView_Title}"
+    Width="800"
+    Height="550"
+    Padding="0"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    IsEnabled="{Binding TreeViewModel.TreeGroupData.Loading, Converter={StaticResource ConverterBoolenToFalse}, Mode=OneWay}"
+    ResizeMode="CanResizeWithGrip">
+    <Window.Resources>
+        <batch:ConverterBatchSourceComboxItem x:Key="ConverterBatchSourceComboxItem" />
+    </Window.Resources>
+    <dx:ThemedWindow.HeaderItems>
+
+        <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
+            <!--  录制宏  -->
+            <dxb:BarSubItem BarItemDisplayMode="ContentAndGlyph" KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=AltAndLeft}">
+                <dxb:BarSubItem.Style>
+                    <Style TargetType="dxb:BarSubItem">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RecordingLoading}" Value="True">
+                                <!--  录制中  -->
+                                <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_MacroBarButtonTitleRecording}" />
+                                <Setter Property="Foreground" Value="#c04048" />
+                                <Setter Property="Glyph" Value="{DynamicResource StopIcon}" />
+                            </DataTrigger>
+
+                            <DataTrigger Binding="{Binding RecordingLoading}" Value="False">
+                                <!--  宏  -->
+                                <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_MacroBarButtonTitle}" />
+                                <Setter Property="Glyph" Value="{DynamicResource MacroIcon}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </dxb:BarSubItem.Style>
+                <dxb:BarButtonItem Command="{Binding SetRecordingLoadingCommand}">
+                    <dxb:BarButtonItem.Style>
+
+                        <Style TargetType="dxb:BarButtonItem">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RecordingLoading}" Value="True">
+                                    <!--  停止录制  -->
+                                    <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_StopRecording}" />
+                                    <Setter Property="CommandParameter" Value="False" />
+                                    <Setter Property="Glyph" Value="{DynamicResource StopIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RecordingLoading}" Value="False">
+                                    <!--  录制宏  -->
+                                    <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_RecordMacro}" />
+                                    <Setter Property="CommandParameter" Value="True" />
+                                    <Setter Property="Glyph" Value="{DynamicResource RunIcon}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </dxb:BarButtonItem.Style>
+                </dxb:BarButtonItem>
+                <dxb:BarItemSeparator />
+
+                <dxb:BarButtonItem Content="{DynamicResource GlobalSearchWindow_ManageMacro}" Glyph="{DynamicResource SettingWindowIcon}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem Content="{DynamicResource GlobalSearchWindow_MacroStore}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarSubItem Style="{StaticResource 批处理宏_SubItemNow}" />
+            </dxb:BarSubItem>
+        </dxb:ToolBarControl>
+    </dx:ThemedWindow.HeaderItems>
+
+    <dxdo:DockLayoutManager x:Name="DemoDockContainer"
+        Grid.Row="0"
+        Grid.ColumnSpan="2"
+        Margin="0,0,0,3"
+        DockItemClosing="DemoDockContainer_DockItemClosing"
+        DockingStyle="VS2010"
+        FloatingDocumentContainer="DocumentHost"
+        FloatingMode="Desktop">
+        <dxdo:LayoutGroup Name="Root">
+            <!--  待处理的文件  -->
+            <dxdo:LayoutPanel AllowDock="False"
+                AllowFloat="False"
+                Caption="{DynamicResource BatchOperationView_FileExplorerCaption}"
+                ItemWidth="1.5*">
+
+                <Grid IsEnabled="{Binding TreeViewModel.TreeGroupData.Loading, Converter={StaticResource ConverterBoolenToFalse}, Mode=OneWay}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+                    <dxb:ToolBarControl Name="toolbarControl"
+                        AllowCustomizationMenu="False"
+                        AllowQuickCustomization="False">
+                        <!--  从文件资源管理器添加文件  -->
+                        <dxb:BarButtonItem Command="{Binding SelectedFilesCommand}"
+                            CommandParameter="false"
+                            Content="{DynamicResource BatchOperationView_AddFileFromExplorer}"
+                            Glyph="{DynamicResource SelectAllIcon}" />
+                        <dxb:BarItemSeparator />
+                        <!--  从查找视图添加文件  -->
+                        <dxb:BarButtonItem Command="{Binding SelectedFilesCommand}"
+                            CommandParameter="true"
+                            Content="{DynamicResource BatchOperationView_AddFileFromSearchView}"
+                            Glyph="/Images/Svgs/GroupSelectCursor_16x.svg" />
+                        <dxb:BarItemSeparator />
+                        <!--  清空所有文件  -->
+                        <dxb:BarButtonItem Command="{Binding OnClearAllFilesCommand}"
+                            CommandParameter="false"
+                            Content="{DynamicResource BatchOperationView_ClearAllFile}"
+                            Glyph="{DynamicResource ClearWindowContent}" />
+                    </dxb:ToolBarControl>
+
+                    <controls:PvfTreeViewGroup Grid.Row="1"
+                        DataContext="{Binding TreeViewModel}"
+                        TreeAllowDrop="False" />
+                    <dxb:StatusBarControl Grid.Row="2" Background="{Binding ElementName=toolbarControl, Path=Background}">
+                        <dxb:BarStaticItem>
+                            <dxb:BarStaticItem.ContentTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource BatchOperationView_FileCount}" />
+                                        <TextBlock Text="{Binding Path=DataContext.TreeViewModel.TreeGroupData.FileCount, Mode=OneWay, RelativeSource={RelativeSource AncestorType=dxb:StatusBarControl}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </dxb:BarStaticItem.ContentTemplate>
+                        </dxb:BarStaticItem>
+                    </dxb:StatusBarControl>
+                </Grid>
+            </dxdo:LayoutPanel>
+            <!--  批处理属性  -->
+            <dxdo:LayoutPanel AllowDock="False"
+                AllowFloat="False"
+                Caption="{DynamicResource BatchOperationView_OperationPanelCaption}"
+                ItemWidth="2*">
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="auto" />
+                        <RowDefinition Height="auto" />
+                    </Grid.RowDefinitions>
+
+                    <TabControl Margin="0,1,0,0"
+                        Padding="0"
+                        BorderThickness="0"
+                        SelectedIndex="{Binding Config.TabControlSelectedIndex, Mode=TwoWay}">
+                        <TabControl.Resources>
+                            <Style TargetType="{x:Type TabItem}">
+                                <Setter Property="dxb:MergingProperties.ElementMergingBehavior" Value="{Binding Path=IsSelected, RelativeSource={RelativeSource Self}}" />
+                            </Style>
+                        </TabControl.Resources>
+                        <!--  查找替换  -->
+                        <TabItem Margin="0" Header="{DynamicResource BatchOperationView_FindReplaceTabItemHeader}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <!--  查找内容  -->
+                                <dxlc:GroupBox Margin="0"
+                                    Padding="0"
+                                    Header="{DynamicResource BatchOperationView_FindContentLabel}">
+                                    <texteditlib:TextEdit MinHeight="100"
+                                        Padding="0"
+                                        EditorType="Search"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        ShowLineNumbers="False"
+                                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                        <i1:Interaction.Behaviors>
+                                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.FindKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </i1:Interaction.Behaviors>
+                                    </texteditlib:TextEdit>
+                                </dxlc:GroupBox>
+                                <GridSplitter Grid.Row="1"
+                                    Height="5"
+                                    Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center" />
+                                <!--  替换内容  -->
+                                <dxlc:GroupBox Grid.Row="2"
+                                    Margin="0"
+                                    Padding="0"
+                                    Header="{DynamicResource BatchOperationView_ReplaceContentLabel}">
+                                    <texteditlib:TextEdit MinHeight="100"
+                                        Padding="0"
+                                        EditorType="Search"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        ShowLineNumbers="False"
+                                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                        <i1:Interaction.Behaviors>
+                                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.ReplaceKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </i1:Interaction.Behaviors>
+                                    </texteditlib:TextEdit>
+                                </dxlc:GroupBox>
+                            </Grid>
+                        </TabItem>
+                        <!--  特征替换  -->
+                        <TabItem Header="{DynamicResource BatchOperationView_FeatureReplaceTabItemHeader}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.8*" />
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <!--  开始特征字符串：  -->
+                                <dxlc:GroupBox Margin="0"
+                                    Padding="0"
+                                    Header="{DynamicResource BatchOperationView_StartFeatureLabel}">
+                                    <texteditlib:TextEdit MinHeight="100"
+                                        Padding="0"
+                                        EditorType="Search"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        ShowLineNumbers="False"
+                                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                        <i1:Interaction.Behaviors>
+                                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.FindStartKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </i1:Interaction.Behaviors>
+                                    </texteditlib:TextEdit>
+                                </dxlc:GroupBox>
+                                <GridSplitter Grid.Row="1"
+                                    Height="5"
+                                    Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center" />
+                                <!--  结束特征字符串  -->
+                                <dxlc:GroupBox Grid.Row="2"
+                                    Margin="0"
+                                    Padding="0"
+                                    Header="{DynamicResource BatchOperationView_EndFeatureLabel}">
+                                    <texteditlib:TextEdit MinHeight="100"
+                                        Padding="0"
+                                        EditorType="Search"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        ShowLineNumbers="False"
+                                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                        <i1:Interaction.Behaviors>
+                                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.FindEndKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </i1:Interaction.Behaviors>
+                                    </texteditlib:TextEdit>
+                                </dxlc:GroupBox>
+
+                                <GridSplitter Grid.Row="0"
+                                    Grid.RowSpan="3"
+                                    Grid.Column="1"
+                                    Width="5"
+                                    Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    />
+                                <!--  用作替换的内容  -->
+                                <dxlc:GroupBox Grid.RowSpan="3"
+                                    Grid.Column="2"
+                                    Margin="0"
+                                    Padding="0"
+                                    Header="{DynamicResource BatchOperationView_FeatureReplaceContentLabel}">
+                                    <texteditlib:TextEdit MinHeight="100"
+                                        Padding="0"
+                                        EditorType="Search"
+                                        HorizontalScrollBarVisibility="Disabled"
+                                        ShowLineNumbers="False"
+                                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                        <i1:Interaction.Behaviors>
+                                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.TraitReplaceKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </i1:Interaction.Behaviors>
+                                    </texteditlib:TextEdit>
+                                </dxlc:GroupBox>
+                            </Grid>
+                        </TabItem>
+                        <!--  追加内容  -->
+                        <TabItem Margin="0" Header="{DynamicResource BatchOperationView_AppendContentTabItemHeader}">
+                            <!--  要追加的内容：  -->
+                            <dxlc:GroupBox Margin="0"
+                                Padding="0"
+                                Header="{DynamicResource BatchOperationView_AppendContentLabel}">
+                                <texteditlib:TextEdit MinHeight="100"
+                                    Padding="0"
+                                    EditorType="Search"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    ShowLineNumbers="False"
+                                    SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                    <i1:Interaction.Behaviors>
+                                        <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.AddContent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </i1:Interaction.Behaviors>
+                                </texteditlib:TextEdit>
+                            </dxlc:GroupBox>
+                        </TabItem>
+                        <!--  删除指定标签  -->
+                        <TabItem Margin="0" Header="{DynamicResource BatchOperationView_DeleteTagTabItemHeader}">
+                            <Grid Margin="10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="auto" />
+                                    <RowDefinition Height="auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <!--  标签：  -->
+                                <Label HorizontalAlignment="Right" Content="{DynamicResource BatchOperationView_TagLabel}" />
+                                <dxe:TextEdit Grid.Column="1"
+                                    NullText="[name]"
+                                    Text="{Binding Config.DeleteSectionKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <Grid Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="0,10,0,0"
+                                    Visibility="{Binding Config.HasEndSection, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="auto" />
+                                        <ColumnDefinition Width="auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <!--  同时删除标签下面：  -->
+                                    <Label Margin="0,0,0,0"
+                                        Content="{DynamicResource BatchOperationView_DeleteTagAndChildLLabe}"
+                                        ToolTip="{DynamicResource BatchOperationView_DeleteTagAndChildLLabeToolTip}"
+                                        ToolTipService.InitialShowDelay="50" />
+                                    <dxe:TextEdit Grid.Column="1"
+                                        Width="30"
+                                        Text="{Binding Config.DeleteSectionLineNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{DynamicResource BatchOperationView_DeleteTagAndChildLLabeToolTip}" />
+                                    <!--  行  -->
+                                    <Label Grid.Column="2"
+                                        Margin="5,0,0,0"
+                                        Content="{DynamicResource BatchOperationView_LineLabel}"
+                                        ToolTip="{DynamicResource BatchOperationView_DeleteTagAndChildLLabeToolTip}"
+                                        />
+                                </Grid>
+
+                                <CheckBox Grid.Row="2"
+                                    Grid.Column="1"
+                                    Margin="0,5,0,0"
+                                    Content="{DynamicResource BatchOperationView_KeepTagCheckBox}"
+                                    IsChecked="{Binding Config.KeepDeleteSection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Visibility="{Binding Config.HasEndSection, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
+
+                                <CheckBox Grid.Row="3"
+                                    Grid.Column="1"
+                                    Margin="0,5,0,0"
+                                    Content="{DynamicResource BatchOperationView_HasEndTagCheckBox}"
+                                    IsChecked="{Binding Config.HasEndSection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    ToolTip="{DynamicResource BatchOperationView_HasEndTagCheckBoxToolTip}" />
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+                    <Grid Grid.Row="1">
+                        <!--  文件类型过滤  -->
+                        <GroupBox Header="{DynamicResource BatchOperationView_Options_FileTypeFilterLabel}">
+                            <Grid>
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <dxe:ComboBoxEdit EditValue="{Binding Config.RemoveOrKeepFileType, Mode=TwoWay}"
+                                    IsTextEditable="False"
+                                    ItemsSource="{Binding Source={StaticResource KeyRemoveOrKeepFileType}}" />
+
+                                <dxe:ComboBoxEdit Name="comboBoxEditFileTypesString"
+                                    Grid.Column="1"
+                                    AllowDefaultButton="False"
+                                    EditValue="{Binding Config.FileTypes, Converter={StaticResource ConvertFileTypeHasSet}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    IsTextEditable="True"
+                                    ItemsSource="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfConfig.FileTypes}"
+                                    NullText="{DynamicResource BatchOperationView_Options_FileTypeFilterNullText}">
+                                    <dxe:ComboBoxEdit.Buttons>
+                                        <!--  清空  -->
+                                        <dxe:ButtonInfo Click="ButtonInfo_Click"
+                                            GlyphKind="Cancel"
+                                            ToolTip="{DynamicResource BatchOperationView_Options_ClearButtonToolTip}" />
+                                        <!--  选择文件类型  -->
+                                        <dxe:ButtonInfo GlyphKind="DropDown"
+                                            IsDefaultButton="True"
+                                            ToolTip="{DynamicResource BatchOperationView_Options_SelectFileTypeButtonToolTip}" />
+                                    </dxe:ComboBoxEdit.Buttons>
+                                    <dxe:ComboBoxEdit.StyleSettings>
+                                        <dxe:CheckedComboBoxStyleSettings />
+                                    </dxe:ComboBoxEdit.StyleSettings>
+                                </dxe:ComboBoxEdit>
+                            </Grid>
+                        </GroupBox>
+                    </Grid>
+                    <StackPanel Grid.Row="2"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+
+                        <dxb:ToolBarControl Grid.Row="2"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="3"
+                            Margin="0,0,20,0"
+                            VerticalAlignment="Center"
+                            AllowCustomizationMenu="False"
+                            AllowQuickCustomization="False">
+                            <dxb:ToolBarControl.Resources>
+                                <Style TargetType="dxb:BarCheckItem">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource EditorSearchPanelSettingBorderBrush}" />
+                                            <Setter Property="BorderThickness" Value="2.3" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </dxb:ToolBarControl.Resources>
+                            <!--  区分大小写  -->
+                            <dxb:BarCheckItem Margin="0,0,5,0"
+                                CommandParameter="false"
+                                Content="{DynamicResource BatchOperationView_Options_CaseSensitiveCheckBox}"
+                                Cursor="Hand"
+                                Glyph="{DynamicResource CaseSensitiveXamlIcon}"
+                                GlyphSize="Medium"
+                                IsChecked="{Binding Config.CaseSensitive, Mode=TwoWay}"
+                                KeyGesture="Alt+C" />
+                            <!--  全词匹配  -->
+                            <dxb:BarCheckItem Margin="0,0,5,0"
+                                CommandParameter="false"
+                                Content="{DynamicResource BatchOperationView_Options_WholeWordCheckBox}"
+                                Cursor="Hand"
+                                Glyph="{DynamicResource WholeWordMatchXamlIcon}"
+                                GlyphSize="Medium"
+                                IsChecked="{Binding Config.WholeWordMatch, Mode=TwoWay}"
+                                KeyGesture="Alt+W" />
+                            <!--  使用正则表达式  -->
+                            <dxb:BarCheckItem Margin="0,0,5,0"
+                                CommandParameter="false"
+                                Content="{DynamicResource BatchOperationView_Options_UseRegexCheckBox}"
+                                Cursor="Hand"
+                                Glyph="{DynamicResource RegularExpressionXamlIcon}"
+                                GlyphSize="Medium"
+                                IsChecked="{Binding Config.RegularExpression, Mode=TwoWay}"
+                                IsVisible="{Binding Config.RegularExpressionVisibility}"
+                                KeyGesture="Alt+E" />
+                            <dxb:BarEditItem BorderBrush="{x:Null}"
+                                BorderThickness="0"
+                                EditValue="{Binding FilesSourceType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConverterBatchSourceComboxItem}}"
+                                EditWidth="120">
+                                <dxb:BarEditItem.EditStyle>
+                                    <Style TargetType="dxe:ComboBoxEdit">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Height" Value="21" />
+                                        <Setter Property="BorderBrush" Value="{x:Null}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="ShowBorder" Value="False" />
+                                        <Setter Property="FontFamily" Value="微软雅黑" />
+                                    </Style>
+                                </dxb:BarEditItem.EditStyle>
+                                <!--  ItemsSource="{Binding TreeFilesSourceTypeList}"  -->
+                                <dxb:BarEditItem.EditSettings>
+                                    <dxe:ComboBoxEditSettings IsTextEditable="False">
+                                        <dxe:ComboBoxEditSettings.Items>
+                                            <dxe:ComboBoxEditItem Content="{DynamicResource BatchOperationView_Source_AllFiles}" />
+                                            <dxe:ComboBoxEditItem Content="{DynamicResource BatchOperationView_Source_SelectedFiles}" />
+                                        </dxe:ComboBoxEditSettings.Items>
+                                    </dxe:ComboBoxEditSettings>
+                                </dxb:BarEditItem.EditSettings>
+                            </dxb:BarEditItem>
+                        </dxb:ToolBarControl>
+                        <!--  开始  -->
+                        <dx:SimpleButton Width="100"
+                            Height="30"
+                            Margin="0,10,8,10"
+                            BorderBrush="{Binding ElementName=win, Path=BorderBrush}"
+                            BorderThickness="2"
+                            Command="{Binding OnStartCommand}"
+                            Content="{DynamicResource BatchOperationView_Options_StartButton}"
+                            Cursor="Hand"
+                            Glyph="{DynamicResource RunIcon}"
+                            GlyphAlignment="Left"
+                            GlyphToContentOffset="5"
+                            IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}"
+                            ToolTip="{DynamicResource BatchOperationView_Options_StartButtonToolTip}" />
+                    </StackPanel>
+                </Grid>
+            </dxdo:LayoutPanel>
+        </dxdo:LayoutGroup>
+    </dxdo:DockLayoutManager>
+</dx:ThemedWindow>

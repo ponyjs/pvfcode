@@ -1,0 +1,647 @@
+﻿using Newtonsoft.Json;
+using PvfCode.Dot;
+using PvfCode.Dot.Desktop;
+using PvfCode.Models.Enums;
+using PvfCode.Models.Options;
+using PvfCode.Models.Pvf.Enums;
+
+namespace PvfCode
+{
+    [JsonObject(MemberSerialization.OptOut)]
+    public class PvfOptions : ModelBase
+    {
+        public PvfOptions()
+        {
+            AutoConvertStringLink = true;
+        }
+
+        private HashSet<string> _AvatarParts;
+
+        /// <summary>
+        /// 时装类型
+        /// </summary>
+        [JsonIgnore]
+        public HashSet<string> AvatarParts
+        {
+            get
+            {
+                if (_AvatarParts == null)
+                {
+                    _AvatarParts = new HashSet<string> {
+                        "[aurora avatar]",//光环
+                        "[waist avatar]",//腰部
+                        "[hat avatar]",//帽子
+                        "[coat avatar]",//上衣
+                        "[face avatar]",//脸部
+                        "[hair avatar]",//头发
+                        "[breast avatar]",//胸部
+                        "[pants avatar]",//裤子
+                        "[shoes avatar]",//鞋子
+                        "[skin avatar]",//皮肤
+                    };
+                }
+
+                return _AvatarParts;
+            }
+        }
+
+        private PvfReleaseLog _ReleaseLog;
+
+        /// <summary>
+        /// PVF发布日志
+        /// </summary>
+        public PvfReleaseLog ReleaseLog
+        {
+            get
+            {
+                if (_ReleaseLog == null)
+                {
+                    _ReleaseLog = new PvfReleaseLog();
+                }
+                return _ReleaseLog;
+            }
+            set
+            {
+                _ReleaseLog = value;
+            }
+        }
+
+        private HashSet<string> _LstFileUseScriptFile;
+
+        /// <summary>
+        /// 是脚本文件的 lst文件 这些文件 使用Script文件高亮 也要支持代码提示
+        /// </summary>
+        public HashSet<string> LstFileUseScriptFile
+        {
+            get
+            {
+                if (_LstFileUseScriptFile == null)
+                {
+                    _LstFileUseScriptFile = new HashSet<string>()
+                    {
+                        "n_quest/dailyrandomquest.lst",
+                        "n_quest/epicquest.lst",
+                        "n_quest/trainingquest.lst"
+                    };
+                }
+                return _LstFileUseScriptFile;
+            }
+        }
+
+        private HashSet<string> _AniHeaderHas;
+
+        private bool _SavePvfPackTrimmableStringBinFile;
+
+        /// <summary>
+        /// 封裝PVF时裁剪 StringTable.Bin文件
+        /// </summary>
+        public bool SavePvfPackTrimmableStringBinFile
+        {
+            get { return _SavePvfPackTrimmableStringBinFile; }
+            set { _SavePvfPackTrimmableStringBinFile = value; this.DoNotify(nameof(SavePvfPackTrimmableStringBinFile)); }
+        }
+
+        private bool _SavePvfPackTrimmableStringViewFile;
+
+        /// <summary>
+        /// 封裝PVF时裁剪 str.kor 文件
+        /// </summary>
+        public bool SavePvfPackTrimmableStringViewFile
+        {
+            get { return _SavePvfPackTrimmableStringViewFile; }
+            set { _SavePvfPackTrimmableStringViewFile = value; this.DoNotify(nameof(SavePvfPackTrimmableStringViewFile)); }
+        }
+
+        private bool _NotPromptSavePvfPackOptionsDialog;
+
+        /// <summary>
+        /// 不再提示保存PVF封裝选项
+        /// </summary>
+        public bool NotPromptSavePvfPackOptionsDialog
+        {
+            get { return _NotPromptSavePvfPackOptionsDialog; }
+            set { _NotPromptSavePvfPackOptionsDialog = value; this.DoNotify(nameof(NotPromptSavePvfPackOptionsDialog)); }
+        }
+
+        /// <summary>
+        /// Ani[FRAME001]前的节点名
+        /// </summary>
+        [JsonIgnore]
+        public HashSet<string> AniSectionNames
+        {
+            get
+            {
+                if (_AniHeaderHas == null)
+                {
+                    _AniHeaderHas = new HashSet<string>();
+                    _AniHeaderHas.Add("[SHADOW]");
+                    _AniHeaderHas.Add("[FRAME MAX]");
+                    _AniHeaderHas.Add("[LOOP]");
+                    _AniHeaderHas.Add("[COORD]");
+                    _AniHeaderHas.Add("[SPECTRUM]");
+                    _AniHeaderHas.Add("[SPECTRUM TERM]");
+                    _AniHeaderHas.Add("[SPECTRUM LIFE TIME]");
+                    _AniHeaderHas.Add("[SPECTRUM COLOR]");
+                    _AniHeaderHas.Add("[SPECTRUM EFFECT]");
+                    _AniHeaderHas.Add("[OPERATION]");
+
+                    _AniHeaderHas.Add("[IMAGE]");
+                    _AniHeaderHas.Add("[IMAGE POS]");
+                    _AniHeaderHas.Add("[INTERPOLATION]");
+                    _AniHeaderHas.Add("[GRAPHIC EFFECT]");
+                    _AniHeaderHas.Add("[DELAY]");
+                    _AniHeaderHas.Add("[IMAGE ROTATE]");
+                    _AniHeaderHas.Add("[ATTACK BOX]");
+                    _AniHeaderHas.Add("[IMAGE RATE]");
+                    _AniHeaderHas.Add("[RGBA]");
+                    _AniHeaderHas.Add("[SET FLAG]");
+                    _AniHeaderHas.Add("[SHADOW]");
+                    _AniHeaderHas.Add("[DAMAGE TYPE]");
+                    _AniHeaderHas.Add("[DAMAGE BOX]");
+                    _AniHeaderHas.Add("[LOOP START]");
+                    _AniHeaderHas.Add("[LOOP END]");
+                    _AniHeaderHas.Add("[PLAY SOUND]");
+                    _AniHeaderHas.Add("[FLIP TYPE]");
+                    _AniHeaderHas.Add("[CLIP]");
+                    _AniHeaderHas.Add("[PRELOAD]");
+                }
+                return _AniHeaderHas;
+            }
+        }
+
+        private HashSet<string> _AniFRAMEHas;
+
+        /// <summary>
+        /// ANI [FRAME001]下的标签
+        /// </summary>
+        [JsonIgnore]
+        public HashSet<string> AniFRAMEHas
+        {
+            get
+            {
+                if (_AniFRAMEHas == null)
+                {
+                    _AniHeaderHas = new HashSet<string>();
+                    _AniHeaderHas.Add("[IMAGE]");
+                    _AniHeaderHas.Add("[IMAGE POS]");
+                    _AniHeaderHas.Add("[INTERPOLATION]");
+                    _AniHeaderHas.Add("[GRAPHIC EFFECT]");
+                    _AniHeaderHas.Add("[DELAY]");
+                    _AniHeaderHas.Add("[IMAGE ROTATE]");
+                    _AniHeaderHas.Add("[ATTACK BOX]");
+                    _AniHeaderHas.Add("[IMAGE RATE]");
+                    _AniHeaderHas.Add("[RGBA]");
+                    _AniHeaderHas.Add("[SET FLAG]");
+                    _AniHeaderHas.Add("[SHADOW]");
+                    _AniHeaderHas.Add("[DAMAGE TYPE]");
+                    _AniHeaderHas.Add("[DAMAGE BOX]");
+                    _AniHeaderHas.Add("[LOOP START]");
+                    _AniHeaderHas.Add("[LOOP END]");
+                    _AniHeaderHas.Add("[PLAY SOUND]");
+                    _AniHeaderHas.Add("[FLIP TYPE]");
+                    _AniHeaderHas.Add("[CLIP]");
+                    _AniHeaderHas.Add("[PRELOAD]");
+                }
+                return _AniFRAMEHas;
+            }
+        }
+
+        private Dictionary<string, PvfFileType> _LstExtensions;
+
+        /// <summary>
+        /// lst文件扩展名集合 文件路径：扩展名
+        /// </summary>
+        public Dictionary<string, PvfFileType> LstExtensions
+        {
+            get
+            {
+                if (_LstExtensions == null)
+                {
+                    _LstExtensions = new Dictionary<string, PvfFileType>();
+
+                    _LstExtensions.Add("town/town.lst", PvfFileType.twn);
+                    _LstExtensions.Add("aura/aura.lst", PvfFileType.ora);
+                    _LstExtensions.Add("region/region.lst", PvfFileType.rgn);
+                    _LstExtensions.Add("stagemap/stagemap.lst", PvfFileType.stm);
+                    _LstExtensions.Add("worldmap/worldmap.lst", PvfFileType.wdm);
+                    _LstExtensions.Add("appendage/appendage.lst", PvfFileType.apd);
+                    _LstExtensions.Add("character/character.lst", PvfFileType.chr);
+                    _LstExtensions.Add("equipment/equipment.lst", PvfFileType.equ);
+                    _LstExtensions.Add("pet/pet.lst", PvfFileType.pet);
+                    _LstExtensions.Add("stackable/stackable.lst", PvfFileType.stk);
+                    _LstExtensions.Add("aicharacter/aicharacter.lst", PvfFileType.aic);
+                    _LstExtensions.Add("dungeon/dungeon.lst", PvfFileType.dgn);
+                    _LstExtensions.Add("chatemoticon/chatemoticon.lst", PvfFileType.emo);
+                    _LstExtensions.Add("monster/monster.lst", PvfFileType.mob);
+                    _LstExtensions.Add("creature/creature.lst", PvfFileType.cre);
+                    _LstExtensions.Add("cashshop/cashshop.lst", PvfFileType.shp);
+                    _LstExtensions.Add("map/map.lst", PvfFileType.map);
+                    _LstExtensions.Add("npc/npc.lst", PvfFileType.npc);
+                    _LstExtensions.Add("itemshop/itemshop.lst", PvfFileType.shp);
+                    _LstExtensions.Add("passiveobject/passiveobject.lst", PvfFileType.obj);
+                    _LstExtensions.Add("n_quest/quest.lst", PvfFileType.qst);
+                    _LstExtensions.Add("pvp_mission/mission.lst", PvfFileType.msn);
+                    _LstExtensions.Add("etc/independentdrop.lst", PvfFileType.etc);
+                    _LstExtensions.Add("skill/swordmanskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/fighterskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/gunnerskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/mageskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/priestskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/atgunnerskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/thiefskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/atfighterskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/atmageskill.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/demonicswordman.lst", PvfFileType.skl);
+                    _LstExtensions.Add("skill/creatormage.lst", PvfFileType.skl);
+                }
+                return _LstExtensions;
+            }
+        }
+
+        private AutoTheBackupPvfOptions _AutoTheBackupPvfConfig;
+
+        /// <summary>
+        /// 自动备份PVF配置
+        /// </summary>
+        public AutoTheBackupPvfOptions AutoTheBackupPvfConfig
+        {
+            get
+            {
+                if (_AutoTheBackupPvfConfig == null)
+                {
+                    _AutoTheBackupPvfConfig = new AutoTheBackupPvfOptions();
+                }
+                return _AutoTheBackupPvfConfig;
+            }
+            set
+            {
+                _AutoTheBackupPvfConfig = value;
+            }
+        }
+
+        public readonly string StringLstFileName = "n_string.lst";
+
+        private EncodingType? _DefaultEncoding;
+
+        /// <summary>
+        /// PVF默认编码
+        /// </summary>
+        public EncodingType DefaultEncoding
+        {
+            get
+            {
+                if (_DefaultEncoding == null)
+                {
+                    _DefaultEncoding = EncodingType.TW;
+                }
+                return _DefaultEncoding.Value;
+            }
+            set
+            {
+                _DefaultEncoding = value;
+            }
+        }
+
+        /// <summary>
+        /// 根据编码转换pvf字符串
+        /// </summary>
+        /// <param name="str"></param>
+        /// <returns></returns>
+        public string StrTableAndStrViewConvertStrContent(string str)
+        {
+            switch (this.DefaultEncoding)
+            {
+                case EncodingType.TW:
+                    return Utools.ChineseHelper.ToTraditional(str);
+
+                case EncodingType.CN:
+                    if (AppSetting.Instance.PvfConfig.FileTextTraditionalConvertSimplified)
+                    {
+
+                    return Utools.ChineseHelper.ToSimplified(str);
+                    }
+                    return str;
+                default:
+                    return str;
+            }
+        }
+
+        /// <summary>
+        /// 在TW编码下自动转换TW为简体
+        /// </summary>
+        /// <returns></returns>
+        public string FileTextTraditionalConvertSimplifiedAutoMethods(string str)
+        {
+            return this.DefaultEncoding == EncodingType.TW && FileTextTraditionalConvertSimplified ? Utools.ChineseHelper.ToSimplified(str) : str;
+        }
+
+        private bool? _FileTextTraditionalConvertSimplified;
+
+        /// <summary>
+        /// PVF文本在TW编码下转换为简体中文
+        /// </summary>
+        public bool FileTextTraditionalConvertSimplified
+        {
+            get
+            {
+                if (_FileTextTraditionalConvertSimplified == null) _FileTextTraditionalConvertSimplified = true;
+
+                return _FileTextTraditionalConvertSimplified.Value;
+            }
+            set
+            {
+                _FileTextTraditionalConvertSimplified = value; this.DoNotify(nameof(FileTextTraditionalConvertSimplified));
+            }
+        }
+
+        private List<EncodingType> _PvfEncodingList;
+
+        /// <summary>
+        /// PVF编码集合
+        /// </summary>
+        [JsonIgnore]
+        public List<EncodingType> PvfEncodingList
+        {
+            get
+            {
+                if (_PvfEncodingList == null)
+                {
+                    _PvfEncodingList = new List<EncodingType>();
+                    foreach (var item in Utools.EnumberHelper.EnumToList<EncodingType>())
+                    {
+                        _PvfEncodingList.Add((EncodingType)item.EnumValue);
+                    }
+                }
+                return _PvfEncodingList;
+            }
+        }
+
+        /// <summary>
+        /// 使用兼容反编译器
+        /// </summary>
+        [JsonIgnore]
+        public bool UseCompatibleDecompiler { get; set; } = false;
+
+        /// <summary>
+        /// 自动转换链接字符串
+        /// </summary>
+        public bool AutoConvertStringLink { get; set; }
+
+        private bool? _EditorConvertTraditionalChinese;
+
+        /// <summary>
+        /// 编辑器 自动简体转繁体
+        /// </summary>
+        public bool EditorConvertTraditionalChinese
+        {
+            get
+            {
+                if (_EditorConvertTraditionalChinese == null)
+                {
+                    _EditorConvertTraditionalChinese = true;
+                }
+                return _EditorConvertTraditionalChinese.Value;
+            }
+            set
+            {
+                _EditorConvertTraditionalChinese = value;
+                this.DoNotify(nameof(EditorConvertTraditionalChinese));
+            }
+        }
+
+        private Dictionary<string, PvfFileType> _PvfFileTypeDic;
+
+        [JsonIgnore]
+        public Dictionary<string, PvfFileType> PvfFileTypeDic
+        {
+            get
+            {
+                if (_PvfFileTypeDic == null)
+                {
+                    _PvfFileTypeDic = new();
+                    foreach (var item in Utools.EnumberHelper.EnumToList<PvfFileType>())
+                    {
+                        _PvfFileTypeDic.Add($".{item.EnumName.ToLower()}", (PvfFileType)item.EnumValue);
+                    }
+                }
+                return _PvfFileTypeDic;
+            }
+        }
+
+        public PvfFileType GetPvfFileType(string ex)
+        {
+            //PvfFileType type = PvfFileType.未知;
+            if (AppSetting.Instance.PvfConfig.PvfFileTypeDic.TryGetValue(ex, out PvfFileType type))
+            {
+                return type;
+            }
+            return PvfFileType.未知;
+        }
+
+        private Dictionary<string, TreelistCommentRes> _TreelistCommentDic;
+
+        /// <summary>
+        /// 树列表 本地注释
+        /// </summary>
+        public Dictionary<string, TreelistCommentRes> TreelistCommentDic
+        {
+            get
+            {
+                if (_TreelistCommentDic == null)
+                {
+                    _TreelistCommentDic = new Dictionary<string, TreelistCommentRes>();
+                }
+                return _TreelistCommentDic;
+            }
+            set
+            {
+                _TreelistCommentDic = value;
+            }
+        }
+
+        private HashSet<PvfFileType> _FileTypeHasSet;
+
+        [JsonIgnore]
+        public HashSet<PvfFileType> FileTypeHasSet
+        {
+            get
+            {
+                if (_FileTypeHasSet == null)
+                {
+                    _FileTypeHasSet = new HashSet<PvfFileType>();
+                    foreach (var item in Utools.EnumberHelper.EnumToList<PvfFileType>())
+                    {
+                        if (item.EnumName != "未知")
+                        {
+                            _FileTypeHasSet.Add((PvfFileType)item.EnumValue);
+                        }
+                    }
+                }
+                return _FileTypeHasSet;
+            }
+        }
+
+        private HashSet<string> _FileTypes;
+
+        /// <summary>
+        /// 文件类型集合 .ani .equ .stk
+        /// </summary>
+        [JsonIgnore]
+        public HashSet<string> FileTypes
+        {
+            get
+            {
+                if (_FileTypes == null)
+                {
+                    _FileTypes = new();
+                    foreach (var item in Utools.EnumberHelper.EnumToList<PvfFileType>())
+                    {
+                        _FileTypes.Add('.' + item.EnumName);
+                    }
+                }
+                return _FileTypes;
+            }
+        }
+
+        private Services.ExtractFilesModel.ExtractConfig _ExtractConfig;
+
+        /// <summary>
+        /// 提取配置
+        /// </summary>
+        public Services.ExtractFilesModel.ExtractConfig ExtractConfig
+        {
+            get
+            {
+                if (_ExtractConfig == null)
+                {
+                    _ExtractConfig = new Services.ExtractFilesModel.ExtractConfig();
+                }
+                return _ExtractConfig;
+            }
+            set
+            {
+                _ExtractConfig = value;
+            }
+        }
+
+        private Models.Pvf.ImportModels.ImportConfig _ImportConfig;
+
+        public Models.Pvf.ImportModels.ImportConfig ImportConfig
+        {
+            get
+            {
+                if (_ImportConfig == null)
+                {
+                    _ImportConfig = new Models.Pvf.ImportModels.ImportConfig();
+                }
+                return _ImportConfig;
+            }
+            set
+            {
+                _ImportConfig = value;
+            }
+        }
+
+        //private List<PvfCommentDto> _PvfComments;
+
+        ///// <summary>
+        ///// 本地注释列表 已弃用 使用本地数据库储存
+        ///// </summary>
+        //public List<PvfCommentDto> PvfComments
+        //{
+        //    get
+        //    {
+        //        if (_PvfComments == null)
+        //        {
+        //            _PvfComments = new List<PvfCommentDto>();
+        //        }
+        //        return _PvfComments;
+        //    }
+        //    set { _PvfComments = value; }
+        //}
+
+        private PvfCommentPriority? _PvfCommentPriority;
+
+        /// <summary>
+        /// PVF翻译优先级
+        /// </summary>
+        public PvfCommentPriority PvfCommentPriority
+        {
+            get
+            {
+                if (_PvfCommentPriority == null)
+                {
+                    _PvfCommentPriority = PvfCommentPriority.云端;
+                }
+                return _PvfCommentPriority.Value;
+            }
+            set
+            {
+                _PvfCommentPriority = value; this.DoNotify(nameof(PvfCommentPriority));
+            }
+        }
+
+        /// <summary>
+        /// PVF翻译优先级 集合
+        /// </summary>
+        [JsonIgnore]
+        public List<PvfCommentPriority> PvfCommentPriorityList
+        {
+            get
+            {
+                return new List<PvfCommentPriority>() { PvfCommentPriority.云端, PvfCommentPriority.本地 };
+            }
+        }
+
+        private bool _SavePvfLoadingDisableMainWindow;
+
+        /// <summary>
+        /// 保存PVF时 禁用主界面
+        /// </summary>
+
+        public bool SavePvfLoadingDisableMainWindow
+        {
+            get { return _SavePvfLoadingDisableMainWindow; }
+            set { _SavePvfLoadingDisableMainWindow = value; this.DoNotify(nameof(SavePvfLoadingDisableMainWindow)); }
+        }
+
+        private bool? _PvfSaveWhenTheErrorBackUp;
+
+        /// <summary>
+        /// 保存PVF时若发生故障则自动备份一个新的PVF
+        /// </summary>
+        public bool PvfSaveWhenTheErrorBackUp
+        {
+            get
+            {
+                if (_PvfSaveWhenTheErrorBackUp == null)
+                {
+                    _PvfSaveWhenTheErrorBackUp = true;
+                }
+                return _PvfSaveWhenTheErrorBackUp.Value;
+            }
+            set
+            {
+                _PvfSaveWhenTheErrorBackUp = value; this.DoNotify(nameof(PvfSaveWhenTheErrorBackUp));
+            }
+        }
+
+        private bool _SavePvfPackShowDialog;
+
+        /// <summary>
+        /// 封装PVF时弹出提示框
+        /// </summary>
+        public bool SavePvfPackShowDialog
+        {
+            get
+            {
+                return _SavePvfPackShowDialog;
+            }
+            set
+            {
+                _SavePvfPackShowDialog = value;
+                this.DoNotify(nameof(SavePvfPackShowDialog));
+            }
+        }
+    }
+}

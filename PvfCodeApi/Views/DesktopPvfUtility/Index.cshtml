@@ -1,0 +1,258 @@
+﻿@{
+    ViewData["Title"] = "pvfUtility";
+    Layout = "Layout_DesktopPvfUtility";
+}
+
+<div class="updates-banner home ">
+    <div class="container">
+        <p class="message"> 加入官方交流群：<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=4ZvJmNhAdNrurBzAlP7pTpIG0X7s7ROe&jump_from=webapi" id="banner-link-updates">651052546</a> </p>
+    </div>
+    <div tabindex="0" role="button" title="Dismiss this update" class="dismiss-btn" id="banner-dismiss-btn">
+        <span class="sr-only">Dismiss this update</span><span aria-hidden="true" class="glyph-icon"></span>
+    </div>
+</div>
+<div role="main" id="main-content">
+    <div class="jumbotron home">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 copy">
+                    <h1>Pvf代码编辑器. <strong>重新定义.</strong></h1>
+                    <div class="lead">
+                        <p>
+                            一如既往的免费.
+                        </p>
+                    </div>
+
+                    <div id="download-buttons" class="download-hero alt-downloads">
+                        <!-- Download for user's current OS -->
+                        <div class="primary-buttons">
+                            <button class="link-button dlink" data-os="osx">
+                                Download Mac Universal<small class="build-type">Stable Build</small>
+                            </button>
+                            <button class="link-button dlink" data-os="win">
+                                下载 Windows<small class="build-type">x64版本</small>
+                            </button>
+                            <div class="linux">
+                                <div class="flex-box">
+                                    <button class="link-button dlink" data-os="linux64_deb">
+                                        <img src="/static/picture/download.svg" width="18px" height="18px"
+                                             alt="Download VS Code">.deb<small>TEST</small>
+                                    </button>
+                                    <button class="link-button dlink" data-os="linux64_rpm_repo">
+                                        <img src="/static/picture/download.svg" width="18px" height="18px"
+                                             alt="Download VS Code">.rpm<small>
+                                            Red Hat,
+                                            Fedora...
+                                        </small>
+                                    </button>
+                                </div>
+                                <div class="collapse" id="linux32-downloads-insiders">
+                                    <ul class="list-unstyled text-center">
+                                        <li>
+                                            <a id="home-deb-download-link" class="dlink"
+                                               data-os="linux32_deb"><strong>.deb</strong> (32 bit)</a>
+                                        </li>
+                                        <li>
+                                            <a id="home-rpm-download-link" class="dlink"
+                                               data-os="linux32_rpm"><strong>.rpm</strong> (32 bit)</a>
+                                        </li>
+                                        <li>
+                                            <a id="home-zip-download-link" class="dlink"
+                                               data-os="linux32"><strong>.tar.gz</strong> (32 bit)</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <a class="link-button other-os" href="Download.html">
+                                Download<small class="build-type">Stable Build</small>
+                            </a>
+                        </div>
+                        <button id="download-dropdown" title="Other platforms and Insiders Edition"
+                                class="link-button download-dropdown" type="button" aria-haspopup="true"
+                                aria-labelledby="download-matrix-label"></button>
+                        <div id="download-matrix" aria-expanded="false" aria-labelledby="download-matrix-label"
+                             role="menu">
+                            <table>
+                                <colgroup>
+                                    <col span="3">
+                                    <col span="2" class="insiders-column">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th scope="col"></th>
+                                        <th scope="col"></th>
+                                        <th class="build-header" scope="col">下载</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="os-group">
+                                    <tr>
+                                        <td class="os" scope="row">Windows x64</td>
+                                        <td class="download-type">64位操作系统</td>
+                                        <td>
+                                            <a role="link" href="javascript:void(0)" class="dlink"
+                                               data-os="win64user">
+                                                <img class="download-stable-icon"
+                                                     src="/static/picture/download_blue.svg"
+                                                     alt="Download Stable">
+                                                <img class="download-stable-icon-accessible"
+                                                     src="/static/picture/download_yellow.svg"
+                                                     alt="Download Stable">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                                <tbody class="os-group">
+                                    <tr>
+                                        <td class="os" scope="row">Windows x86</td>
+                                        <td class="download-type">32位操作系统</td>
+                                        <td>
+                                            <a role="link" href="javascript:void(0)" class="dlink"
+                                               data-os="linux64_deb">
+                                                <img class="download-stable-icon"
+                                                     src="/static/picture/download_blue.svg"
+                                                     alt="Download Stable">
+                                                <img class="download-stable-icon-accessible"
+                                                     src="/static/picture/download_yellow.svg"
+                                                     alt="Download Stable">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p id="download-matrix-label" class="subtext text-center">
+                            <a href="javascript:;"
+                               target="_blank"
+                               title="For quick code edits locally or remotely on GitHub and Azure Repos.">下载DotNet6运行库</a>,
+                            请务必安装运行库
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="screenshot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="value-props">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-3 col-xs-6">
+                    <a class="value-prop" id="home-value-prop-intellisense-link"
+                       href="#meet-intellisense">
+                        <div class="value-prop-icon intellisense"></div>智能补全
+                    </a>
+                </div>
+                <div class="col-sm-3 col-xs-6">
+                    <a class="value-prop" id="home-value-prop-debugging-link"
+                       href="#powerful-debugging">
+                        <div class="value-prop-icon debugging"></div>文件资源管理器高亮
+                    </a>
+                </div>
+                <div class="col-sm-3 col-xs-6">
+                    <a class="value-prop" id="home-value-prop-git-link"
+                       href="#built-in-git">
+                        <div class="value-prop-icon git"></div>代码翻译
+                    </a>
+                </div>
+                <div class="col-sm-3 col-xs-6">
+                    <a class="value-prop" id="home-value-prop-extensions-link"
+                       href="#hundreds-of-extensions">
+                        <div class="value-prop-icon extensions-icon"></div>文件跳转
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Swimlanes -->
+    <div class="swimlane-container">
+
+        <div id="meet-intellisense" class="swimlane">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5">
+
+                        <img src='/static/image/ScriptCodeCompletion.gif' alt="Debugging" class="screenshot">
+                    </div>
+                    <div class="col-sm-6 col-sm-push-1">
+                        <h2>智能补全</h2>
+                        <p>
+                            支持：脚本文件、松鼠脚本 支持自定义智能补全。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="powerful-debugging" class="swimlane">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-5 col-sm-push-8">
+                        <img src='/static/image/TreeFileList.png' alt="Debugging" class="screenshot">
+                    </div>
+                    <div class="col-sm-6 col-sm-pull-4">
+                        <h2>文件资源管理器高亮.</h2>
+                        <p>
+                            文件资源管理器实现高亮的同时还拥有非凡的性能！
+                            <br>
+                            高亮节点更易区分
+                            <br>
+                            支持自定义高亮主题配色。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="built-in-git" class="swimlane">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <img src='/static/image/TranslationCode.gif' alt="Git" class="screenshot">
+                    </div>
+                    <div class="col-sm-5 col-sm-push-1">
+                        <h2>代码翻译.</h2>
+                        <p>按住Ctrl后，鼠标点击标签或字符串均可翻译.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="hundreds-of-extensions" class="swimlane hundreds-extensions">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-7 col-sm-push-8">
+                        <a id="home-marketplace-link" href="/static/image/FilePathLink.gif" target="_blank">
+                            <img src='/static/image/FilePathLink.gif' style="max-width: 800;"
+                                 class="hundreds-extensions-img" alt="Easily use extensions in VS Code">
+                        </a>
+                    </div>
+                    <div class="col-sm-5 col-sm-pull-4">
+                        <h2>文件地址跳转.</h2>
+                        <p>
+                            带下划线的文件链接均可使用Ctrl+鼠标左键点击跳转
+                            <br>不再使用繁琐的鼠标右键并选中！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="deploy" class="swimlane">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-7">
+                        <img src='/static/image/Data migration.png' class="screenshot" alt="Git">
+                    </div>
+
+                    <div class="col-sm-4 col-sm-push-1">
+                        <h2>旧版数据迁移</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

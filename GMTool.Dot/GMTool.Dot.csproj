@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net6.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="d_taiwan\**" />
+    <Compile Remove="taiwan_cain\**" />
+    <EmbeddedResource Remove="d_taiwan\**" />
+    <EmbeddedResource Remove="taiwan_cain\**" />
+    <None Remove="d_taiwan\**" />
+    <None Remove="taiwan_cain\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GMTool.SqlModel\GMTool.SqlModel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DevExpress.Mvvm.v23.2">
+      
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,510 @@
+﻿<dx:ThemedWindow x:Class="PvfCode.Views.SearchPvf.VeiwSearchPvf"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:enum="clr-namespace:PvfCode.Services.SearchModel;assembly=PvfCode.Services"
+    xmlns:enums="clr-namespace:PvfCode.Services.SearchModel.Enums;assembly=PvfCode.Services"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
+    xmlns:models="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:search="clr-namespace:PvfCode.Converts.Search"
+    xmlns:search1="clr-namespace:Converts.Search"
+    xmlns:searchModel="clr-namespace:PvfCode.Services.SearchModel;assembly=PvfCode.Services"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    Title="{DynamicResource GlobalSearchWindow_Title}"
+    MinWidth="480"
+    Padding="5"
+    Closing="{DXEvent Handler='SearchUiViewModel.Closing(@sender,@args)'}"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    Icon="/Images/Svgs/FindinFiles_16x.svg"
+    Loaded="VeiwSearchPvf_Loaded"
+    ResizeMode="NoResize"
+    SizeToContent="WidthAndHeight"
+    WindowStyle="SingleBorderWindow">
+    <Window.Resources>
+        <search1:ConvertScriptContentSearchMode x:Key="ConvertScriptContentSearchMode" />
+
+        <Style TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <DataTemplate x:Key="ScriptContentgRroupBoxTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal"
+                    >
+                    <!--  脚本文件搜索内容  -->
+                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource GlobalSearchWindow_ScriptFileSearchContentLabel}" />
+                    <!--  特征搜索  -->
+                    <CheckBox Padding="20,0,0,0"
+                        HorizontalAlignment="Right"
+                        Content="{DynamicResource GlobalSearchWindow_ScriptFileFeatureSearchCheckBoxContent}"
+                        Cursor="Hand"
+                        IsChecked="{Binding Path=DataContext.Trait, RelativeSource={RelativeSource Self}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1"
+                    Height="1"
+                    Margin="0,5,0,5"
+                    Background="Gray" />
+                <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Visibility="{Binding Path=DataContext.ScriptContentSearchModeComBoBoxVisibility, Mode=OneWay, RelativeSource={RelativeSource Self}, Converter={StaticResource ConvertBoolenToVisibility}}">
+
+                    <Label Content="{Binding GlobalSearchWindow_ScriptFileSearchTypeLabel}" />
+                    <ComboBox Name="contentSearchTypeCombo"
+                        SelectedIndex="{Binding Path=DataContext.ScriptContentSearchModeSelectedIndex, RelativeSource={RelativeSource Self}, Mode=OneWay}"
+                        SelectedItem="{Binding Path=DataContext.ScriptContentSearchMode, RelativeSource={RelativeSource Self}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConvertScriptContentSearchMode}}">
+                        <ComboBoxItem Content="{DynamicResource GlobalSearchWindow_ScriptFileSearchTypeComboBoxItem1}" />
+                        <ComboBoxItem Content="{DynamicResource GlobalSearchWindow_ScriptFileSearchTypeComboBoxItem2}" />
+                    </ComboBox>
+                    <!--  使用正则表达式  -->
+                    <CheckBox Margin="5,0,0,0"
+                        Content="{DynamicResource GlobalSearchWindow_ScriptFileSearchOptions_UseRegex}"
+                        DataContext="{Binding Path=DataContext, RelativeSource={RelativeSource Self}}"
+                        IsEnabled="{Binding ScriptContentSearchMode, Mode=OneWay, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enums:ScriptContentSearchMode.基于文本}}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox">
+
+                                <Setter Property="IsChecked" Value="{Binding UseRegularExpression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=ScriptContentSearchMode, Mode=OneWay}" Value="{x:Static enums:ScriptContentSearchMode.二进制}">
+                                        <Setter Property="IsChecked" Value="False" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <search:ConvertSearchContentVisibility x:Key="ConvertSearchContentVisibility" />
+    </Window.Resources>
+    <dx:ThemedWindow.HeaderItems>
+
+        <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
+            <!--  录制宏  -->
+            <dxb:BarSubItem BarItemDisplayMode="ContentAndGlyph" DataContext="{Binding SearchUiViewModel}">
+                <dxb:BarSubItem.Style>
+                    <Style TargetType="dxb:BarSubItem">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RecordingLoading}" Value="True">
+                                <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_MacroBarButtonTitleRecording}" />
+                                <Setter Property="Foreground" Value="#c04048" />
+                                <Setter Property="Glyph" Value="{DynamicResource StopIcon}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding RecordingLoading}" Value="False">
+                                <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_MacroBarButtonTitle}" />
+                                <Setter Property="Glyph" Value="{DynamicResource MacroIcon}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </dxb:BarSubItem.Style>
+                <dxb:BarButtonItem Command="{Binding SetRecordingLoadingCommand}">
+                    <dxb:BarButtonItem.Style>
+
+                        <Style TargetType="dxb:BarButtonItem">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RecordingLoading}" Value="True">
+                                    <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_StopRecording}" />
+                                    <Setter Property="CommandParameter" Value="False" />
+                                    <Setter Property="Glyph" Value="{DynamicResource StopIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RecordingLoading}" Value="False">
+                                    <Setter Property="Content" Value="{DynamicResource GlobalSearchWindow_RecordMacro}" />
+                                    <Setter Property="CommandParameter" Value="True" />
+                                    <Setter Property="Glyph" Value="{DynamicResource RunIcon}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </dxb:BarButtonItem.Style>
+                </dxb:BarButtonItem>
+                <dxb:BarItemSeparator />
+                <!--  管理宏  -->
+                <dxb:BarButtonItem Content="{DynamicResource GlobalSearchWindow_ManageMacro}" Glyph="{DynamicResource SettingWindowIcon}" />
+                <dxb:BarItemSeparator />
+                <!--  宏商店  -->
+                <dxb:BarButtonItem Content="{DynamicResource GlobalSearchWindow_MacroStore}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarSubItem Style="{StaticResource 全局搜索宏_SubItem}" />
+            </dxb:BarSubItem>
+        </dxb:ToolBarControl>
+    </dx:ThemedWindow.HeaderItems>
+    <Grid Name="gridMain">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <!--  搜索内容  -->
+        <Grid Grid.Row="0" Margin="0,0,0,0">
+
+            <!--  非脚本文件搜索内容  -->
+            <Grid Visibility="{Binding SearchUiViewModel.Config.Type, Mode=OneWay, Converter={StaticResource ConvertSearchContentVisibility}, ConverterParameter='非脚本文件搜索内容'}">
+
+                <!--  搜索内容  -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!--<Label Content="查找内容：" />-->
+
+                    <dxe:AutoSuggestEdit Name="textKeyword"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="2"
+                        Height="24"
+                        AcceptValueOnPopupContentSelectionChanged="True"
+                        AcceptsReturn="False"
+                        AcceptsTab="True"
+                        AllowDefaultButton="False"
+                        AllowPopupTextHighlighting="True"
+                        ImmediatePopup="{Binding SearchUiViewModel.ImmediatePopup}"
+                        ItemsSource="{Binding SearchUiViewModel.KeywordLog}"
+                        NullText="{DynamicResource GlobalSearchWindow_FindKeywordNullText}"
+                        PopupHighlightedTextCriteria="StartsWith"
+                        PreviewKeyDown="textKeyword_PreviewKeyDown"
+                        PrintTextWrapping="NoWrap"
+                        QuerySubmitted="{DXEvent Handler='SearchUiViewModel.textKeyword_QuerySubmitted(@sender,@args)'}"
+                        SelectAllOnGotFocus="True"
+                        SelectAllOnMouseUp="True"
+                        Text="{Binding SearchUiViewModel.Config.Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="NoWrap">
+
+                        <dxmvvm:Interaction.Behaviors>
+
+                            <dxmvvm:KeyToCommand Command="{Binding SearchUiViewModel.OnStartCommand}"
+                                CommandParameter="True"
+                                KeyGesture="Enter" />
+                        </dxmvvm:Interaction.Behaviors>
+                        <dxe:AutoSuggestEdit.Buttons>
+                            <!--  查找  -->
+                            <dxe:ButtonInfo ButtonKind="Simple"
+                                ClickMode="Press"
+                                Command="{Binding ElementName=btnStartSearch, Path=Command}"
+                                GlyphKind="Search"
+                                IsChecked="False"
+                                IsEnabled="{Binding ElementName=btnStartSearch, Path=IsEnabled}"
+                                ToolTip="{DynamicResource GlobalSearchWindow_FindButtonTitle}" />
+                            <!--  正则表达式  -->
+                            <dxe:ButtonInfo ButtonKind="Toggle"
+                                ClickMode="Press"
+                                IsChecked="{Binding SearchUiViewModel.Config.UseRegularExpression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{DynamicResource GlobalSearchWindow_FindOptions_UseRegex}">
+                                <dxe:ButtonInfo.Content>
+                                    <Image Width="16"
+                                        Height="16"
+                                        Source="{DynamicResource RegularExpression}"
+                                        Stretch="Fill" />
+                                </dxe:ButtonInfo.Content>
+                            </dxe:ButtonInfo>
+                            <!--  全词匹配  -->
+                            <dxe:ButtonInfo ButtonKind="Toggle"
+                                ClickMode="Press"
+                                IsChecked="{Binding SearchUiViewModel.Config.WholeWordMatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{DynamicResource GlobalSearchWindow_FindOptions_WholeWords}">
+                                <dxe:ButtonInfo.Content>
+                                    <Image Width="16"
+                                        Height="16"
+                                        Source="{DynamicResource WholeWordMatch_16x}"
+                                        Stretch="Fill" />
+                                </dxe:ButtonInfo.Content>
+                            </dxe:ButtonInfo>
+                            <!--  开头匹配  -->
+                            <dxe:ButtonInfo ButtonKind="Toggle"
+                                ClickMode="Press"
+                                IsChecked="{Binding SearchUiViewModel.Config.IsStartMatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{DynamicResource GlobalSearchWindow_FindOptions_StartWith}">
+                                <dxe:ButtonInfo.Content>
+                                    <Image Width="16"
+                                        Height="16"
+                                        Source="{DynamicResource Space_16x}"
+                                        Stretch="Fill" />
+                                </dxe:ButtonInfo.Content>
+                            </dxe:ButtonInfo>
+                            <!--  历史记录  -->
+                            <dxe:ButtonInfo Margin="2,0,0,0"
+                                ClickMode="Press"
+                                GlyphKind="DropDown"
+                                IsDefaultButton="True"
+                                ToolTip="{DynamicResource GlobalSearchWindow_HistoryDropDownButtonToolTip}" />
+                        </dxe:AutoSuggestEdit.Buttons>
+                    </dxe:AutoSuggestEdit>
+                </Grid>
+            </Grid>
+
+            <dxlc:GroupBox MinHeight="50"
+                MaxHeight="180"
+                Margin="0,0,0,10"
+                Padding="0"
+                Header="{Binding SearchUiViewModel.Config, Mode=TwoWay}"
+                HeaderTemplate="{StaticResource ScriptContentgRroupBoxTemplate}"
+                ShowShadow="Always"
+                Visibility="{Binding SearchUiViewModel.Config.Type, Mode=OneWay, Converter={StaticResource ConvertSearchContentVisibility}, ConverterParameter='脚本文件搜索内容'}">
+                <Grid>
+                    <texteditlib:TextEdit MinHeight="100"
+                        DataContext="{Binding SearchUiViewModel}"
+                        EditorType="Search"
+                        ShowLineNumbers="False"
+                        SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}"
+                        Visibility="{Binding Config.Trait, Mode=TwoWay, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                        <i1:Interaction.Behaviors>
+                            <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.ScriptContent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </i1:Interaction.Behaviors>
+                    </texteditlib:TextEdit>
+
+                    <Grid Visibility="{Binding SearchUiViewModel.Config.Trait, Mode=TwoWay, Converter={StaticResource ConvertBoolenToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!--  开始特征字符串  -->
+                        <dxlc:GroupBox Margin="0,5,0,0"
+                            Padding="0"
+                            Header="{DynamicResource GlobalSearchWindow_StartFeatureKeywordGroupHeader}">
+
+                            <texteditlib:TextEdit Padding="0"
+                                DataContext="{Binding SearchUiViewModel}"
+                                EditorType="Search"
+                                HorizontalScrollBarVisibility="Auto"
+                                ShowLineNumbers="False"
+                                SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                <i1:Interaction.Behaviors>
+                                    <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.ScriptContentStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </i1:Interaction.Behaviors>
+                            </texteditlib:TextEdit>
+                        </dxlc:GroupBox>
+                        <GridSplitter Grid.Column="1"
+                            Width="5"
+                            Padding="0"
+                            HorizontalAlignment="Stretch" />
+                        <!--  结束特征字符串  -->
+                        <dxlc:GroupBox Grid.Column="2"
+                            Margin="0,5,0,0"
+                            Padding="0"
+                            Header="{DynamicResource GlobalSearchWindow_EndFeatureKeywordGroupHeader}">
+                            <texteditlib:TextEdit MinHeight="100"
+                                DataContext="{Binding SearchUiViewModel}"
+                                EditorType="Search"
+                                HorizontalScrollBarVisibility="Auto"
+                                ShowLineNumbers="False"
+                                SyntaxHighlighting="{Binding Highlighting, Mode=OneWay}">
+                                <i1:Interaction.Behaviors>
+                                    <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Config.ScriptContentStop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </i1:Interaction.Behaviors>
+                            </texteditlib:TextEdit>
+                        </dxlc:GroupBox>
+                    </Grid>
+                </Grid>
+            </dxlc:GroupBox>
+        </Grid>
+
+        <!--  查找类型单选框 Panel  -->
+        <WrapPanel Grid.Row="1"
+            Margin="5,10,0,0"
+            DataContext="{Binding SearchUiViewModel.Config}"
+            Orientation="Horizontal">
+            <RadioButton Content="{DynamicResource GlobalSearchWindow_FindTypeRadioButtonPanel_IntFloat}" IsChecked="{Binding Type, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchType.Num}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <RadioButton Content="{DynamicResource GlobalSearchWindow_FindTypeRadioButtonPanel_StringLink}" IsChecked="{Binding Type, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchType.Strings}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <RadioButton Content="{DynamicResource GlobalSearchWindow_FindTypeRadioButtonPanel_FileName}" IsChecked="{Binding Type, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchType.FileName}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <RadioButton Content="{DynamicResource GlobalSearchWindow_FindTypeRadioButtonPanel_Name}" IsChecked="{Binding Type, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchType.Name}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <RadioButton Content="{DynamicResource GlobalSearchWindow_FindTypeRadioButtonPanel_ScriptFileContent}" IsChecked="{Binding Type, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchType.ScriptContent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </WrapPanel>
+        <!--  搜索源  -->
+        <GroupBox Grid.Row="2"
+            Margin="0,10,0,0"
+            Header="{DynamicResource GlobalSearchWindow_SearchSourceGroupBoxHeader}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                    <RowDefinition Height="auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel DataContext="{Binding SearchUiViewModel.Config}" Orientation="Horizontal">
+                    <!--  从所有文件中搜索  -->
+                    <RadioButton Name="radioIsFindAllPath"
+                        Content="{DynamicResource GlobalSearchWindow_SearchSourceRadioButton_AllFiles}"
+                        Cursor="Hand"
+                        IsChecked="{Binding Path=SourceType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchSourceType.AllFiles}}" />
+                    <!--  从搜索结果查找  -->
+                    <RadioButton Margin="0,0,8,0"
+                        Content="{DynamicResource GlobalSearchWindow_SearchSourceRadioButton_FromSearchResult}"
+                        IsChecked="{Binding Path=SourceType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchSourceType.InSearchResultFind}}">
+                        <RadioButton.Style>
+                            <Style TargetType="RadioButton">
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="Foreground" Value="#e35125" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </RadioButton.Style>
+                    </RadioButton>
+                    <!--  从搜索结果排除  -->
+                    <RadioButton Margin="0,0,8,0"
+                        Content="{DynamicResource GlobalSearchWindow_SearchSourceRadioButton_FromSearchResultExclude}"
+                        Cursor="Hand"
+                        IsChecked="{Binding Path=SourceType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConvertEnumToBoolen}, ConverterParameter={x:Static enum:SearchSourceType.InSearchResultRemove}}">
+                        <RadioButton.Style>
+                            <Style TargetType="RadioButton">
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="Foreground" Value="#e35125" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </RadioButton.Style>
+                    </RadioButton>
+                </WrapPanel>
+
+                <Grid Grid.Row="1"
+                    Margin="0,10,0,0"
+                    Visibility="{Binding ElementName=radioIsFindAllPath, Path=IsChecked, Converter={StaticResource ConvertBoolenToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!--  搜索目录："  -->
+                    <Label Content="{DynamicResource GlobalSearchWindow_SearchDirectoryLabel}" />
+                    <dxe:AutoSuggestEdit Grid.Column="1"
+                        AllowDefaultButton="False"
+                        AllowPopupTextHighlighting="True"
+                        EditValue="{Binding SearchUiViewModel.Config.SearchFolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        ImmediatePopup="True"
+                        IsEnabled="{Binding ElementName=radioIsFindAllPath, Path=IsChecked}"
+                        ItemsSource="{Binding SearchUiViewModel.FolderLog}"
+                        NullText="{DynamicResource GlobalSearchWindow_SearchDirectoryTextBoxNullText}"
+                        PopupHighlightedTextCriteria="StartsWith"
+                        SelectAllOnGotFocus="True"
+                        SelectAllOnMouseUp="True">
+                        <dxe:AutoSuggestEdit.Buttons>
+                            <!--  选择目录  -->
+                            <dxe:ButtonInfo ButtonKind="Simple"
+                                Command="{Binding SearchUiViewModel.OnSelectedFolderCommand}"
+                                GlyphKind="Regular"
+                                ToolTip="{DynamicResource GlobalSearchWindow_QuickSelectDirectoryButton}" />
+                            <!--  历史记录  -->
+                            <dxe:ButtonInfo ClickMode="Press"
+                                GlyphKind="DropDown"
+                                IsChecked="False"
+                                IsDefaultButton="True"
+                                ToolTip="{DynamicResource GlobalSearchWindow_SelectDirectoryHistory}" />
+                        </dxe:AutoSuggestEdit.Buttons>
+                    </dxe:AutoSuggestEdit>
+                </Grid>
+                <Grid Grid.Row="2"
+                    Margin="0,10,0,0"
+                    Visibility="{Binding ElementName=radioIsFindAllPath, Path=IsChecked, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!--  选择搜索结果：  -->
+                    <Label Content="{DynamicResource GlobalSearchWindow_SelectSearchResultLabel}" Foreground="#e35125" />
+                    <dxe:ComboBoxEdit Grid.Column="1"
+                        Foreground="#e35125"
+                        IsTextEditable="False"
+                        ItemsSource="{Binding SearchReusltData.Keys}"
+                        SelectedIndex="0"
+                        SelectedItem="{Binding SearchUiViewModel.SelectedSourceItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+            </Grid>
+        </GroupBox>
+        <!--  文件类型  -->
+        <GroupBox Grid.Row="3" Header="{DynamicResource GlobalSearchWindow_FileTypeGroupBoxHeader}">
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!--  ItemsSource="{Binding Source={StaticResource KeyRemoveOrKeepFileType}}"  -->
+                <!--  文件类型保留或排除选项  -->
+                <dxe:ComboBoxEdit EditValue="{Binding SearchUiViewModel.Config.RemoveOrKeep, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource ConverterFileTypeKeepOrExcludeSelectItem}}" IsTextEditable="False">
+
+                    <dxe:ComboBoxEditItem Content="{DynamicResource GlobalSearchWindow_FileTypeOption_Keep}" />
+                    <dxe:ComboBoxEditItem Content="{DynamicResource GlobalSearchWindow_FileTypeOption_Exclude}" />
+                </dxe:ComboBoxEdit>
+                <dxe:ComboBoxEdit Name="comboBoxEditFileTypesString"
+                    Grid.Column="1"
+                    AllowDefaultButton="False"
+                    EditValue="{Binding SearchUiViewModel.Config.FileTypesString, Converter={StaticResource ConvertFileTypeHasSet}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    IsTextEditable="True"
+                    ItemsSource="{Binding SearchUiViewModel.Config.FileTypes}"
+                    NullText="{DynamicResource GlobalSearchWindow_FileTypeComboBoxNullText}">
+                    <dxe:ComboBoxEdit.Buttons>
+                        <!--  清空  -->
+                        <dxe:ButtonInfo Click="ButtonInfo_Click"
+                            GlyphKind="Cancel"
+                            ToolTip="{DynamicResource GlobalSearchWindow_ClearFileTypeButton}" />
+                        <!--  选择文件类型  -->
+                        <dxe:ButtonInfo GlyphKind="DropDown"
+                            IsDefaultButton="True"
+                            ToolTip="{DynamicResource GlobalSearchWindow_SelectFileTypeButton}" />
+                    </dxe:ComboBoxEdit.Buttons>
+                    <dxe:ComboBoxEdit.StyleSettings>
+                        <dxe:CheckedComboBoxStyleSettings />
+                    </dxe:ComboBoxEdit.StyleSettings>
+                </dxe:ComboBoxEdit>
+            </Grid>
+        </GroupBox>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                <!--  正则表达式语言-快速参考  -->
+                <dxe:HyperlinkEdit VerticalAlignment="Center"
+                    AllowAutoNavigate="True"
+                    EditValue="{DynamicResource GlobalSearchWindow_RegexLanguageQuickReferenceButton}"
+                    NavigationUrl="https://docs.microsoft.com/zh-cn/dotnet/standard/base-types/regular-expression-language-quick-reference" />
+            </StackPanel>
+            <WrapPanel Grid.Column="1"
+                Margin="0,10,0,5"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                DataContext="{Binding SearchUiViewModel}"
+                Orientation="Horizontal">
+                <WrapPanel.Resources>
+                    <Style TargetType="Button">
+                        <Setter Property="Margin" Value="0,0,10,0" />
+                        <Setter Property="Width" Value="80" />
+                        <Setter Property="Height" Value="24" />
+                    </Style>
+                </WrapPanel.Resources>
+                <!--  重置搜索  -->
+                <dxe:HyperlinkEdit Padding="0,0,15,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    AllowAutoNavigate="False"
+                    Command="{Binding ReSetCommand}"
+                    EditValue="{DynamicResource GlobalSearchWindow_ResetSearchConditionTitle}"
+                    ToolTip="{DynamicResource GlobalSearchWindow_ResetSearchConditionToolTip}" />
+                <Button Name="btnStartSearch"
+                    Command="{Binding OnStartCommand}"
+                    Content="{DynamicResource GlobalSearchWindow_StartSearchButtonTitle}"
+                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+                <Button Command="{Binding OnCancelCommand}" Content="{DynamicResource GlobalSearchWindow_CancelSearchButtonTitle}" />
+            </WrapPanel>
+        </Grid>
+    </Grid>
+</dx:ThemedWindow>

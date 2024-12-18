@@ -1,0 +1,113 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:viewModels="clr-namespace:PvfCode.ViewModels.Bars">
+    <SolidColorBrush x:Key="sdf">red</SolidColorBrush>
+    <!--  顶部菜单样式  -->
+
+    <!--#region Bars-->
+    <DataTemplate x:Key="checkItemTemplate">
+        <ContentControl>
+            <dxb:BarCheckItem
+                BarItemDisplayMode="{Binding DisplayMode}"
+                Command="{Binding Command}"
+                Content="{Binding DisplayName}"
+                Glyph="{Binding Glyph}"
+                GlyphAlignment="Top"
+                IsChecked="{Binding Owner.IsOpened}" />
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="itemTemplate">
+        <ContentControl>
+            <dxb:BarButtonItem
+                BarItemDisplayMode="{Binding DisplayMode}"
+                Command="{Binding Command}"
+                Content="{Binding DisplayName}"
+                Glyph="{Binding Glyph}"
+                IsEnabled="{Binding IsEnabled, Mode=TwoWay}"
+                KeyGesture="{Binding KeyGesture}"
+                ToolTipService.ShowOnDisabled="True" />
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="subItemTemplate">
+        <ContentControl>
+            <dxb:BarSubItem
+                BarItemDisplayMode="ContentAndGlyph"
+                Command="{Binding Command}"
+                Content="{Binding DisplayName}"
+                Glyph="{Binding Glyph}"
+                GlyphAlignment="Left"
+                ItemLinksSource="{Binding Commands}"
+                ItemTemplateSelector="{DynamicResource VS2019BarItemTemplateSelector}" />
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="comboItemTemplate">
+        <ContentControl>
+            <dxb:BarEditItem EditValue="Debug" EditWidth="66">
+                <dxb:BarEditItem.EditStyle>
+                    <Style TargetType="dxe:ComboBoxEdit">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Height" Value="21" />
+                    </Style>
+                </dxb:BarEditItem.EditStyle>
+                <dxb:BarEditItem.EditSettings>
+                    <dxe:ComboBoxEditSettings
+                        DisplayMember="DisplayName"
+                        IsTextEditable="False"
+                        ItemsSource="{Binding Commands}"
+                        ValueMember="DisplayName" />
+                </dxb:BarEditItem.EditSettings>
+            </dxb:BarEditItem>
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="separatorTemplate">
+        <ContentControl>
+            <dxb:BarItemSeparator />
+        </ContentControl>
+    </DataTemplate>
+    <viewModels:BarItemTemplateSelector
+        x:Key="VS2019BarItemTemplateSelector"
+        BarCheckItemTemplate="{StaticResource checkItemTemplate}"
+        BarComboBoxTemplate="{StaticResource comboItemTemplate}"
+        BarItemSeparatorTemplate="{StaticResource separatorTemplate}"
+        BarItemTemplate="{StaticResource itemTemplate}"
+        BarSubItemTemplate="{StaticResource subItemTemplate}" />
+    <DataTemplate x:Key="VS2019MainMenuSubItemTemplate">
+        <ContentControl>
+            <dxb:BarSubItem
+                BarItemDisplayMode="ContentAndGlyph"
+                Command="{Binding Command}"
+                Content="{Binding DisplayName}"
+                Glyph="{Binding Glyph}"
+                GlyphAlignment="Left"
+                ItemLinksSource="{Binding Commands}"
+                ItemTemplateSelector="{StaticResource VS2019BarItemTemplateSelector}" />
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="VS2019MainMenuTemplate">
+        <ContentControl Margin="0" Padding="0">
+            <dxb:Bar
+                dxb:MergingProperties.ElementMergingBehavior="All"
+                Caption="{Binding DisplayName}"
+                IsMainMenu="{Binding IsMainMenu}">
+                <dxb:BarLinkContainerItem ItemLinksSource="{Binding Commands}" ItemTemplate="{StaticResource VS2019MainMenuSubItemTemplate}" />
+            </dxb:Bar>
+        </ContentControl>
+    </DataTemplate>
+    <DataTemplate x:Key="VS2019ToobarTemplate">
+        <ContentControl Margin="0" Padding="0">
+            <dxb:Bar
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Caption="{Binding DisplayName}"
+                ItemLinksSource="{Binding Commands}"
+                ItemTemplateSelector="{StaticResource VS2019BarItemTemplateSelector}" />
+        </ContentControl>
+    </DataTemplate>
+    <viewModels:BarTemplateSelector
+        x:Key="VS2019BarTemplateSelector"
+        MainMenuTemplate="{StaticResource VS2019MainMenuTemplate}"
+        ToolbarTemplate="{StaticResource VS2019ToobarTemplate}" />
+</ResourceDictionary>

@@ -1,0 +1,55 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.PvfTreeFolder.ViewRenameNode"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    Title="{DynamicResource ViewRenameNode_Title}"
+    Width="400"
+    Height="165"
+    Padding="20,10,20,10"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    Loaded="ViewRenameNode_Loaded"
+    ResizeMode="NoResize">
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:KeyToCommand Command="{Binding OnSaveCommand}" KeyGesture="Enter" />
+    </dxmvvm:Interaction.Behaviors>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal">
+            <Label Content="{DynamicResource ViewRenameNode_Label_PleaseInput}" />
+            <Label Content="{Binding TreeFile.FullPath}" Foreground="Red" />
+            <Label Content="{DynamicResource ViewRenameNode_Label_NewName}" />
+        </StackPanel>
+        <controls:EditBox
+            x:Name="editBox"
+            Grid.Row="1"
+            Margin="0,20,0,0"
+            Caption="{Binding Caption}"
+            NullText=""
+            Value="{Binding NewFileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,20,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                Width="70"
+                Height="24"
+                Command="{Binding OnSaveCommand}"
+                Content="{DynamicResource common_OK}" />
+            <Button
+                Width="70"
+                Height="24"
+                Margin="10,0,0,0"
+                Command="{Binding OnCancelCommand}"
+                Content="{DynamicResource common_Cancel}" />
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>

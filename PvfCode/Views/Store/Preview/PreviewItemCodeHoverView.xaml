@@ -1,0 +1,25 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.Views.Store.Preview.PreviewItemCodeHoverView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
+    Title="{DynamicResource PreviewItemCodeHoverView_Title}"
+    Width="1000"
+    Height="800"
+    Closed="ThemedWindow_Closed"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    ResizeMode="CanResizeWithGrip">
+
+    <Grid>
+        <texteditlib:TextEdit
+            Grid.Row="1"
+            Document="{Binding Document}"
+            EditorType="Editor"
+            FontSize="14"
+            IsReadOnly="True"
+            ShowLineNumbers="True"
+            SyntaxHighlighting="{Binding Highlighting}" />
+    </Grid>
+</dx:ThemedWindow>

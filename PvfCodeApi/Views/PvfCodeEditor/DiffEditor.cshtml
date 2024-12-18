@@ -1,0 +1,52 @@
+﻿
+@{ 
+    Layout = null;
+}
+<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="/vs/editor/editor.main.css" />
+    <style type="text/css">
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            background-color: #1e1e1e;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        /* 行号颜色 */
+        .monaco-editor.vs .line-numbers {
+            color: #2b90ae;
+        }
+
+            /* 具有焦点的行号颜色 */
+            .monaco-editor.vs .line-numbers.active-line-number {
+                color: red;
+            }
+
+        .monaco-editor.vs-dark .line-numbers {
+            color: #2b90ae;
+        }
+
+            /* 具有焦点的行号颜色 */
+            .monaco-editor.vs-dark .line-numbers.active-line-number {
+                color: #007acc;
+            }
+    </style>
+
+    <title></title>
+</head>
+
+<body>
+    <div id="container" style="width: 100%; height: 100%; "></div>
+    <script src="/vs/loader.js"></script>
+
+    <script src="~/vs/DiffEditorJs.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+﻿<dxg:TreeListControl
+    x:Class="PvfCode.NPK.Studio.Controls.NpkTreeListControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:command="clr-namespace:PvfCode.NPK.Studio.Command"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:local="clr-namespace:PvfCode.NPK.Studio.Controls"
+    xmlns:local1="clr-namespace:PvfCode.NPK.Studio.ViewModels.NpkTreeVms"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mvvmservices="clr-namespace:PvfCode.NPK.Studio.MvvmServices"
+    Name="tree"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    ItemsSource="{Binding TreeGroup.Items, Mode=OneWay}"
+    SelectedItem="{Binding TreeGroup.SelectedItem, Mode=TwoWay}"
+    SelectionMode="Row"
+    ShowBorder="False"
+    mc:Ignorable="d">
+
+    <dxmvvm:Interaction.Behaviors>
+        <mvvmservices:TreeListService />
+        <dxmvvm:EventToCommand
+            Command="{Binding Source={x:Static command:AppCore.MainVm}, Path=TreeListSelectedItemChangedCommand}"
+            CommandParameter="{Binding ElementName=tree, Path=CurrentItem, Mode=OneWay}"
+            EventName="SelectedItemChanged" />
+    </dxmvvm:Interaction.Behaviors>
+    <dxg:TreeListControl.Resources>
+        <!--  引用分离的资源字典  -->
+    </dxg:TreeListControl.Resources>
+    <dxg:TreeListControl.Columns>
+        <dxg:TreeListColumn
+            Name="columnKey"
+            Width="*"
+            CellTemplateSelector="{StaticResource TreeColumnTemplateSelector}"
+            FieldName="Key"
+            SortIndex="0"
+            SortMode="Custom"
+            SortOrder="Ascending"
+            ToolTipService.InitialShowDelay="50" />
+    </dxg:TreeListControl.Columns>
+
+    <dxg:TreeListControl.View>
+
+        <local1:CustomTreeListView
+            x:Name="treeListView"
+            Width="auto"
+            AllowAdvancedHorizontalNavigation="False"
+            AllowAdvancedVerticalNavigation="False"
+            AllowBandMoving="False"
+            AllowBandMultiRow="False"
+            AllowBandResizing="False"
+            AllowBestFit="False"
+            AllowCascadeUpdate="False"
+            AllowChildNodeSourceUpdates="False"
+            AllowColumnFiltering="False"
+            AllowDragDrop="False"
+            AllowEditing="False"
+            AllowHorizontalScrollingVirtualization="True"
+            AllowRecursiveNodeChecking="True"
+            AllowTreeIndentScrolling="False"
+            AutoExpandAllNodes="True"
+            AutoWidth="False"
+            ChildNodesSelector="{Binding TreeGroup.ChldrenSelector}"
+            CompactPanelShowMode="CompactMode"
+            EnableDynamicLoading="True"
+            FetchSublevelChildrenOnExpand="True"
+            HorizontalScrollbarVisibility="Auto"
+            IsDeferredScrolling="False"
+            KeyboardNavigation.DirectionalNavigation="Cycle"
+            NavigationStyle="Row"
+            NodeImageSelector="{StaticResource NpkNodeImageSelector}"
+            RowAnimationKind="None"
+            RowDoubleClickCommand="{Binding TreeGroup.NodeDoubleClickCommand}"
+            RowStyle="{StaticResource FileListTreeRowStyle}"
+            ScrollBarAnnotationMode="Selected,FocusedRow,Custom "
+            ScrollingMode="Smart"
+            ShowCheckboxes="False"
+            ShowColumnHeaders="False"
+            ShowExpandButtons="True"
+            ShowIndicator="False"
+            ShowNodeImages="True"
+            ShowSearchPanelMode="Default"
+            ShowSelectionRectangle="True"
+            ShowTargetInfoInDragDropHint="True"
+            ShowVerticalLines="False"
+            TreeColumnFieldName="Key"
+            TreeDerivationMode="ChildNodesSelector"
+            VerticalScrollbarVisibility="Auto" />
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>

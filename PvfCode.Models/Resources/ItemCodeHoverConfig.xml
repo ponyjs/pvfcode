@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<!--文本编辑器 => 代码智能提示
+    此功能由：@半斤橙子 构思并协助编写配置文件！
+                            by:@美国的华莱士 2022.8.6 
+    独立掉落的：[independent drop] 副本接口的：副本接口解析 不用编写 由程序自动完成
+    参数说明：
+    File="要处理的文件名" *.xxx=此类扩展名的所有文件 XXX/XXX.XXX表示仅处理该文件
+    SectionName="要处理的代码所属标签" 
+    ParentSectionName="当前代码所属标签的父标签" 例如：↓↓↓↓
+    LstFileName="当前代码所属.lst名称 非文件名 打开lst管理器 左侧列表的名称就是 多个lst使用,隔开" 
+    Description="描述 说明"
+    IgnoreItemCode="要忽略的代码 例：0,1 则忽略代码0和1" 
+    Index="当前代码的列索引位置" 行： 5888 6888 7888 //Index="1" 则表示只处理 6888  //Index="0,2"则表示只处理5888 7888 
+    StartIndex="从开始位置起到结束" StartIndex 必须使用：<SectionRange />-->
+<root>
+		<File FileName="*.act">
+				<Section SectionName="[Test]" LstFileName="monster" Description="怪物" ParentSectionName="[SUMMON MONSTER]" />
+				<Section SectionName="[Index]" LstFileName="monster" Description="怪物" ParentSectionName="[SUMMON MONSTER]" />
+				<Section SectionName="[Index]" LstFileName="aicharacter" Description="APC" ParentSectionName="[SUMMON APC]" />
+		</File>
+		<File FileName="etc/newcashshop.etc">
+				<Section SectionName="[avatar]" Index="1,7" LstFileName="equipment" Description="时装" />
+		</File>
+		<File FileName="*.dgn">
+				<Section SectionName="[quest connection]" Index="1" LstFileName="n_quest" Description="任务" />
+				<Section SectionName="[common monster item drop list]" LstFileName="tackable,equipment" Description="道具/装备" />
+				<Section SectionName="[common champion item drop list]" LstFileName="tackable,equipment" Description="道具/装备" />
+				<Section SectionName="[super champion item drop list]" LstFileName="tackable,equipment" Description="道具/装备" />
+				<Section SectionName="[boss item drop list]" LstFileName="tackable,equipment" Description="道具/装备" />
+				<Section SectionName="[spawn common monster index]" LstFileName="monster" Description="怪物" />
+				<Section SectionName="[spawn common champion index]" LstFileName="monster" Description="怪物" />
+				<Section SectionName="[spawn super champion index]" LstFileName="monster" Description="怪物" />
+				<Section SectionName="[spawn boss index]" LstFileName="monster" Description="怪物" />
+				<Section SectionName="[required item]" LstFileName="stackable" Description="道具" />
+				<Section SectionName="[pathgate object]" LstFileName="passiveobject" Description="对象" />
+				<SectionRange SectionName="[map specification]" StartIndex="2" LstFileName="map" Description="map" />
+		</File>
+		<File FileName="*.map">
+				<Section SectionName="[npc]" Index="0" LstFileName="npc" Description="NPC" />
+				<Section SectionName="[dungeon]" LstFileName="dungeon" Description="副本" />
+				<Section SectionName="[monster]" Index="0" LstFileName="monster" Description="怪物" />
+				<Section SectionName="[ai character]" Index="0" LstFileName="aicharacter" Description="APC" />
+				<Section SectionName="[passive object]" Index="0" LstFileName="passiveobject" Description="对象" />
+		</File>
+		<File FileName="*.mm">
+				<Section SectionName="[index]" LstFileName="worldmap" Description="副本接口" ParentSectionName="[world]" />
+				<Section SectionName="[index]" LstFileName="npc" Description="NPC" ParentSectionName="[npc]" />
+				<Section SectionName="[index]" LstFileName="wown" Description="城镇" ParentSectionName="[town]" />
+		</File>
+		<File FileName="*.mob">
+				<Section SectionName="[item]" LstFileName="tackable,equipment" Description="道具/装备" />
+		</File>
+		<File FileName="*.qst">
+				<Section SectionName="[npc index]" LstFileName="npc" Description="NPC" />
+				<Section SectionName="[complete npc index]" LstFileName="npc" Description="NPC" />
+				<Section SectionName="[pre required quest]" LstFileName="n_quest" Description="任务" />
+				<Section SectionName="[limit dungeon index]" LstFileName="dungeon" Description="副本" />
+				<Section SectionName="[appear map]" Index="0" LstFileName="dungeon" Description="副本" />
+				<Section SectionName="[depend give item]" Index="0" LstFileName="stackable,equipment" Description="物品/装备" />
+				<Section SectionName="[dungeon info]" Index="0" LstFileName="dungeon" Description="副本" />
+				<Section SectionName="[reward int data]" Index="0" LstFileName="stackable,equipment" Description="物品/装备" />
+				<Section SectionName="[int data]" Index="0" LstFileName="stackable,equipment" Description="物品/装备">
+						<ValidationSection Name="[type]" Value="`[seeking]`" />
+				</Section>
+				<Section SectionName="[int data]" Index="0" LstFileName="dungeon" Description="副本">
+						<ValidationSection Name="[type]" Value="`[condition under clear]`" />
+				</Section>
+				<SectionGroup SectionName="[int data]">
+						<Index Value="0" LstFileName="dungeon" Description="副本" />
+						<Index Value="2" LstFileName="monster" Description="怪物" />
+						<ValidationSection Name="[type]" Value="`[hunt monster]`" />
+				</SectionGroup>
+				<SectionGroup SectionName="[int data]">
+						<Index Value="0" LstFileName="dungeon" Description="副本" />
+						<Index Value="2" LstFileName="monster" Description="怪物" />
+						<ValidationSection Name="[sub type]" Value="0" />
+						<ValidationSection Name="[type]" Value="`[clear map]`" />
+				</SectionGroup>
+				<SectionGroup SectionName="[monster reward item]">
+						<Index Value="0" LstFileName="monster" Description="怪物" />
+						<Index Value="1" LstFileName="dungeon" Description="副本" />
+						<Index Value="3" LstFileName="stackable,equipment" Description="物品/装备" />
+				</SectionGroup>
+				<SectionGroup SectionName="[clear reward item]">
+						<Index Value="0" LstFileName="dungeon" Description="副本" />
+						<Index Value="2" LstFileName="stackable,equipment" Description="物品/装备" />
+				</SectionGroup>
+				<SectionGroup SectionName="[enemy reward item]">
+						<Index Value="2" LstFileName="Dungeon" Description="副本" />
+						<Index Value="4" LstFileName="stackable,equipment" Description="物品/装备" />
+				</SectionGroup>
+				<SectionGroup SectionName="[dialog]">
+						<Index Value="2" LstFileName="dungeon,map" Description="副本/地图" />
+						<Index Value="5" LstFileName="monster,aicharacter" Description="怪物/APC" />
+				</SectionGroup>
+		</File>
+		<File FileName="*.shp">
+				<Section SectionName="[NPC]" LstFileName="npc" Description="NPC" />
+				<Section SectionName="[sell item]" LstFileName="stackable,equipment" Description="物品/装备" />
+		</File>
+		<File FileName="*.stk">
+				<Section SectionName="[etc]" Index="0" LstFileName="stackable,equipment" Description="物品/装备" ParentSectionName="[booster select category]" />
+				<Section SectionName="[etc]" Index="0" LstFileName="stackable,equipment" Description="物品/装备2" ParentSectionName="[booster info]" />
+				<Section SectionName="[equipment]" Index="0" LstFileName="equipment" Description="装备" ParentSectionName="[booster select category]" />
+		</File>
+		<File FileName="etc/worlddrop.etc">
+				<Section SectionName="[world drop]" Index="0" LstFileName="stackable,equipment" Description="物品/装备 妈咪妈咪哄" />
+		</File>
+</root>

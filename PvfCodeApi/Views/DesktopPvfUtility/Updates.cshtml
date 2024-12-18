@@ -1,0 +1,2135 @@
+﻿@{
+    ViewData["Title"] = "pvfUtility-更新日志";
+    Layout = "Layout_DesktopPvfUtility";
+}
+<style>
+    code {
+        padding: 2px 4px;
+        font-size: 90%;
+        color: black;
+        border-radius: 4px;
+        font-weight: bold;
+    }
+
+    .code-red {
+        color: red;
+    }
+</style>
+
+<div class="updates-banner  ">
+    <div class="container">
+        <p style="font-size: 15px;" class="message">下载新版本： @ViewData["Version"] <a href="@ViewData["downUrl"]" id="banner-link-updates">@ViewData["downUrl"]</a> </p>
+    </div>
+
+    <div tabindex="0" role="button" title="Dismiss this update" class="dismiss-btn" id="banner-dismiss-btn">
+        <span class="sr-only">Dismiss this update</span><span aria-hidden="true" class="glyph-icon"></span>
+    </div>
+</div>
+
+
+<div role="main" id="main-content">
+
+    <div class="swimlane-container">
+
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2023.3.9.1 更新日志</code></h1>
+
+                    <ul>
+                        <li>
+                            修复非管理员权限模式下无法启动http服务
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复NPC商店设计器添加页编译后底部会拥有一个多余的-2
+                        </li>
+                    </ul>
+
+                </ul>
+            </div>
+        </div>
+
+              <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2023.3.8.1 更新日志</code></h1>
+                           <ul>
+                        <li>
+                            新增邮件发送功能 在文件资源管理器中选中文件 Ctrl+回车 即可发送邮件到游戏 注：数据库设定与游戏登录设定同源
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            新增功能：物品预览 在文件资源管理器/文档组标题 处鼠标悬停即可预览 允许在全局选项中关闭此功能
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            新增商店设计器 鼠标拖拽物品设计商店 
+                        </li>
+                    </ul>
+                     <ul>
+                        <li>
+                            优化文档顶部Bar菜单中的路径框长度不足时会被隐藏的问题
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复服务器模式发布时报错
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复 编译 70PlushPVF时 [flavor text]不正确的问题
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复ANI预览不显示人物的BUG
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复鼠标中键单击文档标题关闭文档 不生效的问题
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            文本编辑器顶部菜单 仅显示图标 不再显示文字 节省菜单位置
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            文档标题栏 支持使用鼠标滚动轮来切换文档
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            文档内支持使用鼠标侧边按钮来切换文档
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            使用NPK图标应用到文件资源管理器新增全局开关
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复独立掉落编辑器 在没有 [dungeon drop rate balance] 标签时会报错
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            独立掉落右键菜单 复制选中怪物的独立掉落信息为文本 支持多选 并增加快捷键 Ctrl+C
+                        </li>
+                    </ul>
+             
+                    <ul>
+                        <li>
+                            webApi支持局域网
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            webApi新增接口：getFileData（返回文件数据结构 JSON格式）
+                        </li>
+                    </ul>
+           
+                    <ul>
+                        <li>
+                            优化ImagePack2加载卡顿的问题 建议将模型补丁放置在m2或固态硬盘中 加快加载速度
+                        </li>
+                    </ul>
+                      <ul>
+                        <li>
+                            修复加载图标时因NPK加密报错
+                        </li>
+                    </ul>
+                </ul>
+            </div>
+        </div>
+
+      
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2023.1.15 更新日志</code></h1>
+
+                    <li>
+                        <code>
+                            应韩国地区用户需求新增语言包功能（한국 사용자의 요구를 충족하기 위해 언어 팩 기능 추가）
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器 支持显示游戏图标 若关闭则只需要在工具底部点击ImagePack2的清楚按钮
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复一些折叠错误
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复折叠引导线因UI初始化错误时绘制报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复：event/eventcharacter/eventcharacter.lst 跳转文件计算错误的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            部分lst使用脚本文件解析器进行解析
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复BUG 加载NPK时文件不存在时报错
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            http接口端口号不再保存到配置文件中 启动时默认27000
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能：按品级对物品名称着色
+                            适用于文件资源管理器的物品名称
+                            文档组的文件名
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器 提取到：xxx/xxx 固定为Pvf封包根目录
+                            <br />  这个功能不再更改 已经来回改过好多次了。
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复独立掉落编辑器 添加掉落代码页面点击去重复会导致权重清零的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复文档脱出后自动高度的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            注册手机号码验证更改为：全球
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化NUT跳转文件正确识别率
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能 关联pvf封包
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            保存：n_string.lst时 重载
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            为：etc/independentdrop 适配代码提示
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化获取文件Icon速度
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            脚本文件格式变更：*.mob [item]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            工具底部ImagePack2板块新增按钮：清除
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变更：character/expertjob.etc  [expertjob level limit]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            处理读取NPK时 文件占用的错误
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            为代码搜索器 名称搜索器 独立掉落编辑器适配物品图标
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            独立掉落编辑器鼠标右键新增功能：复制当前怪物掉落为文本
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变更：*.shp "[one a day item]"
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码智能提示 标签翻译 的小弹窗 在按住Ctrl后可抑制小弹窗关闭！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变更 *.equ的设计图
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复WebApi获取lst信息时 个别完整路径不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复副本接口无法显示代码提示
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.12.11.2 更新日志</code></h1>
+
+                    <ul>
+                        <li>
+                            修复浮动文档从右上角关闭按钮无法关闭
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            修复自动转换台湾繁体到大陆简体后 搜索名称无效的问题
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            独立掉落编辑器支持多代码查找
+                        </li>
+                    </ul>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.12.11.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            轻量化 大幅度缩小pvfUtility体积 还可以进一步缩减我只是懒得弄...
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复找回密码时提示：请输入昵称
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            WebApi：GetFileContent、GetFileContents新增参数：encodingType
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            全局选项中新增：解析器 :: 自动转换中国台湾繁体中文为：简体中文
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器 优化保存逻辑 在内容相等时不修改文件资源管理器的 UP标志
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式优化：*.map中的 Monster
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            全局搜索中的脚本文件搜索新增选项：正则表达式
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化查找效率
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化TreeListControl 样式
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器识别路径：etc/randomoption/randomoptionskill.lst
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复BUG：FilePathLinkVisualLine.OnQueryCursor
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            导入视图新增选项：添加到查找视图
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            导入文件后自动跳转到文件资源管理器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            导入文件视图不再使用弹窗显示 而是显示到文档组
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            etc/itemdictionary/(r)itemdictionary.etc文件自动转接Name 匹配：stackable
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 LST管理器批量添加时 跳过路径重复不生效的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复文本编辑器无法拖放来自文件资源管理器的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复发布到客户端的PVF新手任务没有图标的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复全局查找并发报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复：发布后的PVF 副职业没有制作选项的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            独立掉落编辑器新增功能：批量设定选中物品掉落权重
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器的查找替换输入框在使用Ctrl+F或Ctrl+H时 不再自动填充长度超过2000的字符串
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化描述文件引用计算
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            主视图：停靠面板禁止关闭 避免小白不知道如何恢复被关闭的面板
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复：极个别用户 关闭起始页出错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器的替换框支持：正则表达式
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            解决搜索结果展开式的线程安全问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复从书签打开文件时 存在大写的路径无法跳转到文件资源管理器 还有其他优化
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变更：equipment/oldequipmentstatinfolist.dat
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件折叠优化：即使没有结束标签 只要行数>2 则绘制折叠
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.12.3.1 更新日志</code></h1>
+                    <li>
+                        <code style="color:red;">
+                            重大BUG修复：全局搜索的输入框 文本编辑器的查找|替换输入框 <br />
+                            当存在多行内容时全选状态下使用中文输入法输入会导致崩溃的问题 <br />
+                            忘记是哪个用户提交的此问题了本来想为他加入到贡献列表的。
+                        </code>
+                    </li>
+                    <li>
+                        <code style="color:red;">
+                            修复文档组内存泄漏的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code style="color:red;">
+                            修复另存为PVF文件若不存在则无法另存为的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能：云备份 登录后在右上角的账户菜单里面
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器新增功能：查看描述文件引用详情 支持stringTab.bin文件
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            PVF差异比较器增加错误捕捉
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复ANI预览 个别IMG加载不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器新增自定义设定：选中行背景色、焦点行背景色
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文档差异比较器新增保存按钮
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            装备词典：etc/itemdictionary/(r)itemdictionary.etc
+                            <br />
+                            使用文本编辑器打开时：自动引用代码名称
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修正部分折叠样式错误的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器新增高亮：未自动转换Name的行 支持自定义配色
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            增加文本编辑器 代码提示 翻译 弹窗灵敏度
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器显示当前焦点路径框新增全局选项
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器：Kor.Str描述文件 高亮
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            独立掉落编辑器初始加载时若掉落文件存在问题则直接退出独立掉落编辑器
+                            <br />
+                            避免小白独立掉落存在问题时还使用独立掉落编辑器继续加大问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器：新增新建文件夹按钮
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器：新增批量重命名
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 ：etc/randomoption/randomoption.lst 文本编辑器识别不到路径的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器：修复Ctrl+z撤销到空白时报错的问题
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            "n_quest/dailyrandomquest.lst",
+                            <br />
+                            "n_quest/epicquest.lst",
+                            <br />
+
+                            "n_quest/trainingquest.lst"
+                            <br />
+
+                            这三个文件使用脚本文件的高亮以及支持翻译
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复历史遗留问题 从2018版本就存在的问题 <br />
+                            若xxx.str.kor文件不存在会报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            子窗口权限允许在全局选项中设定为：独立或依附于主窗口 默认依附于主窗口
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能：发布 ----发布后的PVF封包不可再用于编辑 仅适用于运行在游戏客户端。
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 关闭右侧文档 关闭左侧文档 出错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器右键菜单新增按钮：返回到父节点(快捷键：←) 展开节点(快捷键：→)
+                            <br />
+                            这个菜单无实际功能仅用来提示快捷键
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化内存占用
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变更：*.exj  [monstercard bind list]  [enchanter extraction info]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式修复：etc/itemdictionary/(r)recipelistmakeequip.etc
+                            <br />
+                            etc/itemdictionary/(r)lotterylistmakeequip.etc
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.11.11.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复2022.11.6.1版本 Name搜索不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器新增折叠预览
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            支持打开2GB以上的PVF封包
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增webApi:getLstFileInfo
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复找不到7Z.DLL的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器 文件路径预览禁止编辑
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            折叠预览禁止编辑
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件路径带%s/的 不进行路径正确验证
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            重写 EditorToolTip
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            自动备份改版：自动备份新增模式：在当前打开的PVF所在路径进行备份
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复代码代码搜索器载入错误
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            封包另存为时：校验文件重复并给与提示
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            独立掉落UI说明更改
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复装备词典：etc/itemdictionary/(r)lotterylistmakeequip.etc 格式化错误的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码搜索器查找输入框更改为默认空白避免还需要去删除一次不需要的文字
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 CustomSectionFormat_Map_special_passive_object格式化不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            为转换70Plus+PVF 创建UI界面
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.map [special passive object]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.apd [int data] ValidationSection: [type] Is `skill level`
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复批处理删除指定标签 删除标签下指定行数失效的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复菜单栏中的搜索输入框全局显示选项未绑定的问题 <br />
+                            修复菜单栏中的搜索输入框 默认设置为显示
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.11.6.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            去除所有多余*.dll 只保留一个pvfUtility.exe避免小白不完整解压
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            游戏客户端目录配置支持拖拽
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器恢复显示当前选中节点路径
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.APD [string data]  ValidationSection：`skill data up`
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文档差异比较器新增菜单：跳转到下一个差异
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            实现 70+ani转换
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化提取导入UI 拖入文件时高度增加的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能：新建空白PVF
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复名称搜索器全词匹配不生效的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器 套装文件显示 Name
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复批量处理 删除指定标签时同一个文档存在多个标签无法同时删除的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            全局搜索恢复选项：匹配开头
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.25.1 更新日志</code></h1>
+                    <li>
+                        <code style="color:red;">
+                            优化独立掉落编辑器：在显示查找结果时仅保存查找到的独立掉落的问题
+                            <br />
+                            修复全词匹配无法匹配到怪物ID和物品ID的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复从查找视图删除文件时如果包含文件夹 左侧文件资源管理器会将文件夹一并移除的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            <h1 style="color:red;font-weight:bold;">
+                                pvf加雷征集
+                            </h1>
+                            如果大家希望能最大程度的保护自己的PVF,请提交各种加雷方法。<br />
+                            比如在客户端的pvf清除某些文件不会影响客户端的正常使用或新增某些字段。但破解PVF后无法正常使用的方法。 <br />
+                            比如在服务端的PVF清除某些文件不会影响客户端的正常使用，<br />
+                            有兴趣的同学请联系作者：<a>华莱士：812143836</a>
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.24.2 更新日志</code></h1>
+                    <li>
+                        <code style="color:red;">
+                            修复 2022.10.24.1蓝色主题文本编辑器背景色为红色的BUG
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            菜单栏新增：搜索(R) 工具(T) 其中工具内包含：独立掉落编辑器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增独立掉落编辑器 会的人也用不上这东西，但发表需求的人太多就做了一个。
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            恢复名称搜索器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化脚本文件 在行尾增加一个\t的功能
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复一个历史遗留问题 从pvfUtility2018开始就存在。打开个别PVF报错但其实PVF并没有什么问题 只是算法上的一点小问题。
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 twn城镇文件 无法识别或跳转地图文件的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复文件路径包含 ../无法跳转的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            删除指定标签新增选项：具有结束标签
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复已知BUG。
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            短时间内暂时不会有更新。直到文本编辑器改造完毕。目前编辑器效率堪忧。
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            <h1 style="color:red;font-weight:bold;">
+                                pvf加雷征集
+                            </h1>
+                            如果大家希望能最大程度的保护自己的PVF,请提交各种加雷方法。<br />
+                            比如在客户端的pvf清除某些文件不会影响客户端的正常使用或新增某些字段。但破解PVF后无法正常使用的方法。 <br />
+                            比如在服务端的PVF清除某些文件不会影响客户端的正常使用，<br />
+                            有兴趣的同学请联系作者：<a>华莱士：812143836</a>
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.17.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复 创建文件资源管理器时偶发性报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 代码智能提示 带验证类的不提示的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 独立掉落显示格式不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化独立掉落显示布局 更易阅读
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            顺便问下 独立掉落编辑器很重要么 不下30个人让我做了。。。。
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.16.4 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复 10.16.1 10.16.2 10.16.3 部分代码不显示的问题
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.16.2 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复 10.16.1导入文件报错的问题
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.10.16.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            文本编辑器新增功能：文件路径支持识别路径是否存在 若不存在使用红色的波浪下划线标注(若有识别错误的地方请联系作者) <br />
+                            暂不支持松鼠脚本！
+                            <br />
+                            <img src="/images/Updates/FilePathValidation.gif" />
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            实现游戏启动功能 F5启动 F12停止 支持UID登录 账号密码登录<br />
+                            书签管理器的F12快捷键移除并添加到停止按钮上了
+                            <br />
+                            <img src="~/images/Updates/pvfUtilityGameRun.png" />
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增 stringtable.bin损坏识别
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            PVF差异比较器 鼠标右键 新增提取菜单
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器新增功能：在行尾空白处双击则自动选中当前行的最后一个节 忽略空白！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            lst管理器新增功能：批量添加lst
+                            <br />
+                            从文件资源管理器进入lst时自动选中对应的lst
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增全局选项：脚本文件的值行尾增加一个制表符
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码智能提示配置脚本 验证部分新增属性：CurrentLine 可用于验证当前行的内容并配合 Index代表当前行第几列 如：
+                            &lt;Section SectionName="[skill data up]" Index="1" LstFileName="skill/swordman" Description="鬼剑士技能">
+                            &lt;ValidationSection CurrentLine="True" Index="0" Value="`[swordman]`" />
+                            &lt;/&lt;Section>
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复在查找视图移除文件刷新后被删除文件重新出现在文件资源管理器的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文件资源管理器：获取代码 获取名称 代码 新增全局选项 具体有什么自行在全局选项查看
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化批处理 =>特征替换 一次性替换所有符合要求的字符串而不是仅替换查找到的第一个符合要求的字符串！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            松鼠脚本格式化文档优化 忽略：var 关键字
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.qst [reward selection int data]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.qst [reward int data]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变动：*.qst [int data] 当[type]=`[hunt enemy]`时 5个一行
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.qst [enemy reward item] 8个一行
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.equ  [avatar select ability]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.qst [dungeon info] 两个一行
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化变更：*.wdm [dungeon]
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            修复文件资源管理器 提取到： 提取到的目录和显示的目录不一致的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复文件资源管理器右键菜单导入到：xxx 目标路径与显示路径不一致的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化提取代码 提取代码名称 如果不更改全局选项进行排序则和UI视图显示的顺序一致！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            API接口新增：物品代码转换物品信息 支持批量
+                            <br />
+                            Api接口新增：获取文件Icon
+                            <br />
+                            Api接口新增：getVersion
+                            <br />
+                            webApi新增： getPvfRootDirectory 获取PVF根目录列表
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            预览代码提示页面 适配小屏幕
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            编辑器菜单中的注释按钮仅在松鼠脚本中可见！
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            关于NUT中文注释保存后再次打开或刷新后乱码的问题：<br />
+                            如果你要保存中文注释并不乱码请切换NUT默认编码为TW或CN 也可在编辑器右下角切换！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化折叠引导线绘制效率避免大型文件改变编辑器大小时因折叠引导线导致的卡主
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            ani预览UI背景色默认使用灰色 如有自定义背景色的需求请提交建议
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化 翻译注释管理器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            标签翻译管理器 支持精确搜索 模糊搜索请按Ctrl+F
+                            标签翻译管理器去除菜单栏中的删除按钮 改用右键菜单 或使用Delete快捷键！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复在Windows10下 系统任务栏不显示进度的问题
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            优化打开pvf所在路径以及文本编辑器跳转img到windows文件资源管理器选中文件的响应速度
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            优化文件资源管理器 在删除文件后 聚焦节点不会乱跳
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.9.30.2 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复个别用户不能拖拽PVF的问题
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            重命名允许回车保存
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新建文件允许回车保存
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复文本编辑器 lst需要按住CTRL再跳转 不生效
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.9.30.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            优化内存占用！ 即使载入了PVF封包，闲时也几乎不怎么占用内存，使用时内存基本控制在400MB以下。<br /> 即使使用了提取、导入、全局搜索、等操作内存也会很快降低！
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            移除清理内存按钮 不再需要
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复扩展商店下载次数不增加的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            在扩展商店上传没有意义的数据 或重复的数据 并在标题附带广告 将被加入商店上传黑名单！
+                            请及时清理！！！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            注：请不要在标题附带广告！！！<br />
+                            上传数据的输入框写了哪些位置可以适当投放广告！！！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复右键菜单关闭所有文档时报错
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            ShowTabs默认值修改为：True
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增全局选项：lst右侧名称点击跳转文件是否需要按住Ctrl
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复翻译偶尔保存失败的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 袖珍罐文件格式化不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式变动：*.skl  [level property]
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复手动更改编辑器字体大小后不会保存的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            在显示查找结果时若节点>5000则不再自动展开所有节点
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复ANI预览引发的内存泄漏
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复已知BUG.
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增拖拽功能 <br /> 可向文本编辑器 、 或文件资源管理器按住Ctrl拖拽 <br /> 其中向lst拖拽文件为：自动注册lst。<br /> 向其他文件拖拽为：添加代码
+                            <br />
+                            @*<img src="/images/Updates/DropDemo.gif" alt="Alternate Text" />*@
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.9.25.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            增加了更多的代码提示请自行在扩展商店下载！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增超链接鼠标移入效果
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复批处理导致的name错误
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            实现绝大部分的脚本文件格式化以及代码提示
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 启动时的线程回收异常
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 启动时的线程回收异常
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 文件资源管理器无法右键菜单打开差异比较器的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            脚本文件格式化解析器集成在本地
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            主窗口底部新增按钮：释放内存
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器 单击时强制关闭toolTip
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器 鼠标右键 大纲显示  新增功能：折叠当前区域
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            个别用户反映字体有点小，所以全局选项中新增字体大小调整。(注：文本编辑器的字体大小在编辑器的左下角调整！)
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            恢复lst Ctrl+鼠标左键跳转 并优化名称绘制性能
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化Ani预览创建
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            顶部菜单 查看新增选项：启用或关闭折叠引导线
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            适配小屏幕设备
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复模型目录创建时表不存在的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            获取代码时进行排序
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            去除获取ICON时的不必要错误提示！
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复导入文件过程中刷新文件资源管理器报错的问题(PS：导入文件后不需要手动去刷新文件资源管理器)
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复新建文件自动注册lst文件资源管理器不会立即显示代码的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复新建文件自动注册lst后 代码重复的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            全局设置新增选项：封装PVF时弹出对话框以确认是否封装(默认关闭)
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 WebApi 获取文件列表指定文件后缀名时 特殊的后缀名返回不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            编辑器搜索面板新增功能选项 名称转换代码后进行查找
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化代码提示/智能翻译 在切换窗口时提示窗口依然存在的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器加宽行号Margin
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            如果有被忽略的更新请提醒作者！
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.09.11.2 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修复折叠错误
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 关闭文档时提示框：当前文档尚未保存，您确定要继续关闭吗？ 点击否后文档消失的问题
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.09.11.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            修正个别ANI无法预览的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器 *.lst文档新增转到按钮 <br />
+                            为什么Lst不再使用Ctrl+鼠标左键进行跳转文件？<br />
+                            因为已经绘制了物品名称没有必要再绘制链接路径避免不必要的性能开销
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            ani预览UI允许拖动UI左上角改变大小 并自动保存UI-Size
+                            @*<img src="/images/Updates/AniResizeGrip.gif" alt="Alternate Text" />*@
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复封包另存为文件路径为空或文件路径不存在文件名会报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            文本编辑器：`xxx/xxx/xxx.img` 实现Ctrl+鼠标左键跳转NPK
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增功能：重置窗口布局 在 顶部菜单=>视图=>重置窗口布局
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复个别文件格式化脚本不正确的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复上个版本智能补全无法使用的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复重命名文件夹后消失的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复Linux下的服务端 客户端无法访问About图片的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            ANI预览 新增真实坐标选项
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            提取为：代码\t名称 时进行排序
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            昨天收到一个反馈：保存文件后没有生效上传到服务端后发现的 在反复的检查代码以及测试后没有发现此类问题。<br />
+                            请自行检查上传服务端时的PVF是否拿错了！！！
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane">
+            <div class="container">
+
+                <ul>
+                    <h1><code style="font-weight:bold;">2022.09.10.1 更新日志</code></h1>
+                    <li>
+                        <code>
+                            新增：文档物品图标显示、ani预览NPK ps:此功能由@@天蛴(623345)赞助定制
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码智能提示新增显示物品图标功能
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            lst文档去除文件链接跳转 跳转文件仅支持物品名称
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            禁用兼容性反编译器 至于为什么要废除我已经说过很多次了这里不再重复
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            webApi GetFileList接口新增参数：fileType
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            提升脚本文件查找效率
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复编辑器上方菜单 路径输入框无法输入新的路径回车跳转文件的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码搜索器=>添加到查找面板时 新建分类存放
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            添加文件资源管理器注释UI
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复修改文件资源管理器注释后 不会实时刷新的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            新增：PVF翻译 管理器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复api获取查找面板具有焦点的选择项BUG
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复API确认文件是否存在始终返回 请先载入PVF封包的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复更改API端口后 下次启动后端口还原的BUG
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复Api 获取当前封包储存位置返回空白的BUG
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复APi 封包另存为报错的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复Api 批量导入文件时在文件不存在的状态下无法成功写入的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 编辑器查找面板输入控件无法粘贴多行文本的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 编辑器滚动论改变字体大小后 下次启动后还原的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            代码搜索器新增 去除重复选项
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            优化代码折叠
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 文档拖拽为浮动后无法在右上角关闭的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            Http接口新增选项：是否强制使用兼容性反编译器 该选项仅适用于旧版Api
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            about 新增 贡献列表
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            about 新增 赞助列表
+                        </code>
+                    </li>
+
+                    <li>
+                        <code>
+                            文本编辑器新增全局选项：显示首行Tab
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            批處理后自动所有刷新文件资源管理器
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复 批处理删除指定标签 带空格的标签无法删除的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            修复提取为`lst` 被动对象全是小写的问题
+                        </code>
+                    </li>
+                    <li>
+                        <code>
+                            Api 调用时 输出窗口不输出ANI错误
+                        </code>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="swimlane-container">
+            <div class="swimlane">
+                <div class="container">
+
+                    <ul>
+                        <h1><code style="font-weight:bold;">2022.8.8.0 更新日志</code></h1>
+                        <li>
+                            <code>
+                                新增自定义文档格式格式化 在文件=>选项... 配置
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                新增代码智能提示功能 允许自定义 在 文件=>选项... 配置
+                                此功能由：@@半斤橙子 构思并协助编写配置文件！
+                                @*<img src="/images/Updates/ItemCodeHover.gif" alt="Alternate Text" />*@
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                去除超长文本省略...
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复更改API端口时报错的BUG。
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复一些已知BUG。
+                            </code>
+                        </li>
+                        <li>
+                            <h4>橙色为待实现</h4>
+                            <code style="color: #A15129; ">
+                                代码智能提示配置文件商店 <br />
+                                注释管理器 <br />
+                                文件资源管理器字母搜索 <br />
+                                批处理优化
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                下个版本将着重于优化文本编辑器 <br />
+                                别老问我为什么不用Monaco Editor 它是很优秀，但我更喜欢自己去造轮子实现类似的功能 <br />
+                                ！并且我也不想为了MVVM再去包装一层！
+                            </code>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+
+                    <ul>
+                        <h1><code style="font-weight:bold;">2022.8.05.1 更新日志</code></h1>
+
+                        <h5 class="code-red">注：红色为破坏性更新：</h5>
+
+                        <li>
+                            <code class="code-red">
+                                三个WebApi的返回参数有变化：GetTreeListFocusedFilePath、GetSearchPanelTreeListFocusedFilePath、GetActiveDocumentFilePath
+                                <br />
+                                返回格式统一修改为： <br />
+                                {
+                                "IsError": false,
+                                "Msg": null，
+                                "Data":"PVF文件路径"
+                                }
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复保存文档后 查找面板的文件资源管理器的名称 代码不会刷新的问题
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复松鼠脚本 格式化后 <- 300 会格式化成 < -300 的问题
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复部分输入框无法使用中文输入法的BUG
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                书签商店右侧介绍页面允许光标复制
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                配置文件保存方式优化 实时保存而不是退出时保存 避免多开时配置项文件混乱的问题
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                请线选中要下载的书签 修正信息提示错别字！
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复从文件资源管理器搜索结果 删除、重命名、导入提取等问题 包括跨线程异常的问题！
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                新增4个WebApi 封包另存为 获取当前载入的封包路径 文件资源管理器选中文件集合 获取查找面板文件资源管理器选中文件集合
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                优化API
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                菜单栏新增名称搜索面板 可选。
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复松鼠脚本注释中文乱码的问题
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                提取页面 文件资源管理器 允许使用 提取位lst的右键菜单
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文档差异比较器 lst管理器 主界面 保留窗体大小记录
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文件资源管理器右键菜单新增：获取物品名称 代码
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复批处理输入框 输入新内容后总是跳转到行尾的问题
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                优化打开PVF方式
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                修复断网后无法保存翻译的问题！
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                批量处理新增功能： 删除指定标签
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                lst管理器UI界面缩小
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文件资源管理器 TW编码下繁体转换为简体默认为True
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文本编辑器查找面板输入框新增换行快捷键：Ctrl+Enter
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                新增选项：文件资源管理器在TW编码下允许繁体转换为中文
+                            </code>
+                        </li>
+
+                        <li>
+                            <code>
+                                时间精有限： 更多的API Script脚本分组 文件资源管理器字母搜索 注释管理器 等需求将会在下个版本加入
+                            </code>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+
+                    <ul>
+                        <h1><code style="font-weight:bold;">2022.7.30 更新日志</code></h1>
+                        <li>
+                            <code>
+                                从底层到UI，整个项目进行重构
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                新增文档差异比较器
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                新增智能补全
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                全局搜索框新增智能补全
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文档搜索面板简化
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文件资源管理器高亮
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                文件链接跳转
+                            </code>
+                        </li>
+                        <li>
+                            <code>
+                                更新的东西太多了我就不写了。。。
+                            </code>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.7 更新日志</code></h1>
+                        <li><code>恢复了名称搜索</code></li>
+                        <li><code>修复拖曳导出出现已删除文件的问题</code></li>
+                        <li><code>修复提取代码问题</code></li>
+                        <li><code>修复调试问题</code></li>
+                        <li><code>优化提取导入错误提示</code></li>
+                        <li><code>优化打开逻辑</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.6 更新日志</code></h1>
+                        <li><code>修复导入进度条</code></li>
+                        <li><code>修复某些文件导入崩溃</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.5 更新日志</code></h1>
+                        <li><code>修复删除重复代码的问题</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.4 更新日志</code></h1>
+                        <li><code>修复使用\n换行符无法编译的问题</code></li>
+                        <li><code>修复错误列表的相关问题</code></li>
+                        <li><code>修复空文件无法导入的问题</code></li>
+                        <li><code>修复不能保存根目录下的lst文件的问题</code></li>
+                        <li><code>修复日志显示错误</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.3 更新日志</code></h1>
+                        <li><code>恢复了批处理功能</code></li>
+                        <li><code>批处理的批量替换现在可以进行多次替换</code></li>
+                        <li><code>现在文本编辑器的缩放大小会自动记忆</code></li>
+                        <li><code>解决文件名过长无法导入提取的问题</code></li>
+                        <li><code>优化名称搜索速度</code></li>
+                        <li><code>优化重命名</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.2 更新日志</code></h1>
+                        <li><code>降低内存占用</code></li>
+                        <li><code>优化打开错误的提示</code></li>
+                        <li><code>优化错误提示时的文件访问</code></li>
+                        <li><code>修复nut保存失败的问题</code></li>
+                        <li><code>修复检查lst错误的问题</code></li>
+                        <li><code>修复按Ctrl拖曳文件的错误</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.1 更新日志</code></h1>
+                        <li><code>新增了获得选中项代码的功能(Ctrl + E)</code></li>
+                        <li><code>新增了编辑lst后重载lst代码表的功能</code></li>
+                        <li><code>修复lst代码-名称表文件名路径会导致无法显示结果的问题</code></li>
+                        <li><code>修复搜索时文件夹无法选择的问题</code></li>
+                        <li><code>修复了打开过多窗口无法使用全部关闭的问题</code></li>
+                        <li><code>修复了没有打开pvf的时候使用文件集的问题</code></li>
+                        <li><code>修复了文件集的导入按钮</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.2.0 更新日志</code></h1>
+                        <li><code>新增了脚本文件代码显示,以<>显示在名称旁边</code></li>
+                        <li><code>编辑器新增显示行首Tab</code></li>
+                        <li><code>优化了代码搜索器</code></li>
+                        <li><code>名称搜索器和代码搜索器支持双击打开文件</code></li>
+                        <li><code>还原旧的搜索选择方式</code></li>
+                        <li><code>修改了选项窗口</code></li>
+                        <li><code>修复调试功能</code></li>
+                        <li><code>修复文件集提取的bug</code></li>
+                        <li><code>修复了编辑器打开错误的问题</code></li>
+                        <li><code>修复了部分Win10打不开的问题</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.1.2 更新日志</code></h1>
+                        <li><code>更换到码云</code></li>
+                        <li><code>添加F2作为重命名的按键</code></li>
+                        <li><code>修复部分设备可能打不开的问题</code></li>
+                        <li><code>修复搜索字符串的错误</code></li>
+                        <li><code>修复关闭pvf后文件集的bug</code></li>
+                        <li><code>修复代码搜索器添加到当前文件集的bug</code></li>
+                        <li><code>优化错误提示</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="swimlane">
+                <div class="container">
+                    <ul>
+                        <h1><code style="font-weight:bold;">2020.1.1 更新日志</code></h1>
+                        <li><code>修复保存pvf异常的问题</code></li>
+                        <li><code>修复了版本号异常的问题</code></li>
+                        <li><code>修复了打开多个软件HTTP服务无法使用的问题</code></li>
+                        <li><code>尝试处理SSL创建失败的问题</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>

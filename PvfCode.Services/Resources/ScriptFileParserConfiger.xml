@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <!--
+        开放此配置的目的是为了收集并完善PVF文档格式 希望大家能尽量提交到云端并允许作者合并
+        待完善后，该功能可能会关闭！因为统一文档格式是有必要的！
+    -->
+  <File FileName="*.tbl">
+    <Section SectionName="[easy]" GroupLength="14" />
+    <Section SectionName="[medium]" GroupLength="14" />
+    <Section SectionName="[hard]" GroupLength="14" />
+    <Section SectionName="[ultimate]" GroupLength="14" />
+    <Section SectionName="[hero]" GroupLength="14" />
+    <Section SectionName="[normal]" GroupLength="2" ParentSectionName="[mesmerization damage balance]" Description="" />
+    <Section SectionName="[named]" GroupLength="2" ParentSectionName="[mesmerization damage balance]" Description="" />
+    <Section SectionName="[boss]" GroupLength="2" ParentSectionName="[mesmerization damage balance]" Description="" />
+    <Section SectionName="[named]" GroupLength="3" ParentSectionName="[limit slowdown]" Description="" />
+    <Section SectionName="[boss]" GroupLength="3" ParentSectionName="[limit slowdown]" Description="" />
+    <Section SectionName="[Revision Table]" GroupLength="14"  Description="" />
+  </File>
+  <File FileName="*.map" Description="地图文件格式化">
+    <Section SectionName="[animation]" Description="地图相关动画文件" GroupLength="5" />
+    <Section SectionName="[passive object]" Description="地图相关被动对象" GroupLength="4" />
+    <!--<Section SectionName="[monster]" Description="怪物" GroupLength="10" />-->
+    <Section SectionName="[monster condition]" Description="地图相关动画文件" GroupLength="10" />
+    <Section SectionName="[NPC]" Description="NPC" GroupLength="5" />
+    <Section SectionName="[ai character]" Description="APC" GroupLength="8" />
+    <Section SectionName="[event monster position]" Description="怪物" GroupLength="3" />
+  </File>
+
+  <File FileName="*.wdm">
+    <Section SectionName="[hell freepass item]" Description="免邀请函门票" GroupLength="2" />
+    <Section SectionName="[dungeon]" Description="地下城" GroupLength="2" />
+  </File>
+
+  <File FileName="*.mob">
+    <Section SectionName="[ability category]" Description="能力目录" GroupLength="3" />
+    <Section SectionName="[speech on situation]" Description="条件发言" GroupLength="3" />
+    <Section SectionName="[attack kind]" Description="攻击类型" GroupLength="12" />
+  </File>
+
+  <File FileName="*.equ">
+    <Section SectionName="[skill data up]" Description="技能提升数据" GroupLength="7" />
+  </File>
+  <File FileName="*.stk">
+    <Section SectionName="[package data]" Description="包裹数据" GroupLength="2" />
+    <Section SectionName="[random list]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="3"></GroupLength>
+      <GroupLength Value="4"></GroupLength>
+    </Section>
+
+    <Section SectionName="[default list]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="3"></GroupLength>
+      <GroupLength Value="4"></GroupLength>
+    </Section>
+
+    <Section SectionName="[cera]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="3"></GroupLength>
+    </Section>
+
+    <Section SectionName="[etc]" ParentSectionName="[booster info]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="3"></GroupLength>
+    </Section>
+    <Section SectionName="[etc]" ParentSectionName="[booster select category]" GroupLength="2" />
+    <Section SectionName="[equipment]" ParentSectionName="[booster select category]" GroupLength="2" />
+    <Section SectionName="[stackable]" ParentSectionName="[booster info]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="3"></GroupLength>
+    </Section>
+
+    <Section SectionName="[stackable]" ParentSectionName="[booster select category]" GroupLength="2" />
+    <Section SectionName="[int data]" Description="" GroupLength="3" />
+  </File>
+
+  <File FileName="*.aic">
+    <Section SectionName="[equipment]" Description="aic" GroupLength="3" />
+  </File>
+  <File FileName="*.shp">
+    <Section SectionName="[display avatar list]" Description="头像列表" GroupLength="4" />
+    <Section SectionName="[avatar list]" Description="头像列表" GroupLength="5" />
+    <Section SectionName="[neck avatar ability list]" Description="头像列表" GroupLength="5" />
+    <Section SectionName="[swordman]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[fighter]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[gunner]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[mage]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[priest]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[at gunner]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[thief]" Description="头像列表" GroupLength="12" />
+    <Section SectionName="[at fighter]" Description="头像列表" GroupLength="12" />
+  </File>
+
+  <File FileName="*.exj">
+    <Section SectionName="[disjoint result]" Description="disjoint result" GroupLength="8" />
+    <Section SectionName="[additional result]" Description="additional result" GroupLength="6" />
+    <Section SectionName="[big win result]" Description="big win result" GroupLength="6" />
+    <Section SectionName="[items]" Description="items" GroupLength="4" />
+    <Section SectionName="[expertness exp]" Description="expertness exp" GroupLength="3" />
+    <Section SectionName="[upgrade cost]" Description="upgrade cost" GroupLength="2" />
+    <Section SectionName="[endurance repair cost]" Description="endurance repair cost" GroupLength="2" />
+  </File>
+
+  <File FileName="*.qst">
+    <Section SectionName="[monster reward item]" Description="当接取该任务后可以让指定怪物掉落指定物品" GroupLength="7" />
+    <Section SectionName="[reward int data]" Description="完成任务时给予的奖励" GroupLength="2" />
+  </File>
+
+  <File FileName="*.skl">
+    <Section SectionName="[level info]" Description="">
+      <GroupLength Value="1"></GroupLength>
+      <GroupLength Value="20"></GroupLength>
+    </Section>
+  </File>
+  <File FileName="etc/itemdropinfo_common.etc">
+    <Section SectionName="[gold drop ref table]" Description="金币" GroupLength="3" />
+  </File>
+  <File FileName="etc/etcparameter.etc">
+    <Section SectionName="[assault equalization]" Description="" GroupLength="13" />
+  </File>
+  <File FileName="event/eventserver/eventserverworlddrop.evt">
+    <Section SectionName="[world drop]" Description="掉落" GroupLength="12" />
+  </File>
+  <File FileName="etc/itemdictionary/(r)baseitemdictionarytable.etc">
+
+    <Section SectionName="[base table]" Description="词典" GroupLength="12" />
+  </File>
+  <File FileName="etc/itemdictionary/(r)recipelistmakeequip.etc">
+    <Section SectionName="[equipRecipe list]" Description="词典" GroupLength="8" />
+  </File>
+  <File FileName="etc/upgrade.etc">
+    <Section SectionName="[table]" Description="强化表" GroupLength="17" />
+  </File>
+  <File FileName="etc/upgrade_separate.etc">
+
+    <Section SectionName="[item weights by grade]" Description="_" GroupLength="3" />
+  </File>
+  <File FileName="etc/upgrade_separate.etc">
+
+    <Section SectionName="[separate upgrade effect]" Description="__" GroupLength="6" />
+  </File>
+  <File FileName="etc/worlddropwararea.etc">
+
+    <Section SectionName="[world drop]" Description="世界掉落" GroupLength="7" />
+  </File>
+  <File FileName="etc/worlddropwarareapcroom.etc">
+
+    <Section SectionName="[world drop]" Description="世界掉落" GroupLength="3" />
+  </File>
+  <File FileName="etc/towerofdespair.etc">
+    <Section SectionName="[each layer matching dungeon]" Description="绝望之塔的副本数据" GroupLength="2" />
+  </File>
+  <File FileName="*.etc">
+    <Section SectionName="[key value index]" Description="绝望之塔的副本数据" GroupLength="2" />
+  </File>
+  <!--  商城  -->
+  <File FileName="etc/newcashshop.etc">
+    <Section SectionName="[avatar]" Description="时装" GroupLength="12" />
+    <Section SectionName="[coin]" Description="时装" GroupLength="9" />
+    <Section SectionName="[item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[premium]" Description="时装" GroupLength="9" />
+    <Section SectionName="[creature]" Description="时装" GroupLength="9" />
+    <Section SectionName="[package]" Description="时装" GroupLength="10" />
+    <Section SectionName="[mileage item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[avatar coin]" Description="时装" GroupLength="9" />
+    <Section SectionName="[category event tag]" Description="时装" GroupLength="1" />
+    <Section SectionName="[not stackable buy]" Description="时装" GroupLength="1" />
+    <Section SectionName="[max gift count]" Description="时装" GroupLength="1" />
+    <Section SectionName="[gift only]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cerapoint disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[gift disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cart disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[npc info]" Description="时装" GroupLength="2" />
+  </File>
+  <File FileName="etc/newcashshop_restrict.etc">
+    <Section SectionName="[account restrict]" Description="商城账号购买限制" GroupLength="12" />
+    <Section SectionName="[character restrict]" Description="商城角色购买限制" GroupLength="12" />
+  </File>
+  <!--  cerashop_first -->
+  <File FileName="etc/cerashop_first.etc">
+    <Section SectionName="[avatar]" Description="时装" GroupLength="12" />
+    <Section SectionName="[coin]" Description="时装" GroupLength="9" />
+    <Section SectionName="[item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[premium]" Description="时装" GroupLength="9" />
+    <Section SectionName="[creature]" Description="时装" GroupLength="9" />
+    <Section SectionName="[package]" Description="时装" GroupLength="10" />
+    <Section SectionName="[gift only]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cerapoint disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[gift disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cart disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[max gift count]" Description="时装" GroupLength="1" />
+    <Section SectionName="[category event tag]" Description="时装" GroupLength="1" />
+    <Section SectionName="[not stackable buy]" Description="时装" GroupLength="1" />
+    <Section SectionName="[recommended avatar list]" Description="时装" GroupLength="12" />
+    <Section SectionName="[dont trade avatar]" Description="时装" GroupLength="8" />
+  </File>
+
+  <!-- 全局爆率 -->
+  <File FileName="etc/worlddrop.etc">
+    <Section SectionName="[world drop]" Description="全局爆率" GroupLength="2" />
+  </File>
+  <File FileName="etc/accountcargo.etc">
+    <Section SectionName="[upgrade info]" Description="账号金库" GroupLength="4" />
+  </File>
+  <File FileName="etc/amplifyupgrade.etc">
+    <Section SectionName="[amplification const]" Description="amplification const" GroupLength="4" />
+    <Section SectionName="[table]" Description="amplification const" GroupLength="17" />
+  </File>
+  <File FileName="etc/bloodclearreward.etc">
+    <Section SectionName="[ultimate reward prob]" Description="终极奖励" GroupLength="3" />
+  </File>
+
+  <!--  工会  -->
+  <File FileName="etc/guild.etc">
+    <Section SectionName="[guild levelup cost]" Description="升级经验" GroupLength="3" />
+    <Section SectionName="[guild levelup price]" Description="升级所需金币" GroupLength="18" />
+  </File>
+
+  <File FileName="etc/independent_drop.etc">
+    <Section SectionName="[list]" Description="独立掉落列表" GroupLength="2" />
+    <Section SectionName="[independent drop]" Description="独立掉落" GroupLength="17" />
+  </File>
+  <File FileName="etc/itemdropinfo_clearreward.etc">
+    <Section SectionName="[gold card cost table]" Description="通关结算翻牌爆率-金币" GroupLength="2" />
+  </File>
+  <File FileName="etc/itemdropinfo_control.etc">
+    <Section SectionName="[control of gold drop amount rate per level]" Description="每级金币掉落速率的控制" GroupLength="2" />
+  </File>
+  <File FileName="etc/labyrinth.etc">
+    <Section SectionName="[character exp table]" Description="character exp table" GroupLength="2" />
+    <Section SectionName="[monster fp exp point]" Description="monster fp exp point" GroupLength="3" />
+    <Section SectionName="[barrack fp exp point]" Description="barrack fp exp point" GroupLength="3" />
+    <Section SectionName="[tower fp exp point]" Description="tower fp exp point" GroupLength="3" />
+  </File>
+  <File FileName="etc/mercenary.etc">
+    <Section SectionName="[item index]" Description="索引" GroupLength="2" />
+  </File>
+  <File FileName="etc/mileageshop.etc">
+    <Section SectionName="[recommended avatar list]" Description="recommended avatar list" GroupLength="12" />
+    <Section SectionName="[coin]" Description="coin" GroupLength="10" />
+    <Section SectionName="[premium]" Description="premium" GroupLength="10" />
+    <Section SectionName="[item]" Description="item" GroupLength="10" />
+    <Section SectionName="[creature]" Description="creature" GroupLength="10" />
+  </File>
+  <File FileName="etc/pcbangrentalservice.etc">
+    <Section SectionName="[package selection]" Description="package selection" GroupLength="4" />
+  </File>
+  <File FileName="etc/pcroom.vm">
+    <Section SectionName="[output]" Description="抽奖机" GroupLength="4" />
+  </File>
+  <File FileName="etc/pcroom3.vm">
+    <Section SectionName="[output]" Description="抽奖机" GroupLength="4" />
+  </File>
+  <File FileName="etc/pcroom4.vm">
+    <Section SectionName="[output]" Description="抽奖机" GroupLength="4" />
+  </File>
+  <File FileName="etc/premiumserviceeffect.etc">
+    <Section SectionName="[add selectAble equipment list]" Description="add selectAble equipment list" GroupLength="2" />
+  </File>
+  <File FileName="etc/pvp_ref.etc">
+    <Section SectionName="[pvp experience]" Description="PVP经验" GroupLength="2" />
+  </File>
+
+  <File FileName="etc/pvppracticeailist.etc">
+    <Section SectionName="[AI LIST]" Description="ai列表" GroupLength="6" />
+  </File>
+  <File FileName="etc/questpiece.etc">
+    <Section SectionName="[piece quest list]" Description="piece quest list" GroupLength="2" />
+  </File>
+
+  <File FileName="etc/quickparty.etc">
+    <Section SectionName="[increase gold card]" Description="increase gold card" GroupLength="3" />
+    <Section SectionName="[reward]" Description="reward" GroupLength="11" />
+  </File>
+  <File FileName="etc/ranksysteminfo.etc">
+
+    <Section SectionName="[dungeon clear time average]" Description="dungeon clear time average" GroupLength="7" />
+    <Section SectionName="[combo interval boundaries]" Description="combo interval boundaries" GroupLength="4" />
+  </File>
+  <File FileName="etc/serverparameter.etc">
+    <Section SectionName="[light server notice]" Description="light server notice" GroupLength="3" />
+    <Section SectionName="[protect of upgrade down]" Description="强化保护券" GroupLength="4" />
+    <Section SectionName="[training first give]" Description="training first give" GroupLength="4" />
+    <Section SectionName="[drop bonus of dungeon level increase]" Description="drop bonus of dungeon level increase" GroupLength="4" />
+  </File>
+  <File FileName="etc/sptable.etc">
+    <Section SectionName="[sp table]" Description="SP表" GroupLength="2" />
+  </File>
+  <File FileName="etc/timelimiteditemslist_jpn.etc">
+    <Section SectionName="[entry]" Description="entry" GroupLength="2" />
+  </File>
+  <File FileName="etc/timelimiteditemslist.etc">
+    <Section SectionName="[entry]" Description="entry" GroupLength="2" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/at_fighter.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/at_gunner.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+
+  <File FileName="etc/globaltutorialinfo/at_mage.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+
+  <File FileName="etc/globaltutorialinfo/fighter.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/gunner.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/mage.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/preist.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/swordman.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+  <File FileName="etc/globaltutorialinfo/thief.etc">
+    <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
+  </File>
+</root>

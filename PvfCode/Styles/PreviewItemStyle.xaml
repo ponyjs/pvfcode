@@ -1,0 +1,2429 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:controls="clr-namespace:PvfCode.Views.Preview.Controls"
+    xmlns:converter="clr-namespace:PvfCode.NPK.Utils.Converter;assembly=PvfCode.NPK.Utils"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:enums="clr-namespace:PvfCode.Models.Pvf.Enums;assembly=PvfCode.Models"
+    xmlns:npcshopeditor1="clr-namespace:PvfCode.Views.NpcShopEditor"
+    xmlns:preview="clr-namespace:PvfCode.ViewModels.Preview"
+    xmlns:preview1="clr-namespace:PvfCode.Views.Preview"
+    xmlns:pvfcode="clr-namespace:PvfCode">
+    <converter:TreeColorConverter x:Key="TreeColorConverterPreview" />
+    <FontFamily x:Key="IconFontFZKT">Pack://application:,,,/pvfUtility;component/IconFont/FZKTJW.TTF#方正楷体简体</FontFamily>
+    <!--  NPC商店拖放提示魔板  -->
+    <DataTemplate x:Key="NpcShopDragDropHintTemplate">
+        <Grid
+            MaxWidth="270"
+            MaxHeight="400"
+            Margin="0,0,30,0">
+            <npcshopeditor1:NpcShopItemListControlEx
+                x:Name="equGrid"
+                ItemsSource="{Binding Records}"
+                ShowSearchPanelMode="Never"
+                Type="Equ" />
+        </Grid>
+    </DataTemplate>
+
+    <Style x:Key="NpcShopItemIconStyle" TargetType="dx:DXImage">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Source" Value="{Binding ImageSource}" />
+    </Style>
+
+    <Style
+        x:Key="TextBlockForeBrushFromRarity"
+        BasedOn="{StaticResource TextBlockCenter}"
+        TargetType="TextBlock">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Rarity}" Value="{x:Null}">
+                <Setter Property="Foreground" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="0">
+                <Setter Property="Foreground" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="1">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor1}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="2">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor2}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="3">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor3}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="4">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor4}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="5">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="TextBlockForeBrushFromRarity2"
+        BasedOn="{StaticResource TextBlockCenter}"
+        TargetType="TextBlock">
+        <Setter Property="Text" Value="{Binding Rarity}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Rarity}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="0">
+                <Setter Property="Foreground" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="1">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor1}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="2">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor2}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="3">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor3}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="4">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor4}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="5">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Rarity}" Value="{x:Null}" />
+
+                    <Condition Binding="{Binding IsAvatar}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Foreground" Value="#eea600" />
+                <Setter Property="Text" Value="普通" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="PreviewButtonLinkStyle" TargetType="Button">
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        VerticalAlignment="Center"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <ContentPresenter.Resources>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="TextDecorations" Value="Underline" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentPresenter.Resources>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="Gray" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#5dbcff" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="NeedMaterialPreviewButtonLinkStyle" TargetType="Button">
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        VerticalAlignment="Center"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <ContentPresenter.Resources>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="TextDecorations" Value="Underline" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentPresenter.Resources>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="White" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#5dbcff" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="RarityButtonLink" TargetType="Button">
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        VerticalAlignment="Center"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <ContentPresenter.Resources>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="TextDecorations" Value="Underline" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentPresenter.Resources>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="White" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Rarity}" Value="{x:Null}">
+                <Setter Property="Foreground" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="0">
+                <Setter Property="Foreground" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="1">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor1}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="2">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor2}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="3">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor3}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="4">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor4}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="5">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="equGroupListBoxItemTemplate" DataType="{x:Type ListBoxItem}">
+        <StackPanel Orientation="Vertical">
+            <Button
+                Margin="0"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Command="{Binding Path=DataContext.OnOpenEquGroupFileCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                CommandParameter="{Binding}"
+                Content="{Binding Name, Mode=OneWay}"
+                FontWeight="Bold"
+                Style="{StaticResource PreviewButtonLinkStyle}"
+                ToolTip="鼠标点击名称打开文件 鼠标点击套装名称打开所有套装文件 按住Ctrl则添加到查找视图"
+                ToolTipService.InitialShowDelay="50"
+                ToolTipService.ShowDuration="10000" />
+        </StackPanel>
+    </DataTemplate>
+    <!--  礼包代码显示列表 行模板  -->
+    <!--  Margin="8" Header="{Binding Title}"  -->
+    <DataTemplate x:Key="Stkable_礼包_0_PreviewFileItemsPreviewListBoxItemTemplate" DataType="{x:Type ListBoxItem}">
+        <Grid Margin="8">
+            <GroupBox
+                Margin="0"
+                Padding="0,5,0,5"
+                Foreground="White"
+                Header="{Binding Title}">
+                <controls:PvfItemAvatarListBoxGroupControl Items="{Binding FilePreviewItems}" />
+            </GroupBox>
+        </Grid>
+        <!--<GroupBox
+                Margin="0,0,20,0"
+                Foreground="White"
+                Header="{Binding Title}">
+            <controls:PvfItemAvatarListBoxGroupControl  Items="{Binding FilePreviewItems}" />
+        </GroupBox>-->
+    </DataTemplate>
+    <!--  被引用套装文件弹窗  -->
+    <Style x:Key="NeedMaterialPreviewButtonLinkReferencesStyle" TargetType="Button">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+
+                        <Border x:Name="border">
+
+                            <ContentPresenter
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Cursor" Value="Hand" />
+                                                <Setter Property="TextDecorations" Value="Underline" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
+                        <dxe:FlyoutControl
+                            x:Name="flyoutControl"
+                            Padding="0"
+                            Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                            BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                            BorderThickness="0"
+                            FlowDirection="LeftToRight"
+                            PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                            StaysOpen="True">
+                            <dxe:FlyoutControl.Style>
+                                <Style TargetType="dxe:FlyoutControl">
+                                    <Setter Property="Settings">
+                                        <Setter.Value>
+                                            <dxe:FlyoutSettings Placement="Right" ShowIndicator="False" />
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Setter Property="HorizontalOffset" Value="30" />
+                                    <Setter Property="IsOpen" Value="False" />
+                                </Style>
+                            </dxe:FlyoutControl.Style>
+                            <Grid>
+
+                                <dxg:GridControl
+                                    Height="300"
+                                    MaxWidth="300"
+                                    Margin="5"
+                                    Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                    ItemsSource="{Binding Value.ReferencesFiles}"
+                                    SelectionMode="Row">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn
+                                            Width="*"
+                                            MinWidth="50"
+                                            FieldName="ItemName"
+                                            Header="名称"
+                                            HorizontalHeaderContentAlignment="Center"
+                                            ShowAllTableValuesInCheckedFilterPopup="False"
+                                            ShowAllTableValuesInFilterPopup="False">
+                                            <dxg:GridColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        DataContext="{Binding Row}"
+                                                        Text="{Binding ItemName}"
+                                                        ToolTip="双击打开文件"
+                                                        ToolTipService.InitialShowDelay="50">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="{x:Null}">
+                                                                        <Setter Property="Foreground" Value="White" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="0">
+                                                                        <Setter Property="Foreground" Value="White" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="1">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor1}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="2">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor2}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="3">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor3}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="4">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor4}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="5">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </dxg:GridColumn.CellTemplate>
+                                            <dxg:GridColumn.EditSettings>
+                                                <dxe:TextEditSettings HorizontalContentAlignment="Center" />
+                                            </dxg:GridColumn.EditSettings>
+                                        </dxg:GridColumn>
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView
+                                            AllowBandMoving="False"
+                                            AllowBandMultiRow="False"
+                                            AllowBandResizing="False"
+                                            AllowBestFit="False"
+                                            AllowCascadeUpdate="False"
+                                            AllowColumnFiltering="False"
+                                            AllowColumnMoving="False"
+                                            AllowEditing="True"
+                                            AllowHorizontalScrollingVirtualization="True"
+                                            EnableSelectedRowAppearance="True"
+                                            HorizontalScrollbarVisibility="Auto"
+                                            NavigationStyle="Row"
+                                            RowDoubleClickCommand="{Binding Path=DataContext.EquPartsetFile.ReferencesGridDoubleClickCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            ScrollBarAnnotationMode="Selected,FocusedRow,Custom "
+                                            ScrollingMode="Smart"
+                                            ShowAutoFilterRow="False"
+                                            ShowBandsInCustomizationForm="False"
+                                            ShowBandsPanel="False"
+                                            ShowColumnHeaders="False"
+                                            ShowDataNavigator="False"
+                                            ShowEmptyText="False"
+                                            ShowFilterPanelMode="Never"
+                                            ShowGroupPanel="False"
+                                            ShowHorizontalLines="True"
+                                            ShowIndicator="False"
+                                            ShowSearchPanelMode="Always"
+                                            ShowSelectionRectangle="True"
+                                            ShowVerticalLines="True"
+                                            UseEvenRowBackground="False"
+                                            VerticalScrollbarVisibility="Auto">
+                                            <!--<dxg:TableView.Style>
+                                                <Style TargetType="dxg:TableView">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Path=DataContext.EquPartsetFile, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource ConverterNotNull}}" Value="True">
+                                                            <Setter Property="RowDoubleClickCommand" Value="{Binding Path=DataContext.EquPartsetFile.ReferencesGridDoubleClickCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </dxg:TableView.Style>-->
+
+                                            <dxb:BarManager.DXContextMenu>
+                                                <dxb:PopupMenu>
+                                                    <dxb:PopupMenu.Items>
+
+                                                        <!--<dxb:BarButtonItem
+                                                    Command="{Binding OnDeleteSelectedMonsterCommand}"
+                                                    Content="{DynamicResource ViewIndependent_drop_GridData_ContextMenu_RemoveSelected}"
+                                                    Glyph="{DynamicResource Action_Delete}"
+                                                    KeyGesture="Delete" />-->
+                                                    </dxb:PopupMenu.Items>
+                                                </dxb:PopupMenu>
+                                            </dxb:BarManager.DXContextMenu>
+                                        </dxg:TableView>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </Grid>
+                        </dxe:FlyoutControl>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <EventTrigger RoutedEvent="Control.MouseEnter">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                        <DiscreteBooleanKeyFrame KeyTime="0:0:0.1 " Value="True" />
+                                    </BooleanAnimationUsingKeyFrames>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+
+                        <EventTrigger RoutedEvent="Control.MouseLeave">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                        <DiscreteBooleanKeyFrame KeyTime="0:0:0.2" Value="False" />
+                                    </BooleanAnimationUsingKeyFrames>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="Gray" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#5dbcff" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="equGroupListBoxItemTemplate2" DataType="{x:Type ListBoxItem}">
+        <StackPanel Orientation="Horizontal">
+            <Button
+                Margin="0"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Command="{Binding Path=DataContext.EquPartsetFile.OnOpenFileCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                CommandParameter="{Binding Value}"
+                Content="{Binding Value.Name, Mode=OneWay}"
+                FontWeight="Bold"
+                Style="{StaticResource PreviewButtonLinkStyle}"
+                ToolTip="鼠标点击名称打开文件 鼠标点击套装名称打开所有套装文件 按住Ctrl则添加到查找视图"
+                ToolTipService.InitialShowDelay="50"
+                ToolTipService.ShowDuration="10000" />
+            <Button
+                Margin="5,0,0,0"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Content="{Binding Value.ReferencesNumberText, Mode=OneWay}"
+                FontWeight="Bold"
+                Style="{StaticResource NeedMaterialPreviewButtonLinkReferencesStyle}"
+                ToolTipService.InitialShowDelay="50"
+                ToolTipService.ShowDuration="10000"
+                Visibility="{Binding Value.ReferencesNumber, Converter={StaticResource ConverterGreaterThan_1_ToVisibility}}" />
+        </StackPanel>
+    </DataTemplate>
+    <!--#region  装备-->
+
+    <!--#region 防具-->
+    <DataTemplate x:Key="Preview_DataTemplate_EQU_armor">
+        <UserControl
+            FontFamily="{StaticResource IconFontFZKT}"
+            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}"
+            FontWeight="Bold">
+
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="auto" />
+                </Grid.ColumnDefinitions>
+                <!--  左侧文件  -->
+                <Border
+                    Height="auto"
+                    Padding="5"
+                    VerticalAlignment="Top"
+                    Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                    BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                    BorderThickness="1.5"
+                    CornerRadius="2">
+                    <StackPanel
+                        Width="270"
+                        Height="auto"
+                        Focusable="True"
+                        Orientation="Vertical">
+
+                        <!--  图标 名称  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border
+                                MaxWidth="30.2"
+                                MaxHeight="30.2"
+                                Padding="2"
+                                BorderThickness="2.2"
+                                CornerRadius="4">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Images/Pngs/NpcShop/ImageBorder.png" />
+                                </Border.Background>
+                                <Grid>
+
+                                    <Image Source="{Binding ImageSource}" Stretch="Fill" />
+                                    <Image>
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding AttachTypeEnum}" Value="{x:Static enums:AttachType.sealing}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Setter Property="Source" Value="{Binding Source={x:Static pvfcode:Res.Instance}, Path=ImageSealingMark}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                                Style="{StaticResource TextBlockForeBrushFromRarity}"
+                                Text="{Binding ItemName}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Grid.Column="2"
+                                Margin="6,0,0,0"
+                                Foreground="Red"
+                                Text="(此为套装效果文件)">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.GroupPart}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <!--  分割线  -->
+                        <StackPanel
+                            Height="2"
+                            Margin="10,8,10,8"
+                            Background="Gray"
+                            Opacity="0.1" />
+                        <!--  品级  -->
+                        <TextBlock
+                            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                            Style="{StaticResource TextBlockForeBrushFromRarity2}"
+                            TextAlignment="Right" />
+                        <Button
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Command="{Binding OnGoToNeedMaterialFileCommand}"
+                            Content="{Binding NeedMaterial, Mode=OneWay}"
+                            Style="{StaticResource NeedMaterialPreviewButtonLinkStyle}"
+                            ToolTip="点击转到该物品"
+                            ToolTipService.InitialShowDelay="50"
+                            Visibility="{Binding NeedMaterial, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                        <!--  重量和出售价格  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConvertFontSizeReduction}, ConverterParameter='2'}"
+                                Foreground="White"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding Weight, Mode=OneWay}"
+                                Visibility="{Binding Weight, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Foreground="White"
+                                Text="{Binding SalePrice, Mode=OneWay}"
+                                TextAlignment="Right"
+                                Visibility="{Binding SalePrice, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </Grid>
+                        <!--  装备类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding EquArmorType, Mode=OneWay}"
+                                Visibility="{Binding EquArmorType, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <TextBlock Text="{Binding ItemGroupNameStr, Mode=OneWay}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Setter Property="TextAlignment" Value="Center" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EquipmentTypeEnum}" Value="{x:Static enums:EquipmentType.武器}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsAvatar, Mode=OneWay}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBlock
+                                Foreground="White"
+                                Text="{Binding EquipmentTypeEnum}"
+                                TextAlignment="Right"
+                                Visibility="{Binding EquipmentTypeEnum, Converter={StaticResource ConvertNullToVisibility}}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+
+                                        <Setter Property="TextAlignment" Value="Center" />
+                                        <Setter Property="Grid.Column" Value="1" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAvatar, Mode=OneWay}" Value="True">
+                                                <Setter Property="Grid.Column" Value="0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <TextBlock
+                            Foreground="White"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding UsableJobStr}"
+                            Visibility="{Binding UsableJobStr, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  耐久度 交易类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <!--  耐久度  -->
+                            <TextBlock
+                                Foreground="White"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding Durability, Mode=OneWay}"
+                                Visibility="{Binding Durability, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <!--  交易类型  -->
+                            <TextBlock
+                                Grid.Column="1"
+                                Text="{Binding AttachType, Mode=OneWay}"
+                                TextAlignment="Right"
+                                Visibility="{Binding AttachType, Converter={StaticResource ConvertNullToVisibility}}">
+                                <TextBlock.Style>
+                                    <Style BasedOn="{StaticResource TextBlockCenter}" TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="White" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.account}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.sealing_trade}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade_delete}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <!--  使用等级 品级类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <!--  耐久度  -->
+                            <TextBlock
+                                Foreground="Red"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding MiniNumLevel, Mode=OneWay}"
+                                Visibility="{Binding MiniNumLevel, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <!--  交易类型  -->
+                            <TextBlock
+                                Grid.Column="1"
+                                Foreground="Yellow"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="最上级"
+                                TextAlignment="Right"
+                                Visibility="{Binding Rarity, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </Grid>
+                        <!--  四维 属性 容器Visibility 可以用转换器 判断子项的Visibility 如果有可见的 则改容器可见  -->
+                        <TextBlock
+                            Margin="0,10,0,0"
+                            Foreground="White"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding EquWhiteAttributes, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding EquWhiteAttributes, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  蓝色属性  -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ElementName=EquBlueAttributesTextBlock, Path=Visibility}">
+                            <StackPanel Margin="0,0,0,0" Orientation="Vertical">
+                                <!--  分割线  -->
+                                <StackPanel
+                                    Height="2"
+                                    Margin="10,0,10,0"
+                                    Background="Gray"
+                                    Opacity="0.1" />
+
+                                <TextBlock
+                                    Name="EquBlueAttributesTextBlock"
+                                    Foreground="#68D5ED"
+                                    Style="{StaticResource TextBlockCenter}"
+                                    Text="{Binding EquBlueAttributes, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{Binding EquBlueAttributes, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <!--  时装选择属性  -->
+                        <StackPanel Visibility="{Binding avatar_select_ability, Converter={StaticResource ConvertNullToVisibility}}">
+
+                            <Label Content="[选择属性值]" Foreground="#55a4e1" />
+                            <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto">
+                                <TextBlock
+                                    Foreground="White"
+                                    Style="{StaticResource TextBlockCenter}"
+                                    Text="{Binding avatar_select_ability, Mode=OneWay}" />
+                            </ScrollViewer>
+                        </StackPanel>
+                        <!--  简要说明  -->
+                        <TextBlock
+                            Margin="0,0,0,0"
+                            Foreground="#68D5ED"
+                            Text="{Binding Basic_explain, Mode=OneWay}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Basic_explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                                <Condition Binding="{Binding ShowDetail_Explain}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <!--  详细说明  -->
+                        <TextBlock
+                            Margin="0,0,0,0"
+                            Foreground="#68D5ED"
+                            Text="{Binding Detail_Explain, Mode=OneWay}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                                <Condition Binding="{Binding ShowDetail_Explain}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock
+                            Margin="0,15,0,0"
+                            Foreground="#68D5ED"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding explain, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding explain, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  [flavor text]  -->
+                        <!--  分割线  -->
+                        <StackPanel
+                            Height="2"
+                            Margin="10,8,10,8"
+                            Background="Gray"
+                            Opacity="0.1"
+                            Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                        <TextBlock
+                            Foreground="Gray"
+                            Text="{Binding Flavor_text, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  分割线  -->
+                        <StackPanel
+                            Height="2"
+                            Margin="10,8,10,4"
+                            Background="Gray"
+                            Opacity="0.1"
+                            Visibility="{Binding ElementName=textBlocLookDetail_Explain, Path=Visibility}" />
+
+                        <Button
+                            Name="textBlocLookDetail_Explain"
+                            Margin="0,0,0,0"
+                            HorizontalAlignment="Center"
+                            Background="Transparent"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            Content="查看详细说明(F4)"
+                            Foreground="#68D5ED">
+                            <dxmvvm:Interaction.Behaviors>
+                                <dxmvvm:FocusBehavior />
+                                <dxmvvm:KeyToCommand
+                                    Command="{Binding OnSwitchExplainCommand}"
+                                    EventName="PreviewKeyDown"
+                                    KeyGesture="F4" />
+                                <!--  Other Behaviors  -->
+                            </dxmvvm:Interaction.Behaviors>
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <!--  套装文件  -->
+
+                <Grid
+                    Grid.Column="1"
+                    Height="auto"
+                    Margin="1,0,0,0"
+                    VerticalAlignment="Top">
+                    <!--  普通套装  -->
+                    <Border
+                        Height="auto"
+                        Margin="0.5,0,0,0"
+                        Padding="5"
+                        Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                        BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                        BorderThickness="1.5"
+                        CornerRadius="2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.Root}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.Children}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel
+                            Width="270"
+                            Focusable="True"
+                            Orientation="Vertical">
+                            <!--  FontFamily="{StaticResource IconFontFZJT}"  -->
+                            <!--  套装名称  -->
+                            <Button
+                                Margin="0,0,0,0"
+                                Command="{Binding OnOpenEquGroupFileCommand}"
+                                CommandParameter="{x:Null}"
+                                Content="{Binding EquGroupName}"
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='1'}"
+                                Foreground="#6ce51b"
+                                Style="{StaticResource PreviewButtonLinkStyle}"
+                                ToolTip="鼠标点击名称打开文件 鼠标点击套装名称打开所有套装文件 按住Ctrl则添加到查找视图"
+                                ToolTipService.InitialShowDelay="50" />
+                            <!--  分割线  -->
+                            <StackPanel
+                                Height="2"
+                                Margin="10,8,10,2"
+                                Background="Gray"
+                                Opacity="0.2" />
+                            <!--  套装名字列表  -->
+                            <ListBox
+                                Background="Transparent"
+                                BorderBrush="{x:Null}"
+                                BorderThickness="0"
+                                ItemTemplate="{StaticResource equGroupListBoxItemTemplate}"
+                                ItemsSource="{Binding EquGroupItemInfos}">
+                                <ListBox.Resources>
+
+                                    <Style TargetType="{x:Type ListBoxItem}">
+                                        <!--<Setter Property="Background" Value="Transparent" />-->
+                                        <!--<Setter Property="Height" Value="20" />-->
+                                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="BorderBrush" Value="Red" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.Resources>
+                            </ListBox>
+
+                            <StackPanel
+                                Height="2"
+                                Margin="10,2,10,8"
+                                Background="Gray"
+                                Opacity="0.2" />
+                            <!--  套装属性  -->
+                            <TextBlock
+                                Margin="0,10,0,0"
+                                Foreground="Gray"
+                                Text="{Binding EquGroupAttributesText, Mode=OneWay}"
+                                TextWrapping="Wrap"
+                                Visibility="{Binding EquGroupAttributesText, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <!--  简要说明  -->
+                            <TextBlock
+                                Margin="0,10,0,0"
+                                Foreground="Gray"
+                                Text="{Binding FullsetBasicExplain, Mode=OneWay}"
+                                TextWrapping="Wrap"
+                                Visibility="{Binding FullsetBasicExplain, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+                    <!--  异界类型的套装  -->
+                    <Border
+                        Height="auto"
+                        Margin="0.5,0,0,0"
+                        Padding="5"
+                        Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                        BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                        BorderThickness="1.5"
+                        CornerRadius="2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.Link}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.GroupPart}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding EquGroupType}" Value="{x:Static enums:EquGroupType.GroupPart2}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel
+                            Width="270"
+                            Height="auto"
+                            Focusable="True"
+                            Orientation="Vertical">
+                            <!--  FontFamily="{StaticResource IconFontFZJT}"  -->
+                            <!--  套装名称  -->
+                            <Button
+                                Margin="0,0,0,0"
+                                Command="{Binding EquPartsetFile.OnOpenPartFileCommand}"
+                                Content="{Binding EquPartsetFile.Name}"
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='1'}"
+                                Foreground="#6ce51b"
+                                Style="{StaticResource PreviewButtonLinkStyle}"
+                                ToolTip="鼠标点击套装名称打开所有套装文件 按住Ctrl则添加到查找视图 按住ALT则仅打开套装信息部件"
+                                ToolTipService.InitialShowDelay="50" />
+                            <!--  分割线  -->
+                            <StackPanel
+                                Height="2"
+                                Margin="10,8,10,2"
+                                Background="Gray"
+                                Opacity="0.2" />
+                            <!--  套装名字列表  -->
+                            <ListBox
+                                Name="listBoxEquGroup2"
+                                Background="Transparent"
+                                BorderBrush="{x:Null}"
+                                BorderThickness="0"
+                                ItemTemplate="{StaticResource equGroupListBoxItemTemplate2}"
+                                ItemsSource="{Binding EquPartsetFile.EquItems, Mode=TwoWay}">
+                                <ListBox.Resources>
+
+                                    <Style TargetType="{x:Type ListBoxItem}">
+                                        <!--<Setter Property="Background" Value="Transparent" />-->
+                                        <!--<Setter Property="Height" Value="20" />-->
+                                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="BorderBrush" Value="Red" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.Resources>
+                            </ListBox>
+
+                            <!--  分割线  -->
+                            <StackPanel
+                                Height="2"
+                                Margin="10,2,10,8"
+                                Background="Gray"
+                                Opacity="0.2" />
+
+                            <!--  子套装效果  -->
+                            <TextBlock
+                                Margin="0,10,0,0"
+                                Foreground="#6ce51b"
+                                Text="{Binding EquPartsetFile.ItemsText, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </UserControl>
+    </DataTemplate>
+
+    <!--#endregion 防具-->
+
+    <!--#endregion 装备-->
+
+    <!--#region 道具-->
+    <!--  道具子类型UI选择器  -->
+
+    <DataTemplate x:Key="Stackable_礼包">
+        <StackPanel>
+
+            <Button
+                Margin="0,18,0,0"
+                Command="{Binding BoosterInfo.OnAddAllFilesToSearchPanelCommand}"
+                Content="[礼包内物品]"
+                Foreground="#55a4e1"
+                ToolTip="鼠标点击查看物品详情 按住Ctrl点击添加到查找视图"
+                ToolTipService.InitialShowDelay="50">
+                <Button.Resources />
+                <Button.Style>
+                    <Style TargetType="Button">
+
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid>
+
+                                        <Border x:Name="border">
+
+                                            <ContentPresenter
+                                                VerticalAlignment="Center"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}">
+                                                <ContentPresenter.Resources>
+                                                    <Style TargetType="{x:Type TextBlock}">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Cursor" Value="Hand" />
+                                                                <Setter Property="TextDecorations" Value="Underline" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentPresenter.Resources>
+                                            </ContentPresenter>
+                                        </Border>
+                                        <!--    -->
+                                        <dxe:FlyoutControl
+                                            x:Name="flyoutControl"
+                                            Padding="0"
+                                            Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                            BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                            BorderThickness="0"
+                                            DataContext="{Binding BoosterInfo}"
+                                            FlowDirection="LeftToRight"
+                                            IsOpen="{Binding ShowPreviewItemListVmItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                            StaysOpen="false">
+                                            <!--<dxmvvm:Interaction.Behaviors>
+                                                        <mvvmservice:FlyoutControlService />
+                                                    </dxmvvm:Interaction.Behaviors>-->
+                                            <dxe:FlyoutControl.Style>
+                                                <Style TargetType="dxe:FlyoutControl">
+                                                    <Setter Property="Settings">
+                                                        <Setter.Value>
+                                                            <dxe:FlyoutSettings Placement="Bottom" ShowIndicator="False" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <!--<Setter Property="HorizontalOffset" Value="30" />-->
+                                                    <!--<Setter Property="IsOpen" Value="False" />-->
+                                                </Style>
+                                            </dxe:FlyoutControl.Style>
+                                            <Grid>
+
+                                                <Border
+                                                    BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="3"
+                                                    Focusable="False">
+
+                                                    <ListBox
+                                                        MinHeight="300"
+                                                        MaxHeight="600"
+                                                        Margin="0,10,0,0"
+                                                        Background="Transparent"
+                                                        BorderBrush="{x:Null}"
+                                                        BorderThickness="0"
+                                                        ItemTemplate="{StaticResource Stkable_礼包_0_PreviewFileItemsPreviewListBoxItemTemplate}"
+                                                        ItemsSource="{Binding PreviewItemListVmItems}">
+                                                        <ListBox.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <VirtualizingStackPanel />
+                                                            </ItemsPanelTemplate>
+                                                        </ListBox.ItemsPanel>
+                                                        <ListBox.Resources>
+
+                                                            <Style TargetType="{x:Type ListBoxItem}">
+                                                                <!--<Setter Property="Background" Value="Transparent" />-->
+                                                                <!--<Setter Property="Height" Value="50" />-->
+                                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                                <Setter Property="Width" Value="370" />
+                                                                <Setter Property="MaxHeight" Value="400" />
+                                                                <!--<Setter Property="HorizontalContentAlignment" Value="Left" />-->
+                                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                                                <Setter Property="BorderBrush" Value="Red" />
+                                                                <Setter Property="BorderThickness" Value="0" />
+                                                                <Setter Property="Padding" Value="0" />
+                                                                <Setter Property="Margin" Value="0" />
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                        <Setter Property="Background" Value="Transparent" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="Transparent" />
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ListBox.Resources>
+                                                    </ListBox>
+                                                </Border>
+                                                <Grid
+                                                    Grid.Row="0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}, Mode=OneWay}">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition />
+                                                        <RowDefinition />
+                                                    </Grid.RowDefinitions>
+                                                    <Label
+                                                        Margin="0,10,0,0"
+                                                        HorizontalAlignment="Center"
+                                                        Content="加载中..."
+                                                        Foreground="Gray" />
+                                                    <ProgressBar
+                                                        Grid.Row="1"
+                                                        Height="24"
+                                                        BorderBrush="{x:Null}"
+                                                        BorderThickness="0"
+                                                        Foreground="{DynamicResource TreeLoadingProgressForeground}"
+                                                        IsIndeterminate="True"
+                                                        Style="{StaticResource ProgressVs}" />
+                                                </Grid>
+                                                <dx:SimpleButton
+                                                    Width="16"
+                                                    Height="16"
+                                                    Margin="0,3,3,0"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Command="{Binding OnCloseFileItemsPanelCommand}"
+                                                    Cursor="Hand"
+                                                    Glyph="{DynamicResource Close}"
+                                                    ToolTip="关闭"
+                                                    ToolTipService.InitialShowDelay="50" />
+                                            </Grid>
+                                        </dxe:FlyoutControl>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <!--<EventTrigger RoutedEvent="Control.MouseEnter">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                <DiscreteBooleanKeyFrame KeyTime="0:0:0.1 " Value="True" />
+                                                            </BooleanAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>-->
+
+                                        <!--<EventTrigger RoutedEvent="Control.MouseLeave">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                <DiscreteBooleanKeyFrame KeyTime="0:0:0.4" Value="False" />
+                                                            </BooleanAnimationUsingKeyFrames>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>-->
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#5dbcff" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <TextBlock
+                Margin="0,5,0,0"
+                Foreground="white"
+                Style="{StaticResource TextBlockCenter}"
+                Text="{Binding BoosterInfo.Text}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Stackable_附魔卡片">
+        <UserControl
+            FontFamily="{StaticResource IconFontFZKT}"
+            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}"
+            FontWeight="Bold">
+            <dxmvvm:Interaction.Behaviors>
+
+                <dxmvvm:EventToCommand Command="{Binding EnchantCardInfo.OnLoadedCommand}" Event="Loaded" />
+            </dxmvvm:Interaction.Behaviors>
+            <Border VerticalAlignment="Top">
+
+                <Grid Width="206" Height="268">
+                    <Grid.Background>
+                        <ImageBrush ImageSource="{Binding EnchantCardInfo.BackImageSource}" Stretch="UniformToFill" />
+                    </Grid.Background>
+                    <TextBlock Text="{Binding ItemName}" Visibility="Collapsed" />
+                    <!--  卡片等级 大于9  -->
+                    <!--<Border BorderBrush="Red" BorderThickness="1" />-->
+                    <Image
+                        Width="32"
+                        Height="15"
+                        Margin="12,42,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Source="{Binding EnchantCardInfo.MonsterTypeImageSource}" />
+                    <Grid
+                        Width="30"
+                        Height="20"
+                        Margin="13,18,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        ShowGridLines="false  "
+                        Visibility="{Binding EnchantCardInfo.IsMonsterLevelMaxMoreThan9, Converter={StaticResource ConvertBoolenToVisibility}, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Image
+                            Width="{Binding EnchantCardInfo.LevelImgLeft.Width}"
+                            Height="{Binding EnchantCardInfo.LevelImgLeft.Height}"
+                            Margin="3,0,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Source="{Binding EnchantCardInfo.LevelImgLeft.ImageSource}" />
+                        <Image
+                            Grid.Column="1"
+                            Width="{Binding EnchantCardInfo.LevelImgRight.Width}"
+                            Height="{Binding EnchantCardInfo.LevelImgRight.Height}"
+                            Margin="-2,0,0,0"
+                            HorizontalAlignment="Left"
+                            Source="{Binding EnchantCardInfo.LevelImgRight.ImageSource}" />
+                    </Grid>
+
+                    <Grid
+                        Width="30"
+                        Height="20"
+                        Margin="13,18,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        ShowGridLines="false  "
+                        Visibility="{Binding EnchantCardInfo.IsMonsterLevelMaxMoreThan9, Converter={StaticResource ConvertBoolenFalseToVisibility}, Mode=OneWay}">
+                        <Image
+                            Grid.Column="1"
+                            Width="{Binding EnchantCardInfo.LevelImgLeft.Width}"
+                            Height="{Binding EnchantCardInfo.LevelImgLeft.Height}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Source="{Binding EnchantCardInfo.LevelImgLeft.ImageSource}" />
+                    </Grid>
+
+                    <Border
+                        Width="180"
+                        Height="auto"
+                        Margin="0,0,0,10"
+                        VerticalAlignment="Bottom"
+                        Background="#030204"
+                        BorderBrush="Gray"
+                        BorderThickness="1,0,1,1"
+                        CornerRadius="2"
+                        Opacity="0.8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock
+                                Margin="4,5,0,0"
+                                VerticalAlignment="Top"
+                                Foreground="#65e69c"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding EnchantCardInfo.EquipPartsText, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Margin="4,5,0,0"
+                                VerticalAlignment="Top"
+                                Foreground="#65e69c"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding EnchantCardInfo.EquBlueAttributes, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Grid Grid.Row="2" Margin="5,0,5,5">
+                                <TextBlock
+                                    VerticalAlignment="Bottom"
+                                    Foreground="#838383"
+                                    Style="{StaticResource TextBlockCenter}"
+                                    Text="{Binding Flavor_text}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </UserControl>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Stackable_附魔宝珠">
+        <StackPanel>
+            <TextBlock
+                VerticalAlignment="Top"
+                Foreground="#65e69c"
+                Style="{StaticResource TextBlockCenter}"
+                Text="{Binding EnchantWasteInfo.EquTypes, Mode=OneWay}"
+                TextWrapping="Wrap" />
+            <TextBlock
+                VerticalAlignment="Top"
+                Foreground="#65e69c"
+                Style="{StaticResource TextBlockCenter}"
+                Text="{Binding EnchantWasteInfo.Text, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Stackable_时装礼包可选">
+
+        <StackPanel>
+            <Button
+                Command="{Binding Usable_cera_package.OnOpenAllFilesCommand}"
+                Style="{StaticResource LinkButton}"
+                ToolTip="鼠标点击 添加到查找视图">
+                礼包内物品列表
+            </Button>
+            <ListBox
+                Margin="0,4,0,0"
+                Padding="0"
+                BorderThickness="0"
+                ItemsSource="{Binding Path=Usable_cera_package.Items}">
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.Style>
+                    <Style TargetType="{x:Type ListBox}">
+
+                        <!--<Setter Property="BorderBrush" Value="Red" />
+                                <Setter Property="BorderThickness" Value="1" />-->
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="Red" />
+                        <Setter Property="ItemContainerStyle">
+                            <Setter.Value>
+                                <Style TargetType="ListBoxItem">
+                                    <!--<Setter Property="HorizontalContentAlignment" Value="Stretch" />-->
+                                    <!--<Setter Property="Height" Value="22" />-->
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                <Grid Margin="0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition />
+                                                        <ColumnDefinition />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Label Foreground="White">[</Label>
+                                                        <Button
+                                                            Margin="0"
+                                                            Padding="0"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Command="{Binding OnOpenFileCommand}"
+                                                            Content="{Binding ItemName, Mode=OneWay}"
+                                                            FontWeight="Bold"
+                                                            Foreground="White"
+                                                            Style="{StaticResource RarityButtonLink}"
+                                                            ToolTip="鼠标点击转到文件"
+                                                            ToolTipService.InitialShowDelay="50"
+                                                            ToolTipService.ShowDuration="10000" />
+                                                        <Label Foreground="White">]</Label>
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            Margin="4,0,0,0"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="White"
+                                                            Text="{Binding ItemCount}" />
+                                                        <Label>个</Label>
+                                                    </StackPanel>
+
+                                                    <dxe:FlyoutControl
+                                                        x:Name="flyoutControl"
+                                                        Padding="0"
+                                                        Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                        BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                        BorderThickness="0"
+                                                        FlowDirection="LeftToRight"
+                                                        PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                                        StaysOpen="True">
+                                                        <dxe:FlyoutControl.Style>
+                                                            <Style TargetType="dxe:FlyoutControl">
+                                                                <Setter Property="Settings">
+                                                                    <Setter.Value>
+                                                                        <dxe:FlyoutSettings Placement="Right" ShowIndicator="True" />
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                                <Setter Property="IsOpen" Value="False" />
+                                                            </Style>
+                                                        </dxe:FlyoutControl.Style>
+
+                                                        <preview1:PreviewPvfItemControl x:Name="previewControl" ContentEx="{Binding PreviewBase}" />
+                                                    </dxe:FlyoutControl>
+                                                </Grid>
+
+                                                <ControlTemplate.Triggers>
+                                                    <EventTrigger RoutedEvent="Control.MouseEnter">
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                    <DiscreteBooleanKeyFrame KeyTime="0:0:0.1" Value="True" />
+                                                                </BooleanAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </EventTrigger>
+
+                                                    <EventTrigger RoutedEvent="Control.MouseLeave">
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                    <DiscreteBooleanKeyFrame KeyTime="0:0:0.05" Value="False" />
+                                                                </BooleanAnimationUsingKeyFrames>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </EventTrigger>
+
+                                                    <!--<Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="red" />
+                                                            </Trigger>-->
+
+                                                    <!--<Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="#FFE89425" />
+
+                                                                <Setter Property="BorderThickness" Value="2" />
+                                                            </Trigger>-->
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.Style>
+            </ListBox>
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="Stackable_NullTemplate" />
+    <preview:PvfFilePreviewStackableContentTemplateSelector
+        x:Key="PvfFilePreviewStackableContentTemplateSelector"
+        NullControl="{StaticResource Stackable_NullTemplate}"
+        Stackable_时装礼包可选="{StaticResource Stackable_时装礼包可选}"
+        Stackable_附魔宝珠="{StaticResource Stackable_附魔宝珠}"
+        礼包="{StaticResource Stackable_礼包}" />
+    <!--#region 普通道具-->
+    <DataTemplate x:Key="StkablePreviewDefault">
+        <UserControl
+            FontFamily="{StaticResource IconFontFZKT}"
+            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}"
+            FontWeight="Bold">
+
+            <Border
+                Height="auto"
+                Padding="5"
+                VerticalAlignment="Top"
+                Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                BorderThickness="1.5"
+                CornerRadius="2">
+                <StackPanel
+                    Width="270"
+                    Height="auto"
+                    Focusable="True"
+                    Orientation="Vertical">
+
+                    <!--  图标 名称  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            MaxWidth="30.2"
+                            MaxHeight="30.2"
+                            BorderBrush="#a77a41"
+                            BorderThickness="2.2"
+                            CornerRadius="4">
+                            <Image Source="{Binding ImageSource}" Stretch="Fill" />
+                        </Border>
+
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="6,0,0,0"
+                            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                            Style="{StaticResource TextBlockForeBrushFromRarity}"
+                            Text="{Binding ItemName}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                    <!--  分割线  -->
+                    <StackPanel
+                        Height="2"
+                        Margin="10,8,10,8"
+                        Background="Gray"
+                        Opacity="0.1" />
+                    <!--  品级  -->
+                    <TextBlock
+                        FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                        Style="{StaticResource TextBlockForeBrushFromRarity2}"
+                        TextAlignment="Right" />
+                    <Button
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Command="{Binding OnGoToNeedMaterialFileCommand}"
+                        Content="{Binding NeedMaterial, Mode=OneWay}"
+                        Style="{StaticResource NeedMaterialPreviewButtonLinkStyle}"
+                        ToolTip="点击转到该物品"
+                        ToolTipService.InitialShowDelay="50"
+                        Visibility="{Binding NeedMaterial, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                    <!--  重量和出售价格  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConvertFontSizeReduction}, ConverterParameter='2'}"
+                            Foreground="White"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding Weight, Mode=OneWay}"
+                            Visibility="{Binding Weight, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Foreground="White"
+                            Text="{Binding SalePrice, Mode=OneWay}"
+                            TextAlignment="Right"
+                            Visibility="{Binding SalePrice, Converter={StaticResource ConvertNullToVisibility}}" />
+                    </Grid>
+                    <!--  道具类型  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding StackableTypeToGameText, Mode=OneWay}"
+                            Visibility="{Binding StackableType, Converter={StaticResource ConvertNullToVisibility}}" />
+                    </Grid>
+                    <!--<TextBlock
+                        Foreground="White"
+                        Style="{StaticResource TextBlockCenter}"
+                        Text="{Binding UsableJobStr}"
+                        Visibility="{Binding UsableJobStr, Converter={StaticResource ConvertNullToVisibility}}" />-->
+                    <TextBlock
+                        HorizontalAlignment="Right"
+                        Foreground="White"
+                        Style="{StaticResource TextBlockCenter}"
+                        Text="{Binding StackLimit}"
+                        Visibility="{Binding StackLimit, Converter={StaticResource ConvertNullToVisibility}}" />
+                    <!--  耐久度 交易类型  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  交易类型  -->
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{Binding AttachType, Mode=OneWay}"
+                            TextAlignment="Right"
+                            Visibility="{Binding AttachType, Converter={StaticResource ConvertNullToVisibility}}">
+                            <TextBlock.Style>
+                                <Style BasedOn="{StaticResource TextBlockCenter}" TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="White" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.account}">
+                                            <Setter Property="Foreground" Value="Red" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.sealing_trade}">
+                                            <Setter Property="Foreground" Value="Red" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade}">
+                                            <Setter Property="Foreground" Value="Red" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade_delete}">
+                                            <Setter Property="Foreground" Value="Red" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <!--  使用等级 品级类型  -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <!--  耐久度  -->
+                        <!--<TextBlock
+                            Foreground="Red"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding MiniNumLevel, Mode=OneWay}"
+                            Visibility="{Binding MiniNumLevel, Converter={StaticResource ConvertNullToVisibility}}" />-->
+                        <!--  交易类型  -->
+                        <!--
+                        <TextBlock
+                            Grid.Column="1"
+                            Foreground="Yellow"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="最上级"
+                            TextAlignment="Right"
+                            Visibility="{Binding Rarity, Converter={StaticResource ConvertNullToVisibility}}" />-->
+                    </Grid>
+
+                    <!--  简要说明  -->
+                    <TextBlock
+                        Margin="0,0,0,0"
+                        Foreground="#68D5ED"
+                        Text="{Binding Basic_explain, Mode=OneWay}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Basic_explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                            <Condition Binding="{Binding ShowDetail_Explain}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <!--  详细说明  -->
+                    <TextBlock
+                        Margin="0,0,0,0"
+                        Foreground="#68D5ED"
+                        Text="{Binding Detail_Explain, Mode=OneWay}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                            <Condition Binding="{Binding ShowDetail_Explain}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock
+                        Margin="0,15,0,0"
+                        Foreground="#68D5ED"
+                        Style="{StaticResource TextBlockCenter}"
+                        Text="{Binding explain, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding explain, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                    <ContentControl Content="{Binding}" ContentTemplateSelector="{StaticResource PvfFilePreviewStackableContentTemplateSelector}" />
+
+                    <!--  [flavor text]  -->
+
+                    <!--  分割线  -->
+                    <StackPanel
+                        Height="2"
+                        Margin="10,8,10,8"
+                        Background="Gray"
+                        Opacity="0.1"
+                        Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                    <TextBlock
+                        Foreground="Gray"
+                        Text="{Binding Flavor_text, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+                    <!--  分割线  -->
+                    <StackPanel
+                        Height="2"
+                        Margin="10,8,10,4"
+                        Background="Gray"
+                        Opacity="0.1"
+                        Visibility="{Binding ElementName=textBlocLookDetail_Explain, Path=Visibility}" />
+
+                    <Button
+                        Name="textBlocLookDetail_Explain"
+                        Margin="0,0,0,0"
+                        HorizontalAlignment="Center"
+                        Background="Transparent"
+                        BorderBrush="{x:Null}"
+                        BorderThickness="0"
+                        Content="查看详细说明(F4)"
+                        Foreground="#68D5ED">
+                        <dxmvvm:Interaction.Behaviors>
+                            <dxmvvm:FocusBehavior />
+                            <dxmvvm:KeyToCommand
+                                Command="{Binding OnSwitchExplainCommand}"
+                                EventName="PreviewKeyDown"
+                                KeyGesture="F4" />
+                            <!--  Other Behaviors  -->
+                        </dxmvvm:Interaction.Behaviors>
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </UserControl>
+    </DataTemplate>
+    <!--#endregion 普通道具-->
+
+    <!--#region 道具 设计图-->
+    <DataTemplate x:Key="Stkable_设计图">
+        <UserControl
+            FontFamily="{StaticResource IconFontFZKT}"
+            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}"
+            FontWeight="Bold">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Height="auto"
+                    Padding="5"
+                    VerticalAlignment="Top"
+                    Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                    BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                    BorderThickness="1.5"
+                    CornerRadius="2">
+                    <StackPanel
+                        Width="270"
+                        Height="auto"
+                        Focusable="True"
+                        Orientation="Vertical">
+
+                        <!--  图标 名称  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border
+                                MaxWidth="30.2"
+                                MaxHeight="30.2"
+                                BorderBrush="#a77a41"
+                                BorderThickness="2.2"
+                                CornerRadius="4">
+                                <Image Source="{Binding ImageSource}" Stretch="Fill" />
+                            </Border>
+                            <Button
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{Binding OnAddRecipeAllFilesToSearchPanelCommand}"
+                                Content="{Binding ItemName, Mode=OneWay}"
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                                FontWeight="Bold"
+                                Style="{StaticResource RarityButtonLink}"
+                                ToolTip="鼠标点击将设计图相关文件添加到查找视图"
+                                ToolTipService.InitialShowDelay="50"
+                                ToolTipService.ShowDuration="10000" />
+                            <!--<TextBlock
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                                Style="{StaticResource TextBlockForeBrushFromRarity}"
+                                Text="{Binding ItemName}"
+                                TextWrapping="Wrap" />-->
+                        </Grid>
+                        <!--  分割线  -->
+                        <StackPanel
+                            Height="2"
+                            Margin="10,8,10,8"
+                            Background="Gray"
+                            Opacity="0.1" />
+                        <!--  品级  -->
+                        <TextBlock
+                            FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConverterFontSizeAdd}, ConverterParameter='2'}"
+                            Style="{StaticResource TextBlockForeBrushFromRarity2}"
+                            TextAlignment="Right" />
+                        <Button
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Command="{Binding OnGoToNeedMaterialFileCommand}"
+                            Content="{Binding NeedMaterial, Mode=OneWay}"
+                            Style="{StaticResource NeedMaterialPreviewButtonLinkStyle}"
+                            ToolTip="点击转到该物品"
+                            ToolTipService.InitialShowDelay="50"
+                            Visibility="{Binding NeedMaterial, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                        <!--  重量和出售价格  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Converter={StaticResource ConvertFontSizeReduction}, ConverterParameter='2'}"
+                                Foreground="White"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding Weight, Mode=OneWay}"
+                                Visibility="{Binding Weight, Converter={StaticResource ConvertNullToVisibility}}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Foreground="White"
+                                Text="{Binding SalePrice, Mode=OneWay}"
+                                TextAlignment="Right"
+                                Visibility="{Binding SalePrice, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </Grid>
+                        <!--  道具类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding StackableTypeToGameText, Mode=OneWay}"
+                                Visibility="{Binding StackableType, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </Grid>
+                        <!--<TextBlock
+                        Foreground="White"
+                        Style="{StaticResource TextBlockCenter}"
+                        Text="{Binding UsableJobStr}"
+                        Visibility="{Binding UsableJobStr, Converter={StaticResource ConvertNullToVisibility}}" />-->
+                        <TextBlock
+                            HorizontalAlignment="Right"
+                            Foreground="White"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding StackLimit}"
+                            Visibility="{Binding StackLimit, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  耐久度 交易类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  交易类型  -->
+                            <TextBlock
+                                Grid.Column="1"
+                                Text="{Binding AttachType, Mode=OneWay}"
+                                TextAlignment="Right"
+                                Visibility="{Binding AttachType, Converter={StaticResource ConvertNullToVisibility}}">
+                                <TextBlock.Style>
+                                    <Style BasedOn="{StaticResource TextBlockCenter}" TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="White" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.account}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.sealing_trade}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AttachTypeEnum, Mode=OneWay}" Value="{x:Static enums:AttachType.trade_delete}">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <!--  使用等级 品级类型  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <!--  耐久度  -->
+                            <TextBlock
+                                Foreground="Red"
+                                Style="{StaticResource TextBlockCenter}"
+                                Text="{Binding MiniNumLevel, Mode=OneWay}"
+                                Visibility="{Binding MiniNumLevel, Converter={StaticResource ConvertNullToVisibility}}" />
+                        </Grid>
+                        <!--  设计图副职业信息  -->
+                        <StackPanel Visibility="{Binding RecipeViewModel.HasSubJob, Converter={StaticResource ConvertBoolenToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    Foreground="Red"
+                                    Style="{StaticResource TextBlockCenter}"
+                                    Text="{Binding RecipeViewModel.SubJobType}" />
+                                <Label Foreground="Red">可以使用</Label>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Label Foreground="Red">适合的熟练度lv</Label>
+                                <TextBlock
+                                    Foreground="Red"
+                                    Style="{StaticResource TextBlockCenter}"
+                                    Text="{Binding RecipeViewModel.SubJob.SubJobLevel}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <!--  简要说明  -->
+                        <TextBlock
+                            Margin="0,0,0,0"
+                            Foreground="#68D5ED"
+                            Text="{Binding Basic_explain, Mode=OneWay}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Basic_explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                                <Condition Binding="{Binding ShowDetail_Explain}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <!--  详细说明  -->
+                        <TextBlock
+                            Margin="0,0,0,0"
+                            Foreground="#68D5ED"
+                            Text="{Binding Detail_Explain, Mode=OneWay}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+
+                                                <Condition Binding="{Binding ShowDetail_Explain}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock
+                            Margin="0,15,0,0"
+                            Foreground="#68D5ED"
+                            Style="{StaticResource TextBlockCenter}"
+                            Text="{Binding explain, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding explain, Converter={StaticResource ConvertNullToVisibility}}" />
+                        <!--  [flavor text]  -->
+                        <!--  分割线  -->
+                        <StackPanel
+                            Height="2"
+                            Margin="10,8,10,8"
+                            Background="Gray"
+                            Opacity="0.1"
+                            Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                        <TextBlock
+                            Foreground="Gray"
+                            Text="{Binding Flavor_text, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding Flavor_text, Mode=OneWay, Converter={StaticResource ConvertNullToVisibility}}" />
+
+                        <ListBox
+                            Margin="0,10,0,0"
+                            Padding="0"
+                            BorderThickness="0"
+                            ItemsSource="{Binding Path=RecipeViewModel.Items}">
+
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.Style>
+                                <Style TargetType="{x:Type ListBox}">
+
+                                    <!--<Setter Property="BorderBrush" Value="Red" />
+                                <Setter Property="BorderThickness" Value="1" />-->
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="Red" />
+                                    <Setter Property="ItemContainerStyle">
+                                        <Setter.Value>
+                                            <Style TargetType="ListBoxItem">
+                                                <!--<Setter Property="HorizontalContentAlignment" Value="Stretch" />-->
+                                                <!--<Setter Property="Height" Value="22" />-->
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                                <Setter Property="Margin" Value="0" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                            <Grid Margin="0">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition />
+                                                                    <ColumnDefinition />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Button
+                                                                    Margin="0"
+                                                                    Padding="0"
+                                                                    Background="Transparent"
+                                                                    BorderThickness="0"
+                                                                    Command="{Binding OnOpenFileCommand}"
+                                                                    Content="{Binding ItemName, Mode=OneWay}"
+                                                                    FontWeight="Bold"
+                                                                    Foreground="Red"
+                                                                    Style="{StaticResource PreviewButtonLinkStyle}"
+                                                                    ToolTip="鼠标点击转到文件"
+                                                                    ToolTipService.InitialShowDelay="50"
+                                                                    ToolTipService.ShowDuration="10000" />
+                                                                <!--<TextBlock
+                                                                VerticalAlignment="Center"
+                                                                Foreground="Red"
+                                                                Text="{Binding ItemName}" />-->
+                                                                <TextBlock
+                                                                    Grid.Column="1"
+                                                                    HorizontalAlignment="Right"
+                                                                    VerticalAlignment="Center"
+                                                                    Foreground="Red"
+                                                                    Text="{Binding NeedCountString}" />
+                                                                <dxe:FlyoutControl
+                                                                    x:Name="flyoutControl"
+                                                                    Padding="0"
+                                                                    Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                                    BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                                    BorderThickness="0"
+                                                                    FlowDirection="LeftToRight"
+                                                                    PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                                                    StaysOpen="True">
+                                                                    <dxe:FlyoutControl.Style>
+                                                                        <Style TargetType="dxe:FlyoutControl">
+                                                                            <Setter Property="Settings">
+                                                                                <Setter.Value>
+                                                                                    <dxe:FlyoutSettings Placement="Right" ShowIndicator="True" />
+                                                                                </Setter.Value>
+                                                                            </Setter>
+                                                                            <Setter Property="IsOpen" Value="False" />
+                                                                        </Style>
+                                                                    </dxe:FlyoutControl.Style>
+                                                                    <Border
+                                                                        BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+                                                                        BorderThickness="1"
+                                                                        Focusable="False">
+                                                                        <preview1:PreviewPvfItemControl x:Name="previewControl" ContentEx="{Binding PreviewBase}" />
+                                                                    </Border>
+                                                                </dxe:FlyoutControl>
+                                                            </Grid>
+
+                                                            <ControlTemplate.Triggers>
+                                                                <EventTrigger RoutedEvent="Control.MouseEnter">
+                                                                    <BeginStoryboard>
+                                                                        <Storyboard>
+                                                                            <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                                <DiscreteBooleanKeyFrame KeyTime="0:0:0.1" Value="True" />
+                                                                            </BooleanAnimationUsingKeyFrames>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </EventTrigger>
+
+                                                                <EventTrigger RoutedEvent="Control.MouseLeave">
+                                                                    <BeginStoryboard>
+                                                                        <Storyboard>
+                                                                            <BooleanAnimationUsingKeyFrames Storyboard.TargetName="flyoutControl" Storyboard.TargetProperty="IsOpen">
+                                                                                <DiscreteBooleanKeyFrame KeyTime="0:0:0.05" Value="False" />
+                                                                            </BooleanAnimationUsingKeyFrames>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </EventTrigger>
+
+                                                                <!--<Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="red" />
+                                                            </Trigger>-->
+
+                                                                <!--<Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="border" Property="BorderBrush" Value="#FFE89425" />
+
+                                                                <Setter Property="BorderThickness" Value="2" />
+                                                            </Trigger>-->
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.Style>
+                        </ListBox>
+
+                        <Button
+                            Name="textBlocLookDetail_Explain"
+                            Margin="0,0,0,0"
+                            HorizontalAlignment="Center"
+                            Background="Transparent"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            Content="查看详细说明(F4)"
+                            Foreground="#68D5ED">
+                            <dxmvvm:Interaction.Behaviors>
+                                <dxmvvm:FocusBehavior />
+                                <dxmvvm:KeyToCommand
+                                    Command="{Binding OnSwitchExplainCommand}"
+                                    EventName="PreviewKeyDown"
+                                    KeyGesture="F4" />
+                                <!--  Other Behaviors  -->
+                            </dxmvvm:Interaction.Behaviors>
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Detail_Explain, Converter={StaticResource ConverterIsNullOrEmptyToFalse}}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Column="1"
+                    Height="auto"
+                    Margin="2,0,0,0"
+                    VerticalAlignment="Top">
+                    <preview1:PreviewPvfItemControl x:Name="previewControl" ContentEx="{Binding RecipeViewModel.ResultItem.PreviewBase}" />
+                </Border>
+            </Grid>
+        </UserControl>
+    </DataTemplate>
+    <!--#endregion 道具 礼包 0-->
+
+    <!--#endregion 道具-->
+
+    <!--#region NPC商店-->
+
+    <Style x:Key="NpcShopTabControlStyle" TargetType="{x:Type TabControl}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="#574d27" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+    </Style>
+    <DataTemplate x:Key="NpcShopContentTemplate">
+        <Grid>
+            <controls:NpcShopGridControlEx />
+        </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="NpcShopTabItemHeaderTemplate">
+        <Label Content="{Binding Title}" />
+    </DataTemplate>
+    <DataTemplate x:Key="NpcShopPreviewPanel">
+        <ContentControl FontFamily="{StaticResource IconFontFZKT}" FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.FontSize, Mode=OneWay}">
+            <dxmvvm:Interaction.Behaviors>
+                <dxmvvm:FocusBehavior />
+                <dxmvvm:EventToCommand Command="{Binding OnPreviewLoadedCommand}" EventName="Loaded" />
+                <!--  Other Behaviors  -->
+            </dxmvvm:Interaction.Behaviors>
+            <Grid>
+
+                <Border
+                    Width="310"
+                    Height="453"
+                    Background="#171d28"
+                    Opacity="0.95">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <!--  标题栏  -->
+                        <Border BorderBrush="#65552d" BorderThickness="2.5">
+                            <Grid>
+
+                                <Grid
+                                    Name="gridHeader"
+                                    Width="310"
+                                    Height="21">
+                                    <Image Source="/Images/Pngs/NpcShop/46.png" Stretch="Fill" />
+                                    <Image Source="/Images/Pngs/NpcShop/47.png" Stretch="Fill" />
+                                    <Label
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Content="{Binding NpcName}"
+                                        FontWeight="Bold"
+                                        Foreground="White" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            Grid.Row="1"
+                            BorderBrush="#46372f"
+                            BorderThickness="1,0,1,1"
+                            CornerRadius="0,0,3,3">
+                            <Border
+                                Grid.Row="1"
+                                BorderBrush="#65552d"
+                                BorderThickness="2.5,0,2.5,2.5"
+                                CornerRadius="0,0,3,3">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Border
+                                        Width="280"
+                                        Margin="0,5,0,0"
+                                        BorderBrush="Black"
+                                        BorderThickness="0">
+                                        <Image
+                                            Height="60"
+                                            Source="/Images/Pngs/NpcShop/NpcShopHeader.png"
+                                            Stretch="Fill" />
+                                    </Border>
+                                    <TabControl
+                                        Grid.Row="1"
+                                        Margin="15,10,15,64"
+                                        ContentTemplate="{StaticResource NpcShopContentTemplate}"
+                                        ItemTemplate="{StaticResource NpcShopTabItemHeaderTemplate}"
+                                        ItemsSource="{Binding Items.CollectionView}"
+                                        Style="{StaticResource NpcShopTabControlStyle}">
+                                        <TabControl.Resources>
+
+                                            <Style TargetType="TabItem">
+                                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="TabItem">
+
+                                                            <Grid Width="67" Height="20">
+
+                                                                <Image
+                                                                    Name="img"
+                                                                    Width="67"
+                                                                    Height="20" />
+                                                                <TextBlock
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"
+                                                                    Foreground="#c7b185"
+                                                                    Text="{Binding Title}" />
+                                                            </Grid>
+
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="False">
+                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/86.png" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/88.png" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="img" Property="Source" Value="/Images/Pngs/NpcShop/87.png" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </TabControl.Resources>
+                                    </TabControl>
+                                </Grid>
+                            </Border>
+                        </Border>
+                    </Grid>
+                </Border>
+                <Image
+                    Width="39"
+                    Height="39"
+                    Margin="-5,-10,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="top"
+                    Source="/Images/Pngs/NpcShop/48.png"
+                    Stretch="Fill" />
+                <dxe:HyperlinkEdit
+                    Margin="10,0,0,10"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    AllowAutoNavigate="True"
+                    Command="{Binding OnOpenNpcShopEditorCommand}"
+                    EditValue="使用Npc商店设计器打开"
+                    FontFamily="微软雅黑" />
+                <dxe:HyperlinkEdit
+                    Margin="0,0,10,10"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    AllowAutoNavigate="True"
+                    EditValue="赞助商 xxx.qq.com"
+                    FontFamily="微软雅黑"
+                    NavigationUrl="https://www.baidu.com" />
+            </Grid>
+        </ContentControl>
+    </DataTemplate>
+    <!--#endregion NPC商店-->
+    <preview:PvfFilePreviewContentTemplateSelector
+        x:Key="PvfFilePreviewContentTemplateSelector"
+        Equipment="{StaticResource Preview_DataTemplate_EQU_armor}"
+        NpcShop="{StaticResource NpcShopPreviewPanel}"
+        StackableDefaultTemplate="{StaticResource StkablePreviewDefault}"
+        Stackable_附魔卡片="{StaticResource Stackable_附魔卡片}"
+        Stkable_设计图="{StaticResource Stkable_设计图}" />
+
+    <Style x:Key="ItemPreviewToolTipStyle" TargetType="ToolTip">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <!--<Setter Property="HorizontalOffset" Value="50" />-->
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="Background" Value="{x:Null}" />
+
+        <!--
+            Background="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBackBrush, Converter={StaticResource TreeColorConverterPreview}}"
+            BorderBrush="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PvfFilePreviewOptions.CurrentColorConfing.PvfFilePreviewBorderBrush, Converter={StaticResource TreeColorConverterPreview}}"
+        -->
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+</ResourceDictionary>

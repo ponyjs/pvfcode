@@ -1,0 +1,35 @@
+.swimlane:nth-child(odd) {
+    background-color: #ffffff;
+    color: black;
+}
+
+.swimlane:nth-child(even) {
+    background-color: #f5f5f5;
+    color: black;
+}
+
+.navbar {
+    background-color: aliceblue;
+
+}
+
+.navbar-brand>span {
+    color: #f5cc84;
+
+}
+
+.navbar-inverse .navbar-nav>li>a {
+    color: black;
+}
+
+.navbar-inverse .navbar-nav>li>a:focus, .navbar-inverse .navbar-nav>li>a:hover {
+    color: black;
+    background-color: transparent;
+}
+.updates-banner{
+    background-color: #f5cc84;
+    color: white;
+}
+.advertisingBack {
+    background-color: #ffffff;
+}

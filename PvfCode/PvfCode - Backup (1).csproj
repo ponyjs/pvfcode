@@ -1,0 +1,308 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <!--<UseWindowsForms>true</UseWindowsForms>-->
+    <ApplicationIcon>VisualStudioBlendLogo2013Diff.ico</ApplicationIcon>
+    <!--<SignAssembly>False</SignAssembly>-->
+    <AssemblyVersion>2023.1.15</AssemblyVersion>
+    <FileVersion>2023.1.15</FileVersion>
+    <Authors>华莱士</Authors>
+    <RootNamespace>PvfCode</RootNamespace>
+    <!--将某些动态链接库也包含到项目EXE中-->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!--<IncludeAllContentForSelfExtract>True</IncludeAllContentForSelfExtract>-->
+    <!--从嵌入中排除文件-->
+    <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    <AssemblyName>pvfUtility</AssemblyName>
+    <Copyright>美国的华莱士</Copyright>
+	  <TieredPGO>true</TieredPGO>
+    <!--<PublishTrimmed>true</PublishTrimmed>
+	  <_SuppressWpfTrimError>true</_SuppressWpfTrimError>-->
+    <!--<TrimmerRemoveSymbols>true</TrimmerRemoveSymbols>-->
+    <SignAssembly>False</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ReactorLocation>"C:\Program Files (x86)\Eziriz\.NET Reactor\dotNET_Reactor.Console.exe"</ReactorLocation>
+    <ReactorProject>""</ReactorProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="ViewModels\NPK\**" />
+    <Compile Remove="ViewModels\PublicSetting\**" />
+    <EmbeddedResource Remove="ViewModels\NPK\**" />
+    <EmbeddedResource Remove="ViewModels\PublicSetting\**" />
+    <None Remove="ViewModels\NPK\**" />
+    <None Remove="ViewModels\PublicSetting\**" />
+    <Page Remove="ViewModels\NPK\**" />
+    <Page Remove="ViewModels\PublicSetting\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="C:\Users\Administrator\.nuget\packages\lottiesharp\2.0.1\contentFiles\any\net6.0-windows7.0\lottie_sharp.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\0.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\1.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\10.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\11.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\12.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\13.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\14.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\15.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\2.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\3.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\4.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\5.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\6.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\7.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\8.png" />
+    <None Remove="Images\Pngs\DnfCharacDefaultIcon\9.png" />
+    <None Remove="Images\Pngs\SplashScreenBackground.png" />
+    <None Remove="Images\Svgs\Action_Delete.svg" />
+    <None Remove="Images\Svgs\ASX_CheckboxClearAll_grey_16x.svg" />
+    <None Remove="Images\Svgs\Backwards_16x.svg" />
+    <None Remove="Images\Svgs\ClearWindowContent.svg" />
+    <None Remove="Images\Svgs\ClearWindowContent_Dark.svg" />
+    <None Remove="Images\Svgs\Close.svg" />
+    <None Remove="Images\Svgs\CloseAll_16x.svg" />
+    <None Remove="Images\Svgs\ClosePvf.svg" />
+    <None Remove="Images\Svgs\CodeDefinitionWindow_16x.svg" />
+    <None Remove="Images\Svgs\CollapseGroup_16x.svg" />
+    <None Remove="Images\Svgs\Copy.svg" />
+    <None Remove="Images\Svgs\Copy_Dark.svg" />
+    <None Remove="Images\Svgs\Cut.svg" />
+    <None Remove="Images\Svgs\Cut_Dark.svg" />
+    <None Remove="Images\Svgs\Diff.svg" />
+    <None Remove="Images\Svgs\DiffLeftIcon.svg" />
+    <None Remove="Images\Svgs\DiffRightIcon.svg" />
+    <None Remove="Images\Svgs\EditComment.svg" />
+    <None Remove="Images\Svgs\Edit\CommentCode_16x_Dark.svg" />
+    <None Remove="Images\Svgs\Edit\CommentCode_16x_Light.svg" />
+    <None Remove="Images\Svgs\Edit\HighImportance.svg" />
+    <None Remove="Images\Svgs\Edit\SaveAll_16x.svg" />
+    <None Remove="Images\Svgs\Edit\SaveAll_16x_2.svg" />
+    <None Remove="Images\Svgs\Edit\SaveFileDialogControl_16x.svg" />
+    <None Remove="Images\Svgs\Edit\SaveFileDialogControl_16x_2.svg" />
+    <None Remove="Images\Svgs\Edit\UncommentCode_16x_Dark.svg" />
+    <None Remove="Images\Svgs\Edit\UncommentCode_16x_Light.svg" />
+    <None Remove="Images\Svgs\ErrorIcon.svg" />
+    <None Remove="Images\Svgs\ExportData_16x.svg" />
+    <None Remove="Images\Svgs\ExportData_16xDark.svg" />
+    <None Remove="Images\Svgs\ExtractFile.svg" />
+    <None Remove="Images\Svgs\ExtractFile2.svg" />
+    <None Remove="Images\Svgs\ExtractFile2_Dark.svg" />
+    <None Remove="Images\Svgs\ExtractFile_Dark.svg" />
+    <None Remove="Images\Svgs\FindinFiles_16x.svg" />
+    <None Remove="Images\Svgs\Forwards_16x.svg" />
+    <None Remove="Images\Svgs\GoToFirst_16x.svg" />
+    <None Remove="Images\Svgs\GoToLast_16x.svg" />
+    <None Remove="Images\Svgs\GroupSelectCursor_16x.svg" />
+    <None Remove="Images\Svgs\GroupSelectCursor_16x_Dark.svg" />
+    <None Remove="Images\Svgs\Import.svg" />
+    <None Remove="Images\Svgs\ImportCatalogPart.svg" />
+    <None Remove="Images\Svgs\ImportFilter_16x.svg" />
+    <None Remove="Images\Svgs\ImportFilter_16xDark.svg" />
+    <None Remove="Images\Svgs\ImportSettings.svg" />
+    <None Remove="Images\Svgs\MeasureTree.svg" />
+    <None Remove="Images\Svgs\OpenFolder_16x.svg" />
+    <None Remove="Images\Svgs\OpenFolder_16x3.svg" />
+    <None Remove="Images\Svgs\Paste.svg" />
+    <None Remove="Images\Svgs\Paste_Dark.svg" />
+    <None Remove="Images\Svgs\Remove_color_16x.svg" />
+    <None Remove="Images\Svgs\Rename.svg" />
+    <None Remove="Images\Svgs\RenameDark.svg" />
+    <None Remove="Images\Svgs\ResetLayoutOptions.svg" />
+    <None Remove="Images\Svgs\SaveAs_16x.svg" />
+    <None Remove="Images\Svgs\Save_16x.svg" />
+    <None Remove="Images\Svgs\Search\CollapseUp.svg" />
+    <None Remove="Images\Svgs\Search\CollapseUpDark.svg" />
+    <None Remove="Images\Svgs\Search\ExpandDown.svg" />
+    <None Remove="Images\Svgs\Search\ExpandDownDark.svg" />
+    <None Remove="Images\Svgs\Search\FindDown_16x.svg" />
+    <None Remove="Images\Svgs\Search\FindDown_16x_Dark.svg" />
+    <None Remove="Images\Svgs\Search\FindSymbol.svg" />
+    <None Remove="Images\Svgs\Search\FindSymbolDark.svg" />
+    <None Remove="Images\Svgs\Search\QuickReplace.svg" />
+    <None Remove="Images\Svgs\Search\QuickReplaceDark.svg" />
+    <None Remove="Images\Svgs\Search\RegularExpression.svg" />
+    <None Remove="Images\Svgs\Search\RegularExpression_Dark.svg" />
+    <None Remove="Images\Svgs\Search\Search.svg" />
+    <None Remove="Images\Svgs\Search\SearchDark.svg" />
+    <None Remove="Images\Svgs\Search\WholeWordMatch_16x.svg" />
+    <None Remove="Images\Svgs\Search\WholeWordMatch_16x_Dark.svg" />
+    <None Remove="Images\Svgs\SelectAll.svg" />
+    <None Remove="Images\Svgs\SelectAll_Dark.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\Ani.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\File.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\FolderClosed.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\FolderOpened.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\Lst.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\Script_16x.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\Str.svg" />
+    <None Remove="Images\Svgs\TreeFileTypes\UI.svg" />
+    <None Remove="Images\Svgs\TreeView.svg" />
+    <None Remove="Images\Svgs\TreeView_Dark.svg" />
+    <None Remove="Images\Svgs\VisualStudioBlendLogo2013Diff_40x.png" />
+    <None Remove="Images\Svgs\VisualStudioBlendLogo2015Pre_16x.svg" />
+    <None Remove="Images\Svgs\WordWrap.svg" />
+    <None Remove="Images\Svgs\WordWrap_Dark.svg" />
+    <None Remove="Images\Svgs\ZipFile_16x.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\0.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\1.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\10.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\11.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\12.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\13.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\14.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\15.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\2.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\3.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\4.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\5.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\6.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\7.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\8.png" />
+    <Resource Include="Images\Pngs\DnfCharacDefaultIcon\9.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AnyClone" Version="1.1.6" />
+    <PackageReference Include="Autoupdater.NET.Official" Version="1.7.6" />
+    <PackageReference Include="DevExpress.Wpf.Core" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="23.2.3" />
+    <PackageReference Include="Exceptionless.Wpf" Version="4.8.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1549-prerelease" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Views\Admin\Advert\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\.editorconfig" Link=".editorconfig" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Components\ServiceLocator\ServiceLocator.csproj" />
+    <ProjectReference Include="..\GMTool.Services\GMTool.Services.csproj" />
+    <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
+    <ProjectReference Include="..\PvfCode.Services\PvfCode.Services.csproj" />
+    <ProjectReference Include="..\pvfUtility.WebApi.Dto\pvfUtility.WebApi.Dto.csproj" />
+    <ProjectReference Include="..\SevenZip\SevenZip.csproj" />
+    <ProjectReference Include="..\Swordfish.NET.CollectionsV3\Swordfish.NET.CollectionsV3.csproj" />
+    <ProjectReference Include="..\TextEditLib\TextEditLib.csproj" />
+    <ProjectReference Include="..\UnitComboLib\UnitComboLib.csproj" />
+    <ProjectReference Include="..\WpfRangeControls\WpfRangeControls.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Pngs\SplashScreenBackground.png" />
+    <Resource Include="Images\Svgs\Action_Delete.svg" />
+    <Resource Include="Images\Svgs\ASX_CheckboxClearAll_grey_16x.svg" />
+    <Resource Include="Images\Svgs\Backwards_16x.svg" />
+    <Resource Include="Images\Svgs\ClearWindowContent.svg" />
+    <Resource Include="Images\Svgs\ClearWindowContent_Dark.svg" />
+    <Resource Include="Images\Svgs\Close.svg" />
+    <Resource Include="Images\Svgs\CloseAll_16x.svg" />
+    <Resource Include="Images\Svgs\ClosePvf.svg" />
+    <Resource Include="Images\Svgs\CodeDefinitionWindow_16x.svg" />
+    <Resource Include="Images\Svgs\CollapseGroup_16x.svg" />
+    <Resource Include="Images\Svgs\Copy.svg" />
+    <Resource Include="Images\Svgs\Copy_Dark.svg" />
+    <Resource Include="Images\Svgs\Cut.svg" />
+    <Resource Include="Images\Svgs\Cut_Dark.svg" />
+    <Resource Include="Images\Svgs\Diff.svg" />
+    <Resource Include="Images\Svgs\DiffLeftIcon.svg" />
+    <Resource Include="Images\Svgs\DiffRightIcon.svg" />
+    <Resource Include="Images\Svgs\EditComment.svg" />
+    <Resource Include="Images\Svgs\Edit\CommentCode_16x_Dark.svg" />
+    <Resource Include="Images\Svgs\Edit\CommentCode_16x_Light.svg" />
+    <Resource Include="Images\Svgs\Edit\HighImportance.svg" />
+    <Resource Include="Images\Svgs\Edit\SaveAll_16x.svg" />
+    <Resource Include="Images\Svgs\Edit\SaveAll_16x_2.svg" />
+    <Resource Include="Images\Svgs\Edit\SaveFileDialogControl_16x.svg" />
+    <Resource Include="Images\Svgs\Edit\SaveFileDialogControl_16x_2.svg" />
+    <Resource Include="Images\Svgs\Edit\UncommentCode_16x_Dark.svg" />
+    <Resource Include="Images\Svgs\Edit\UncommentCode_16x_Light.svg" />
+    <Resource Include="Images\Svgs\ErrorIcon.svg" />
+    <Resource Include="Images\Svgs\ExportData_16x.svg" />
+    <Resource Include="Images\Svgs\ExportData_16xDark.svg" />
+    <Resource Include="Images\Svgs\ExtractFile.svg" />
+    <Resource Include="Images\Svgs\ExtractFile2.svg" />
+    <Resource Include="Images\Svgs\ExtractFile2_Dark.svg" />
+    <Resource Include="Images\Svgs\ExtractFile_Dark.svg" />
+    <Resource Include="Images\Svgs\FindinFiles_16x.svg" />
+    <Resource Include="Images\Svgs\Forwards_16x.svg" />
+    <Resource Include="Images\Svgs\GoToFirst_16x.svg" />
+    <Resource Include="Images\Svgs\GoToLast_16x.svg" />
+    <Resource Include="Images\Svgs\GroupSelectCursor_16x.svg" />
+    <Resource Include="Images\Svgs\GroupSelectCursor_16x_Dark.svg" />
+    <Resource Include="Images\Svgs\Import.svg" />
+    <Resource Include="Images\Svgs\ImportCatalogPart.svg" />
+    <Resource Include="Images\Svgs\ImportFilter_16x.svg" />
+    <Resource Include="Images\Svgs\ImportFilter_16xDark.svg" />
+    <Resource Include="Images\Svgs\ImportSettings.svg" />
+    <Resource Include="Images\Svgs\MeasureTree.svg" />
+    <Resource Include="Images\Svgs\OpenFolder_16x.svg" />
+    <Resource Include="Images\Svgs\OpenFolder_16x3.svg" />
+    <Resource Include="Images\Svgs\Paste.svg" />
+    <Resource Include="Images\Svgs\Paste_Dark.svg" />
+    <Resource Include="Images\Svgs\Remove_color_16x.svg" />
+    <Resource Include="Images\Svgs\Rename.svg" />
+    <Resource Include="Images\Svgs\RenameDark.svg" />
+    <Resource Include="Images\Svgs\ResetLayoutOptions.svg" />
+    <Resource Include="Images\Svgs\SaveAs_16x.svg" />
+    <Resource Include="Images\Svgs\Save_16x.svg" />
+    <Resource Include="Images\Svgs\Search\CollapseUp.svg" />
+    <Resource Include="Images\Svgs\Search\CollapseUpDark.svg" />
+    <Resource Include="Images\Svgs\Search\ExpandDown.svg" />
+    <Resource Include="Images\Svgs\Search\ExpandDownDark.svg" />
+    <Resource Include="Images\Svgs\Search\FindDown_16x.svg" />
+    <Resource Include="Images\Svgs\Search\FindDown_16x_Dark.svg" />
+    <Resource Include="Images\Svgs\Search\FindSymbol.svg" />
+    <Resource Include="Images\Svgs\Search\FindSymbolDark.svg" />
+    <Resource Include="Images\Svgs\Search\QuickReplace.svg" />
+    <Resource Include="Images\Svgs\Search\QuickReplaceDark.svg" />
+    <Resource Include="Images\Svgs\Search\RegularExpression.svg" />
+    <Resource Include="Images\Svgs\Search\RegularExpression_Dark.svg" />
+    <Resource Include="Images\Svgs\Search\Search.svg" />
+    <Resource Include="Images\Svgs\Search\SearchDark.svg" />
+    <Resource Include="Images\Svgs\Search\WholeWordMatch_16x.svg" />
+    <Resource Include="Images\Svgs\Search\WholeWordMatch_16x_Dark.svg" />
+    <Resource Include="Images\Svgs\SelectAll.svg" />
+    <Resource Include="Images\Svgs\SelectAll_Dark.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\Ani.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\File.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\FolderClosed.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\FolderOpened.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\Lst.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\Script_16x.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\Str.svg" />
+    <Resource Include="Images\Svgs\TreeFileTypes\UI.svg" />
+    <Resource Include="Images\Svgs\TreeView.svg" />
+    <Resource Include="Images\Svgs\TreeView_Dark.svg" />
+    <Resource Include="Images\Svgs\VisualStudioBlendLogo2013Diff_40x.png" />
+    <Resource Include="Images\Svgs\VisualStudioBlendLogo2015Pre_16x.svg" />
+    <Resource Include="Images\Svgs\WordWrap.svg" />
+    <Resource Include="Images\Svgs\WordWrap_Dark.svg" />
+    <Resource Include="Images\Svgs\ZipFile_16x.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ProjectExtensions>
+    <VisualStudio>
+      <UserProperties Reactor_Commands="" Reactor_Configuration="Release" Reactor_Deploy="0" Reactor_Enabled="0" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" />
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>

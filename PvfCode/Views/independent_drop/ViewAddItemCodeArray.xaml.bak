@@ -1,0 +1,66 @@
+﻿<dx:ThemedWindow x:Class="PvfCode.Views.independent_drop.ViewAddItemCodeArray"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    Name="win"
+    Title="{DynamicResource ViewAddItemCodeArray_Title}"
+    Width="400"
+    Height="300">
+    <!--  批量添加掉落代码  -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <texteditorfolder:TextEditorBase AllowCompletion="False"
+                AllowDrop="False"
+                AllowFolding="False"
+                AllowUpdateFolding="False"
+                EditorType="OutPut"
+                ShowLineNumbers="False">
+                <i1:Interaction.Behaviors>
+                    <texteditorfolder:AvalonEditBehaviour GiveMeTheText="{Binding Str, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </i1:Interaction.Behaviors>
+            </texteditorfolder:TextEditorBase>
+        </Grid>
+        <controls:EditBox Grid.Row="1"
+            Margin="0,8,0,8"
+            Caption="{DynamicResource ViewAddItemCodeArray_Weight}"
+            Value="{Binding DropWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" />
+            <StackPanel Grid.Column="1"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <CheckBox Content="{DynamicResource ViewAddItemCodeArray_RemoveDuplicate}" IsChecked="{Binding RemoveRepeat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <CheckBox Margin="5,0,0,0"
+                    Content="{DynamicResource ViewAddItemCodeArray_RemoveInvalidCode}"
+                    IsChecked="{Binding CheckItemCodeAny, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Width="70"
+                    Height="25"
+                    Margin="10,0,10,0"
+                    Command="{Binding OnYesCommand}"
+                    CommandParameter="{Binding ElementName=win}"
+                    Content="{DynamicResource common_OK}"
+                    Cursor="Hand"
+                    IsEnabled="{Binding YesButtonIsEnable}" />
+                <Button Width="70"
+                    Height="25"
+                    Command="{Binding OnCancelCommand}"
+                    CommandParameter="{Binding ElementName=win}"
+                    Content="{DynamicResource common_Cancel}"
+                    Cursor="Hand"
+                    />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</dx:ThemedWindow>
