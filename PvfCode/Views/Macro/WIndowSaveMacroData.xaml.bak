@@ -6,7 +6,7 @@
     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
     xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
-    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
     xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
     xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
     Title="{DynamicResource WindowSaveMacroData_Title}"

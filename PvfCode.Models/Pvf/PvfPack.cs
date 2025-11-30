@@ -1,11 +1,120 @@
-﻿using PvfCode.Models.Pvf.Enums;
+﻿using Newtonsoft.Json;
+using PvfCode.Models.Pvf.Enums;
+using System.Runtime.InteropServices;
 using System.Text;
 using Utools;
 
+
 namespace PvfCode.Models.Pvf
 {
+    internal class PackEventArgs : EventArgs
+    {
+        public PvfPack Pack;
+
+        public PackEventArgs(PvfPack pack)
+        {
+            Pack = pack;
+        }
+    }
+    public struct RDARHash
+    {
+        public int NameOffset;
+        public int PathOffset;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RDARHash_unused
+    {
+        public int PathOffset;
+    }
+    public class RDAREntity
+    {
+        public int NameOffset { get; set; }
+        public int PathOffset { get; set; }
+        public uint GroupIndex { get; set; }
+        public uint InnerOffset { get; set; }
+        public uint Size { get; set; }
+        public int Type { get; set; } // 1: compiled file, 3: .str .lua .xui plaintext
+
+        public byte[] FileDataInGroup;
+
+        public string file_full_path = "";
+    }
+
+    public class RDARGroup
+    {
+        public uint ChunkOffset { get; set; }
+        public uint DecSize { get; set; }
+    }
+    public struct PackHeadCN
+    {
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
+        public byte[] Magic;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 20)]
+        public byte[] Checksum;
+        public uint EntityCount;
+        public uint Unknown2;
+        public uint DataSize;
+        public uint GroupIndexCount;
+        public uint HashSize;
+        public uint StrSize;
+
+        public static PackHeadCN FromBytes(byte[] data)
+        {
+            PackHeadCN head;
+            GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+            try
+            {
+                head = (PackHeadCN)Marshal.PtrToStructure(handle.AddrOfPinnedObject(), typeof(PackHeadCN));
+            }
+            finally
+            {
+                handle.Free();
+            }
+            return head;
+        }
+    }
+
     public abstract partial class PvfPack : ModelBase
     {
+
+        public PackHeadCN headCN;
+
+        public List<RDAREntity> PvfEntities = new List<RDAREntity>();
+
+        public List<RDARGroup> pvfGroup = new List<RDARGroup>();
+
+        public List<byte[]> stringA = new List<byte[]>();
+
+        public List<ushort[]> stringW = new List<ushort[]>();
+
+        public Dictionary<uint, byte[]>mapdata = new Dictionary<uint, byte[]>();
+
+
+        public List<RDARHash> pvfFilePathHash = new List<RDARHash>();
+
+        public Dictionary<string, uint> file_path_map = new Dictionary<string, uint>();
+
+        public Dictionary<string, uint> file_name_map = new Dictionary<string, uint>();
+
+        public Dictionary<string, RDARHash> hash_map = new Dictionary<string, RDARHash>();
+
+        public Dictionary<string, RDARHash_unused> hash_unused_map = new Dictionary<string, RDARHash_unused>();
+
+        public List<RDARHash_unused> pvfAllPathHash = new List<RDARHash_unused>();
+        public byte[] pvfDatas { get; set; }
+
+        public byte[] NewPvfDatas { get; set; }
+
+        public List<RDARGroup> new_groups = new List<RDARGroup>();
+
+        public virtual string GetStringByOffset(int tableId)
+        {
+            // 如果默认实现用不到，可以直接抛异常或返回 null
+            throw new NotImplementedException();
+            // 或 return null;
+        }
+
         public delegate void DelegatePvfIsOpenChanged(bool pvfIsOpen);
 
         /// <summary>
@@ -46,7 +155,7 @@ namespace PvfCode.Models.Pvf
         //public bool Working { get; set; }
         public PvfPack()
         {
-            Strtable = new Stringtable();
+            Strtable = new Stringtable(this);
             Strview = new StringView();
             ListFileTable = new ListFileTable();
             EquipmentPartSetTable=new EquipmentPartSetTable();
@@ -136,6 +245,244 @@ namespace PvfCode.Models.Pvf
                 Strview?.InitStringData(GetFile("n_string.lst"), this, value);
             }
         }
+        public void ChangeVersion(string encoding)
+        {
+            lock (this)
+            {
+
+
+                foreach (var config in AppSetting.Instance.pvfPackKeyList)
+                {
+                    if (config.version == encoding)
+                    {
+                        AppSetting.Instance.pvfPackKey = config;
+                    }
+                }
+            }
+        }
+        public PvfVersionType VersionType {
+            get
+            {
+                if (AppSetting.Instance.pvfkeysload == false)
+                    InitPvfKeysInfile();
+                string v = ((int)AppSetting.Instance.PvfConfig.DefaultVersionType).ToString();
+                ChangeVersion(v);
+                return AppSetting.Instance.PvfConfig.DefaultVersionType;
+            }
+            set
+            {
+                if (AppSetting.Instance.pvfkeysload == false)
+                    InitPvfKeysInfile();
+                AppSetting.Instance.PvfConfig.DefaultVersionType = value;
+                this.DoNotify(nameof(VersionType));
+                string v = ((int)AppSetting.Instance.PvfConfig.DefaultVersionType).ToString();
+                ChangeVersion(v);
+                if (!PvfIsOpen)
+                {
+                    return;
+                }
+
+            }
+        }
+        private void InitPvfKeysInfile()
+        {
+            string jsonFilePath = "config\\pvfkeys.json";
+            string jsonData = File.ReadAllText(jsonFilePath);
+
+            // 反序列化为对象列表
+            AppSetting.Instance.pvfPackKeyList = JsonConvert.DeserializeObject<List<RDAREncodeKey>>(jsonData);
+
+            if (AppSetting.Instance.pvfPackKeyList.Count > 0)
+            {
+                AppSetting.Instance.pvfPackKey = AppSetting.Instance.pvfPackKeyList[0];
+
+            }
+            AppSetting.Instance.pvfkeysload = true;
+            //jsonFilePath = "config\\TextEditor.json";
+            //jsonData = File.ReadAllText(jsonFilePath);
+            //Config.Instance.TextEditorTypeBySelf = JsonConvert.DeserializeObject<List<TextEditorTypeBySelf>>(jsonData);
+
+            //jsonFilePath = "config\\LableShowName.json";
+            //jsonData = File.ReadAllText(jsonFilePath);
+            //var lists = JsonConvert.DeserializeObject<List<LabeledTextEditor>>(jsonData);
+            //foreach (var List in lists)
+            //{
+            //    if (!Config.Instance.PvfLableShowName.ContainsKey(List.lable))
+            //    {
+            //        Config.Instance.PvfLableShowName.Add(List.lable, List.name);
+            //    }
+            //}
+        }
+
+        public bool IsAscii(string input)
+        {
+            foreach (char c in input)
+            {
+                if (c > 127) // 检查是否超出 ASCII 范围
+                {
+                    return false;
+                }
+            }
+            return true; // 所有字符都在 ASCII 范围内
+        }
+        public int GetStringALen()
+        {
+            int result = 0;
+            foreach (var str in stringA)
+            {
+                result += str.Length;
+            }
+            return result;
+        }
+        public void AppendStringA(string str)
+        {
+            byte[] addData = Encoding.UTF8.GetBytes(str);
+            byte[] finaleData = new byte[stringA[0].Length + addData.Length];  // 正确计算总长度
+
+            // 1. 先拷贝原数据（stringA[0]）
+            Array.Copy(stringA[0], 0, finaleData, 0, stringA[0].Length);
+
+            // 2. 再追加新数据（addData）
+            Array.Copy(addData, 0, finaleData, stringA[0].Length, addData.Length);  // 注意用 addData.Length
+
+            stringA[0] = finaleData;  // 替换原数组
+            //stringA.Add(Encoding.UTF8.GetBytes(str));
+        }
+        public static ushort[] ConvertStringToUShortArray(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+                throw new ArgumentException("输入字符串不能为空");
+
+
+            char[] charArray = input.ToCharArray();
+
+            ushort[] result = new ushort[charArray.Length];
+
+            for (int i = 0; i < charArray.Length; i++)
+            {
+                result[i] = (ushort)charArray[i]; // 将字符转换为 ushort
+            }
+
+            return result;
+        }
+        public void AppendStringW(string str)
+        {
+            ushort[] addData = ConvertStringToUShortArray(str);
+            ushort[] finaleData = new ushort[stringW[0].Length + addData.Length];  // 正确计算总长度
+
+            // 1. 先拷贝原数据（stringA[0]）
+            Array.Copy(stringW[0], 0, finaleData, 0, stringW[0].Length);
+
+            // 2. 再追加新数据（addData）
+            Array.Copy(addData, 0, finaleData, stringW[0].Length, addData.Length);  // 注意用 addData.Length
+
+            stringW[0] = finaleData;
+            //stringW[0].Append(ConvertStringToUShortArray(str));
+            //stringW.Add(ConvertStringToUShortArray(str));
+
+        }
+
+        public int GetStringWLen()
+        {
+            int result = 0;
+            foreach (var str in stringW)
+            {
+                result += str.Length;
+            }
+            return result;
+        }
+        public uint AddStringToPackString(string data)
+        {
+            string tempString = data + "\0";
+            if (IsAscii(data))
+            {
+                uint off = (uint)GetStringALen() * 2;
+                AppendStringA(tempString);
+                Strtable.all_string_info[data] = off;
+                return off;
+            }
+            else
+            {
+                uint off = (uint)GetStringWLen() * 2 + 1;
+                AppendStringW(tempString);
+                Strtable.all_string_info[data] = off;
+                return off;
+            }
+        }
+      
+        public void InitFileEntity(PvfFile _file)
+        {
+
+
+            if (FileList.ContainsKey(_file.FileEntity.file_full_path))
+            {
+                _file.FileEntity.PathOffset = FileList[_file.FileEntity.file_full_path].FileEntity.PathOffset;
+                _file.FileEntity.NameOffset = FileList[_file.FileEntity.file_full_path].FileEntity.NameOffset;
+            }
+            else
+            {
+                if (file_name_map.ContainsKey(_file.FileName))
+                    _file.FileEntity.NameOffset = (int)file_name_map[_file.FileName];
+                else
+                {
+                    _file.FileEntity.NameOffset = (int)AddStringToPackString(_file.FileName); ;
+                    file_name_map.Add(_file.FileName, (uint)_file.FileEntity.NameOffset);
+                }
+
+                if (_file.DirectoryName == "")
+                {
+                    _file.FileEntity.PathOffset = -1;
+                }
+                else
+                {
+                    if (file_path_map.ContainsKey(_file.DirectoryName))
+                        _file.FileEntity.PathOffset = (int)file_path_map[_file.DirectoryName];
+                    else
+                    {
+                        _file.FileEntity.PathOffset = (int)AddStringToPackString(_file.DirectoryName);
+                        file_path_map.Add(_file.DirectoryName, (uint)_file.FileEntity.PathOffset);
+                    }
+                }
+
+                if (!hash_unused_map.ContainsKey(_file.FileName))
+                {
+                    RDARHash_unused new_unsed_hash = new RDARHash_unused
+                    {
+                        PathOffset = _file.FileEntity.NameOffset
+                    };
+                    hash_unused_map.Add(_file.FileName, new_unsed_hash);
+                }
+                if (!hash_unused_map.ContainsKey(_file.DirectoryName) && _file.FileEntity.PathOffset != -1)
+                {
+                    RDARHash_unused new_unsed_hash = new RDARHash_unused
+                    {
+                        PathOffset = _file.FileEntity.PathOffset
+                    };
+                    hash_unused_map.Add(_file.DirectoryName, new_unsed_hash);
+                }
+                if (!hash_map.ContainsKey(_file.FileName))
+                {
+                    RDARHash new_hash = new RDARHash
+                    {
+                        NameOffset = _file.FileEntity.NameOffset,
+                        PathOffset = _file.FileEntity.PathOffset
+                    };
+                    hash_map.Add(_file.FileName, new_hash);
+                }
+
+            }
+
+        }
+
+
+
+
+
+
+
+
+
+
 
         /// <summary>
         /// 获取物品代码
@@ -212,6 +559,12 @@ namespace PvfCode.Models.Pvf
                     where Utools.PathsHelper.IsPathMatch(item.Key, path1)
 
                     select item.Key);
+
+            //var path1 = Utools.PathsHelper.PathFix(path);
+            //return (from item in FileList
+            //        where Utools.PathsHelper.IsPathMatch(item.Key, path1)
+            //        select item.Key).ToArray();
+
         }
 
         public PvfFile[] GetFileObjs(string path)

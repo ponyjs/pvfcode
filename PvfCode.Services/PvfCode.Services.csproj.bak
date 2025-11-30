@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ReactorLocation>"C:\Program Files (x86)\Eziriz\.NET Reactor\dotNET_Reactor.Console.exe"</ReactorLocation>
+    <ReactorProject>""</ReactorProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
+    <PackageReference Include="Envisia.BackgroundService" Version="3.6.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="7.0.10" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GMTool.SqlModel\GMTool.SqlModel.csproj" />
+    <ProjectReference Include="..\PvfCode.LoggerBase\PvfCode.LoggerBase.csproj" />
+    <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
+    <ProjectReference Include="..\PvfCode.NPK.Utils\PvfCode.NPK.Utils.csproj" />
+    <ProjectReference Include="..\pvfUtility.WebApi.Dto\pvfUtility.WebApi.Dto.csproj" />
+    <ProjectReference Include="..\SevenZip\SevenZip.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DevExpress.Xpf.Core.v24.1">
+      <HintPath>C:\Program Files\DevExpress 24.1\Components\Offline Packages\devexpress.wpf.core\24.1.6\lib\net6.0-windows\DevExpress.Xpf.Core.v24.1.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="PvfParsingNew\Resource1.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resource1.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="PvfParsingNew\Resource1.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resource1.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ProjectExtensions>
+    <VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Release" Reactor_Deploy="0" Reactor_Enabled="1" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio>
+  </ProjectExtensions>
+</Project>

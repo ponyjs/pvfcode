@@ -44,7 +44,7 @@ namespace PvfCode.Services.PvfParsingNew.CustomSectionFormat
                     }
 
                     string value = item.Item.GetItemText(pvf, nextItem);
-
+                 
                     AppNewLine = false;
 
                     if (index + 1 < count)

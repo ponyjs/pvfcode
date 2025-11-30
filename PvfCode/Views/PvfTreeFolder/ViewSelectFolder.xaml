@@ -4,7 +4,7 @@
     xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
     xmlns:controls="clr-namespace:PvfCode.Controls"
     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v24.1"
     xmlns:dxwui="http://schemas.devexpress.com/winfx/2008/xaml/windowsui"
     Title="{DynamicResource ViewSelectFolder_Title}"
     Width="400"

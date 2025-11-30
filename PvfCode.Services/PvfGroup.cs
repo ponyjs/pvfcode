@@ -1,4 +1,5 @@
-﻿using Nito.AsyncEx;
+﻿using Newtonsoft.Json;
+using Nito.AsyncEx;
 using PvfCode.Dot;
 using PvfCode.LoggerBase;
 using PvfCode.Models.Pvf;
@@ -9,15 +10,351 @@ using PvfCode.Services.PvfParsingNew;
 using pvfUtility.WebApi.Dto;
 using System.Collections.Concurrent;
 using System.Data;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Forms;
+using Utools;
 using WinCopies.Util;
+//using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace PvfCode
 {
+    public static class BinaryReaderExtensions
+    {
+        public static T Read<T>(this BinaryReader reader) where T : struct
+        {
+            int size = Marshal.SizeOf(typeof(T));
+            byte[] bytes = reader.ReadBytes(size);
+            GCHandle handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+            T obj = (T)Marshal.PtrToStructure(handle.AddrOfPinnedObject(), typeof(T));
+            handle.Free();
+            return obj;
+        }
+        public static RDAREntity ReadRDAREntity(this BinaryReader reader)
+        {
+            return new RDAREntity
+            {
+                NameOffset = reader.ReadInt32(),
+                PathOffset = reader.ReadInt32(),
+                GroupIndex = reader.ReadUInt32(),
+                InnerOffset = reader.ReadUInt32(),
+                Size = reader.ReadUInt32(),
+                Type = (int)reader.ReadUInt32()
+            };
+        }
+
+        public static RDARGroup ReadRDARGroup(this BinaryReader reader)
+        {
+            return new RDARGroup
+            {
+                ChunkOffset = reader.ReadUInt32(),
+                DecSize = reader.ReadUInt32(),
+            };
+        }
+
+    }
     public class PvfGroup : PvfPack
     {
+        public void BuildHashStream(byte[] b)
+        {
+            if (b.Length < 4)
+            {
+                throw new Exception("Buffer too small @BuildHashStream");
+            }
+
+            using (var buf = new MemoryStream(b))
+            {
+                // Read hcount directly from the buffer
+                buf.Seek(0, SeekOrigin.Begin);
+                uint hcount = BitConverter.ToUInt32(b, 0);
+                long hsize = 8 * hcount;
+
+                if (hsize == 0 || buf.Length - 4 < hsize)
+                {
+                    throw new Exception("Buffer too small @BuildHashStream");
+                }
+                buf.Seek(4, SeekOrigin.Begin);
+                // Read RDARHash structures
+                for (int i = 0; i < hcount; i++)
+                {
+                    RDARHash hash = new RDARHash();
+                    int offset = 4 + i * Marshal.SizeOf<RDARHash>();
+
+                    buf.Seek(offset, SeekOrigin.Begin);
+                    byte[] hashData = new byte[Marshal.SizeOf<RDARHash>()];
+                    buf.Read(hashData, 0, hashData.Length);
+
+                    hash.NameOffset = BitConverter.ToInt32(hashData, 0);
+                    hash.PathOffset = BitConverter.ToInt32(hashData, 4);
+                    pvfFilePathHash.Add(hash);
+                }
+                buf.Seek(hsize + 4, SeekOrigin.Begin);
+                byte[] hashData1 = new byte[4];
+                buf.Read(hashData1, 0, 4);
+                hcount = BitConverter.ToUInt32(hashData1, 0);
+                buf.Seek(hsize + 8, SeekOrigin.Begin);
+                // Read RDARHash_unused structures
+                for (int i = 0; i < hcount; i++)
+                {
+                    RDARHash_unused hash = new RDARHash_unused();
+                    long offset = 8 + i * Marshal.SizeOf<RDARHash_unused>() + hsize;
+
+                    buf.Seek(offset, SeekOrigin.Begin);
+                    byte[] unusedData = new byte[Marshal.SizeOf<RDARHash_unused>()];
+                    buf.Read(unusedData, 0, unusedData.Length);
+
+                    hash.PathOffset = BitConverter.ToInt32(unusedData, 0);
+                    pvfAllPathHash.Add(hash);
+                }
+            }
+        }
+        public void BuildStringStream(byte[] b)
+
+        {
+
+            uint v6 = 0;
+
+            uint v7 = 0;
+
+            using (var buf = new MemoryStream(b))
+
+            using (var reader = new BinaryReader(buf))
+
+            {
+
+                v6 = reader.ReadUInt32(); // 读取 v6
+
+                v7 = reader.ReadUInt32(); // 读取 v7
+
+
+
+                // 读取 v6 和 v7 再次
+
+                v6 = reader.ReadUInt32();
+
+                v7 = reader.ReadUInt32();
+
+
+
+                uint compSize = v6 ^ AppSetting.Instance.pvfPackKey.StringValue2;
+
+                uint decSize = compSize ^ v7;
+
+                byte[] ba = new byte[compSize];
+
+                buf.Read(ba, 0, (int)compSize); // 读取压缩数据
+
+                PvfAlgorithmHelper.pvfDecrypt2(ba, AppSetting.Instance.pvfPackKey.StringAKey);
+
+
+                // 使用 System.IO.Compression 解压缩
+
+                using (var compressedStream = new MemoryStream(ba))
+
+                using (var decompressedStream = new MemoryStream())
+
+                {
+
+                    compressedStream.Seek(2, SeekOrigin.Begin);
+
+                    using (var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress))
+
+                    {
+
+                        deflateStream.CopyTo(decompressedStream);
+
+                    }
+
+                    stringA.Add(decompressedStream.ToArray());
+
+                }
+
+
+
+                v6 = reader.ReadUInt32(); // 读取 v6
+
+                v7 = reader.ReadUInt32(); // 读取 v7
+
+
+
+                compSize = v6 ^ AppSetting.Instance.pvfPackKey.StringValue1;
+
+                decSize = compSize ^ v7;
+
+
+
+                byte[] bw = new byte[compSize];
+
+                buf.Read(bw, 0, (int)compSize); // 读取压缩数据
+
+                PvfAlgorithmHelper.pvfDecrypt2(bw, AppSetting.Instance.pvfPackKey.StringWKey);
+
+
+                using (var compressedStream = new MemoryStream(bw))
+
+                using (var decompressedStream = new MemoryStream())
+
+                {
+
+                    compressedStream.Seek(2, SeekOrigin.Begin);
+
+                    using (var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress))
+
+                    {
+
+                        deflateStream.CopyTo(decompressedStream);
+
+                    }
+
+                    byte[] bsw = decompressedStream.ToArray();
+
+                    ushort[] stringW1 = new ushort[bsw.Length / 2];
+
+                    Buffer.BlockCopy(bsw, 0, stringW1, 0, bsw.Length);
+
+                    stringW.Add(stringW1);
+
+                }
+
+            }
+
+        }
+
+        public byte[] UshortArrayToByteArray(ushort[] ushortArray)
+
+        {
+
+            byte[] byteArray = new byte[ushortArray.Length * sizeof(ushort)];
+
+            Buffer.BlockCopy(ushortArray, 0, byteArray, 0, byteArray.Length);
+
+            return byteArray;
+
+        }
+        public override string GetStringByOffset(int offset)
+
+        {
+
+            byte[] strA = stringA[0];
+            ushort[] strW = stringW[0];
+            if (offset < 0) return "";
+
+
+
+            int nstart = offset / 2;
+
+            string str = "";
+
+
+
+            if ((offset & 1) != 0) // Unicode
+
+            {
+
+                for (int index = 0; index < strW.Length - nstart; index++)
+
+                {
+
+                    if (strW[nstart + index] == 0)
+
+                    {
+
+                        ushort[] destinationArray = new ushort[nstart + index - nstart];
+
+                        Array.Copy(strW, nstart, destinationArray, 0, nstart + index - nstart);
+
+                        str = Encoding.Unicode.GetString(UshortArrayToByteArray(destinationArray));
+
+                        break;
+
+                    }
+
+                }
+
+            }
+
+            else // ANSI
+
+            {
+
+                for (int index = 0; index < strA.Length - nstart; index++)
+
+                {
+
+                    if (strA[nstart + index] == 0)
+
+                    {
+
+                        byte[] destinationArray = new byte[nstart + index - nstart];
+
+                        Array.Copy(strA, nstart, destinationArray, 0, nstart + index - nstart);
+
+                        str = Encoding.ASCII.GetString(destinationArray);
+
+                        break;
+
+                    }
+
+                }
+
+            }
+
+            return str;
+
+        }
+
+        public byte[] GetGroupData(uint groupIndex)
+
+        {
+
+            if (groupIndex >= pvfGroup.Count) return new byte[0];
+
+
+
+            if (!mapdata.ContainsKey(groupIndex))
+            {
+
+                uint chunkOffset = groupIndex != 0 ? pvfGroup[(int)groupIndex - 1].ChunkOffset : 0;
+
+                uint chunkSize = pvfGroup[(int)groupIndex].ChunkOffset - chunkOffset;
+                byte[] body = new byte[chunkSize];
+
+                Buffer.BlockCopy(pvfDatas, (int)chunkOffset, body, 0, (int)chunkSize);
+
+                PvfAlgorithmHelper.PvfDecrypt(body, AppSetting.Instance.pvfPackKey.BodyKey);
+
+
+                using (var compressedStream = new MemoryStream(body))
+
+                using (var decompressedStream = new MemoryStream())
+
+                {
+
+                    compressedStream.Seek(2, SeekOrigin.Begin);
+
+                    using (var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress))
+
+                    {
+
+                        deflateStream.CopyTo(decompressedStream);
+
+                    }
+
+                    byte[] chunk = decompressedStream.ToArray();
+
+                    mapdata[groupIndex] = chunk; // Save to mapdata for future use
+
+                    return chunk;
+
+                }
+
+            }
+
+            return mapdata[groupIndex];
+
+        }
         private readonly Ilogger Logger;
 
         public PvfGroup()
@@ -30,7 +367,286 @@ namespace PvfCode
             0, 84, 104, 105, 115, 32, 112, 118, 102, 32, 80, 97, 99, 107, 32, 119, 97, 115, 32, 99, 114, 101, 97, 116,
             101, 100, 32, 98, 121, 32, 112, 118, 102, 85, 116, 105, 108, 105, 116, 121, 46
         };
+        private void WriteUInt32(Stream stream, uint value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            stream.Write(bytes, 0, bytes.Length);
+        }
+        private void WriteInt32(Stream stream, int value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            stream.Write(bytes, 0, bytes.Length);
+        }
 
+        private void WriteUInt16(Stream stream, ushort value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            stream.Write(bytes, 0, bytes.Length);
+        }
+
+        [DllImport("zlib.dll", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int compress(byte[] dest, ref int destLen, byte[] source, int sourceLen);
+
+        public byte[] PackStringStream()
+        {
+            using (var buf = new MemoryStream())
+            {
+                var strA = new MemoryStream();
+                foreach (var str in stringA)
+                {
+                    strA.Write(str, 0, str.Length);
+                }
+                byte[] dest = new byte[strA.ToArray().Length + 100]; // 假设压缩后的数据最多比原数据多100字节
+                int destLen = dest.Length;
+
+                int result = compress(dest, ref destLen, strA.ToArray(), strA.ToArray().Length);
+
+                if (result != 0)
+                {
+                    Console.WriteLine("压缩文件失败....");
+                    Console.WriteLine("按任意键继续...");
+                    Environment.Exit(0);
+                }
+                byte[] compressedData = new byte[destLen];
+                Array.Copy(dest, compressedData, destLen);
+
+
+                PvfAlgorithmHelper.pvfDecrypt2(compressedData, AppSetting.Instance.pvfPackKey.StringAKey);
+
+                uint compSizeA = (uint)compressedData.Length;
+                uint decSizeA = (uint)strA.ToArray().Length;
+
+                WriteUInt32(buf, compSizeA ^ AppSetting.Instance.pvfPackKey.StringValue2);
+                WriteUInt32(buf, decSizeA ^ compSizeA);
+
+                WriteUInt32(buf, compSizeA ^ AppSetting.Instance.pvfPackKey.StringValue2);
+                WriteUInt32(buf, decSizeA ^ compSizeA);
+                buf.Write(compressedData, 0, compressedData.Length);
+
+                // 压缩 stringW
+                using (var buffer = new MemoryStream())
+                {
+                    foreach (var value1 in stringW)
+                    {
+                        foreach (var value in value1)
+                        {
+                            WriteUInt16(buffer, value);
+                        }
+                    }
+
+                    byte[] destW = new byte[buffer.Length + 100]; // 假设压缩后的数据最多比原数据多100字节
+                    int destLenW = destW.Length;
+
+                    int resultW = compress(destW, ref destLenW, buffer.ToArray(), buffer.ToArray().Length);
+
+                    if (resultW != 0)
+                    {
+                        Console.WriteLine("压缩文件失败....");
+                        Console.WriteLine("按任意键继续...");
+                        Environment.Exit(0);
+                    }
+                    byte[] compressedDataW = new byte[destLenW];
+                    Array.Copy(destW, compressedDataW, destLenW);
+
+
+                    PvfAlgorithmHelper.pvfDecrypt2(compressedDataW, AppSetting.Instance.pvfPackKey.StringWKey);
+
+                    uint compSizeW = (uint)compressedDataW.Length;
+                    uint decSizeW = (uint)buffer.Length;
+
+                    WriteUInt32(buf, compSizeW ^ AppSetting.Instance.pvfPackKey.StringValue1);
+                    WriteUInt32(buf, decSizeW ^ compSizeW);
+                    buf.Write(compressedDataW, 0, compressedDataW.Length);
+                }
+
+                return buf.ToArray();
+            }
+        }
+        private byte[] PackHashStream()
+        {
+            using (var buf = new MemoryStream())
+            {
+                // 写入 hashs 的长度
+                WriteUInt32(buf, (uint)hash_map.Count);
+                // 写入 hashs 的内容
+                foreach (var value in hash_map)
+                {
+                    WriteInt32(buf, value.Value.NameOffset);
+                    WriteInt32(buf, value.Value.PathOffset);
+                }
+
+                var sortedList = hash_unused_map.ToList();
+                sortedList.Sort((x, y) => string.Compare(x.Key, y.Key, StringComparison.Ordinal));
+
+                // 写入 hash_info 的长度
+                WriteUInt32(buf, (uint)sortedList.Count);
+
+                // 写入 hash_info 的内容
+                foreach (var value in sortedList)
+                {
+                    WriteUInt32(buf, (uint)value.Value.PathOffset);
+                }
+
+                byte[] byteStrA = buf.ToArray();
+                PvfAlgorithmHelper.PvfDecrypt(byteStrA, AppSetting.Instance.pvfPackKey.HashKey);
+                return byteStrA;
+            }
+        }
+        public byte[] PackHead(PackHeadCN head)
+        {
+            using (var buf = new MemoryStream())
+            {
+                // 首先写入4字节的magic字符串
+                byte[] magicBytes = head.Magic;
+                buf.Write(magicBytes, 0, 4);
+                buf.Write(head.Checksum, 0, head.Checksum.Length);
+                WriteUInt32(buf, head.EntityCount);
+                WriteUInt32(buf, head.Unknown2);
+                WriteUInt32(buf, head.DataSize);
+                WriteUInt32(buf, head.GroupIndexCount);
+                WriteUInt32(buf, head.HashSize);
+                WriteUInt32(buf, head.StrSize);
+
+                return buf.ToArray();
+            }
+        }
+
+        private byte[] PackEntrys()
+        {
+            using (var buf = new MemoryStream())
+            {
+                foreach (var entry in FileList.Keys)
+                {
+                    WriteInt32(buf, FileList[entry].FileEntity.NameOffset);
+                    WriteInt32(buf, FileList[entry].FileEntity.PathOffset);
+                    WriteUInt32(buf, FileList[entry].FileEntity.GroupIndex);
+                    WriteUInt32(buf, FileList[entry].FileEntity.InnerOffset);
+                    WriteUInt32(buf, FileList[entry].FileEntity.Size);
+                    WriteUInt32(buf, (uint)FileList[entry].FileEntity.Type);
+
+                }
+                return buf.ToArray();
+            }
+        }
+
+
+        public static byte[] Merge(byte[] first, byte[] second)
+        {
+            if (first == null) throw new ArgumentNullException(nameof(first));
+            if (second == null) throw new ArgumentNullException(nameof(second));
+
+            byte[] result = new byte[first.Length + second.Length];
+            Array.Copy(first, 0, result, 0, first.Length);
+            Array.Copy(second, 0, result, first.Length, second.Length);
+            return result;
+        }
+        private byte[] PackGroupData()
+        {
+
+            using (var new_Data = new MemoryStream())
+            using (var group_index_data = new MemoryStream())
+            {
+                foreach (var file in FileList)
+                {
+                    FileList[file.Key].FileEntity.Size = (uint)FileList[file.Key].FileEntity.FileDataInGroup.Length;
+                    FileList[file.Key].FileEntity.GroupIndex = (uint)new_groups.Count;
+                    FileList[file.Key].FileEntity.InnerOffset = (uint)group_index_data.Length;
+                    group_index_data.Write(FileList[file.Key].FileEntity.FileDataInGroup, 0, (int)FileList[file.Key].FileEntity.Size);
+                    if (group_index_data.Length > 100000)
+                    {
+                        byte[] source = group_index_data.ToArray();
+                        int sourceLen = source.Length;
+
+                        byte[] dest = new byte[sourceLen + 100]; // 假设压缩后的数据最多比原数据多100字节
+                        int destLen = dest.Length;
+
+                        int result = compress(dest, ref destLen, source, sourceLen);
+
+                        if (result != 0)
+                        {
+                            Console.WriteLine("压缩文件失败....");
+                            Console.WriteLine("按任意键继续...");
+                            Environment.Exit(0);
+                        }
+                        byte[] compressedData = new byte[destLen];
+                        Array.Copy(dest, compressedData, destLen);
+
+                        PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
+
+                        new_Data.Write(compressedData, 0, compressedData.Length);
+
+                        RDARGroup new_group = new RDARGroup();
+                        //if (group_index_data.Length > new_Data.Length)
+                        //{
+                        //    Logger.Error($"PackGroup出错，文件名{FileList[file.Key].FileEntity}" );
+                        //    return new byte [0];
+                        //}
+                        new_group.ChunkOffset = (uint)new_Data.Length;
+                        new_group.DecSize = (uint)group_index_data.Length;
+                        new_groups.Add(new_group);
+                        group_index_data.SetLength(0);
+                    }
+                }
+                if (group_index_data.Length > 0)
+                {
+
+                    byte[] source = group_index_data.ToArray();
+                    int sourceLen = source.Length;
+
+                    byte[] dest = new byte[sourceLen + 100]; // 假设压缩后的数据最多比原数据多100字节
+                    int destLen = dest.Length;
+
+                    int result = compress(dest, ref destLen, source, sourceLen);
+
+                    if (result != 0)
+                    {
+                        //Console.WriteLine("压缩文件失败....");
+                        //Console.WriteLine("按任意键继续...");
+                        //Environment.Exit(0);
+                    }
+                    byte[] compressedData = new byte[destLen];
+                    Array.Copy(dest, compressedData, destLen);
+
+                    PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
+
+                    new_Data.Write(compressedData, 0, compressedData.Length);
+
+
+                    //if (new_Data == null)
+                    //{
+                    //    new_Data = compressedData;
+                    //}
+                    //else
+                    //{
+                    //    new_Data = Merge(new_Data, compressedData);
+                    //}
+
+                    if (group_index_data.Length > new_Data.Length)
+                    {
+                        Logger.Error($"PackGroup出错");
+                        return new byte[0];
+                    }
+                    RDARGroup new_group = new RDARGroup();
+                    new_group.ChunkOffset = (uint)new_Data.Length;
+                    new_group.DecSize = (uint)group_index_data.Length;
+                    new_groups.Add(new_group);
+                    group_index_data.SetLength(0);
+                }
+                NewPvfDatas = new_Data.ToArray();
+                using (var group_buffer = new MemoryStream())
+                {
+                    foreach (var group in new_groups)
+                    {
+                        WriteUInt32(group_buffer, group.ChunkOffset);
+                        WriteUInt32(group_buffer, group.DecSize);
+                    }
+                    return group_buffer.ToArray();
+                }
+
+
+            }
+
+        }
         public void Clear()
         {
             if (this.FileList != null)
@@ -115,6 +731,89 @@ namespace PvfCode
         /// <param name="progress"></param>
         /// <param name="errorTheBackup">发生故障时 是否备份</param>
         /// <returns></returns>
+        //private async Task<ResultData> SavePvfPackTask(string filePath, IProgress<double> progress, bool notButtonClick)
+        //{
+        //    ResultData re = new ResultData();
+        //    try
+        //    {
+        //        using (await _mutex2.LockAsync())
+        //        {
+        //            //裁剪后无法进入游戏 取消此功能
+        //            //if (!notButtonClick)
+        //            //{
+        //            //    if (!AppSetting.Instance.PvfConfig.NotPromptSavePvfPackOptionsDialog)
+        //            //    {
+        //            //        //弹窗提示是否裁剪
+        //            //        AppSetting.Instance.GetIlogger()?.ShowSavePvfPackOptionsDialog();
+        //            //    }
+        //            //    //裁剪StringBin
+        //            //    if (AppSetting.Instance.PvfConfig.SavePvfPackTrimmableStringBinFile)
+        //            //    {
+        //            //        //裁剪
+        //            //        await this.Strtable.DeletingInvalidReferences(this);
+        //            //    }
+        //            //    //裁剪stringView
+        //            //    if (AppSetting.Instance.PvfConfig.SavePvfPackTrimmableStringViewFile)
+        //            //    {
+        //            //        await this.Strview.TrimmableStringView(this);
+        //            //    }
+        //            //}
+
+        //            using (Stream stream = File.Create(filePath))
+        //            {
+        //                if (Strtable.IsStringTableUpdated)
+        //                {
+        //                    GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
+        //                }
+        //                //测试加密
+        //                //GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
+        //                var fileList = FileList.Values.OrderBy(x => x.FileNameBytesChecksum).ToList();
+        //                var fileCount = fileList.Count;
+        //                using (var bWriter = new BinaryWriter(stream))
+        //                {
+        //                    bWriter.Write(BitConverter.GetBytes(_guidLen), 0, 4);
+        //                    bWriter.Write(Guid, 0, _guidLen);
+        //                    bWriter.Write(BitConverter.GetBytes(FileVersion), 0, 4);
+        //                    var fileTreeBytes = CreateNewFileTree(fileList, progress);
+        //                    _fileTreeChecksum =
+        //                        PvfAlgorithmHelper.CreateBuffKey(fileTreeBytes, _fileTreeLength, (uint)FileList.Count);
+        //                    bWriter.Write(BitConverter.GetBytes(_fileTreeLength), 0, 4);
+        //                    bWriter.Write(BitConverter.GetBytes(_fileTreeChecksum), 0, 4);
+        //                    bWriter.Write(BitConverter.GetBytes(FileList.Count), 0, 4);
+        //                    bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(fileTreeBytes, _fileTreeLength,
+        //                        _fileTreeChecksum), 0, _fileTreeLength);
+
+        //                    var nValue = 0;
+        //                    foreach (var file in fileList)
+        //                    {
+        //                        var trueLen = file.GetBlockLength();
+        //                        if (trueLen > 0)
+        //                            // if (!isFastMode || file.IsUpdated)
+        //                            //测试加密
+        //                            bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(file.Data, trueLen,
+        //                                file.Checksum), 0, trueLen);
+
+        //                        // else
+        //                        //     bWriter.Write(_sourceFile, file.Offset, trueLen);
+
+        //                        if (nValue % 512 == 0)
+        //                            progress?.Report(Utools.ProgressHelper.GetProgressNum(fileCount + nValue, fileCount * 2));
+        //                        nValue++;
+        //                    }
+
+        //                    bWriter.Write(_endingcontent);
+        //                    bWriter.Flush();
+        //                    progress?.Report(100);
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        re.Msg = ex.Message;
+        //    }
+        //    return re;
+        //}
         private async Task<ResultData> SavePvfPackTask(string filePath, IProgress<double> progress, bool notButtonClick)
         {
             ResultData re = new ResultData();
@@ -123,80 +822,106 @@ namespace PvfCode
             {
                 using (await _mutex2.LockAsync())
                 {
-                    //裁剪后无法进入游戏 取消此功能
-                    //if (!notButtonClick)
-                    //{
-                    //    if (!AppSetting.Instance.PvfConfig.NotPromptSavePvfPackOptionsDialog)
-                    //    {
-                    //        //弹窗提示是否裁剪
-                    //        AppSetting.Instance.GetIlogger()?.ShowSavePvfPackOptionsDialog();
-                    //    }
-                    //    //裁剪StringBin
-                    //    if (AppSetting.Instance.PvfConfig.SavePvfPackTrimmableStringBinFile)
-                    //    {
-                    //        //裁剪
-                    //        await this.Strtable.DeletingInvalidReferences(this);
-                    //    }
-                    //    //裁剪stringView
-                    //    if (AppSetting.Instance.PvfConfig.SavePvfPackTrimmableStringViewFile)
-                    //    {
-                    //        await this.Strview.TrimmableStringView(this);
-                    //    }
-                    //}
-
-                    using (Stream stream = File.Create(filePath))
+                    if (VersionType != PvfVersionType.V70_85)
                     {
-                        if (Strtable.IsStringTableUpdated)
+                        NewPvfDatas = new byte[0];
+                        new_groups = new List<RDARGroup>();
+                        int startTickCount = Environment.TickCount;
+                        using (FileStream fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
                         {
-                            GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
-                        }
-                        //测试加密
-                        //GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
-                        var fileList = FileList.Values.OrderBy(x => x.FileNameBytesChecksum).ToList();
-                        var fileCount = fileList.Count;
-                        using (var bWriter = new BinaryWriter(stream))
-                        {
-                            bWriter.Write(BitConverter.GetBytes(_guidLen), 0, 4);
-                            bWriter.Write(Guid, 0, _guidLen);
-                            bWriter.Write(BitConverter.GetBytes(FileVersion), 0, 4);
-                            var fileTreeBytes = CreateNewFileTree(fileList, progress);
-                            _fileTreeChecksum =
-                                PvfAlgorithmHelper.CreateBuffKey(fileTreeBytes, _fileTreeLength, (uint)FileList.Count);
-                            bWriter.Write(BitConverter.GetBytes(_fileTreeLength), 0, 4);
-                            bWriter.Write(BitConverter.GetBytes(_fileTreeChecksum), 0, 4);
-                            bWriter.Write(BitConverter.GetBytes(FileList.Count), 0, 4);
-                            bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(fileTreeBytes, _fileTreeLength,
-                                _fileTreeChecksum), 0, _fileTreeLength);
+                            PackHeadCN head = new PackHeadCN();
 
-                            var nValue = 0;
-                            foreach (var file in fileList)
+                            byte[] strings_bin = PackStringStream();
+                            byte[] hash_bin = PackHashStream();
+                            byte[] group_data = PackGroupData();
+                            if (group_data.Length == 0)
                             {
-                                var trueLen = file.GetBlockLength();
-                                if (trueLen > 0)
-                                    // if (!isFastMode || file.IsUpdated)
-                                    //测试加密
-                                    bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(file.Data, trueLen,
-                                        file.Checksum), 0, trueLen);
+                                re.Msg = "group_data length is zero";
+                                return re;
+                            }
+                            byte[] entrys_bin = PackEntrys();
 
-                                // else
-                                //     bWriter.Write(_sourceFile, file.Offset, trueLen);
+                            head.StrSize = (uint)strings_bin.Length;
+                            head.HashSize = (uint)hash_bin.Length;
+                            head.Checksum = headCN.Checksum;
+                            head.Magic = headCN.Magic;
+                            head.EntityCount = (uint)FileList.Count;
+                            head.Unknown2 = headCN.Unknown2;
+                            head.DataSize = (uint)NewPvfDatas.Length;
+                            head.GroupIndexCount = (uint)new_groups.Count;
 
-                                if (nValue % 512 == 0)
-                                    progress?.Report(Utools.ProgressHelper.GetProgressNum(fileCount + nValue, fileCount * 2));
-                                nValue++;
+                            byte[] head_bin = PackHead(head);
+                            PvfAlgorithmHelper.PvfDecrypt(head_bin, AppSetting.Instance.pvfPackKey.HeadKey);
+
+
+                            fileStream.Write(head_bin, 0, head_bin.Length);
+                            fileStream.Write(entrys_bin, 0, entrys_bin.Length);
+                            fileStream.Write(hash_bin, 0, hash_bin.Length);
+                            fileStream.Write(strings_bin, 0, strings_bin.Length);
+
+                            PvfAlgorithmHelper.PvfDecrypt(group_data, AppSetting.Instance.pvfPackKey.GroupWKey);
+                            fileStream.Write(group_data, 0, group_data.Length);
+                            fileStream.Write(NewPvfDatas, 0, NewPvfDatas.Length);
+                        }
+                        return re;
+                    }
+                    else {
+                        using (Stream stream = File.Create(filePath))
+                        {
+                            if (Strtable.IsStringTableUpdated)
+                            {
+                                GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
                             }
 
-                            bWriter.Write(_endingcontent);
-                            bWriter.Flush();
-                            progress?.Report(100);
+                            var fileList = FileList.Values.OrderBy(x => x.FileNameBytesChecksum).ToList();
+                            var fileCount = fileList.Count;
+
+                            using (var bWriter = new BinaryWriter(stream))
+                            {
+                                bWriter.Write(BitConverter.GetBytes(_guidLen), 0, 4);
+                                bWriter.Write(Guid, 0, _guidLen);
+                                bWriter.Write(BitConverter.GetBytes(FileVersion), 0, 4);
+
+                                var fileTreeBytes = CreateNewFileTree(fileList, progress);
+                                _fileTreeChecksum =
+                                    PvfAlgorithmHelper.CreateBuffKey(fileTreeBytes, _fileTreeLength, (uint)FileList.Count);
+
+                                bWriter.Write(BitConverter.GetBytes(_fileTreeLength), 0, 4);
+                                bWriter.Write(BitConverter.GetBytes(_fileTreeChecksum), 0, 4);
+                                bWriter.Write(BitConverter.GetBytes(FileList.Count), 0, 4);
+                                bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(fileTreeBytes, _fileTreeLength,
+                                    _fileTreeChecksum), 0, _fileTreeLength);
+
+                                var nValue = 0;
+                                foreach (var file in fileList)
+                                {
+                                    var trueLen = file.GetBlockLength();
+
+                                    if (trueLen > 0)
+                                    {
+                                        bWriter.Write(PvfAlgorithmHelper.EncryptionPvf(file.Data, trueLen, file.Checksum), 0, trueLen);
+                                    }
+
+                                    if (nValue % 512 == 0)
+                                        progress?.Report(Utools.ProgressHelper.GetProgressNum(fileCount + nValue, fileCount * 2));
+
+                                    nValue++;
+                                }
+
+                                bWriter.Write(_endingcontent);
+                                bWriter.Flush();
+                                progress?.Report(100);
+                            }
                         }
                     }
+                        
                 }
             }
             catch (Exception ex)
             {
                 re.Msg = ex.Message;
             }
+
             return re;
         }
 
@@ -257,85 +982,252 @@ namespace PvfCode
                 try
                 {
                     PvfPackFilePath = path;
-
-                    using (var reader = new BinaryReader(File.OpenRead(path)))
+                    if (VersionType == PvfVersionType.V70_85)
                     {
-                        var diffLst = new HashSet<PvfFile>();
-                        var isEditedbyPu = IsEditbyPu(reader.BaseStream);
-
-                        _guidLen = reader.ReadInt32();
-
-                        Guid = reader.ReadBytes(_guidLen);
-                        FileVersion = reader.ReadInt32();
-                        _fileTreeLength = reader.ReadInt32();
-                        _fileTreeChecksum = reader.ReadUInt32();
-
-                        var fileCount = reader.ReadInt32();
-                        //FileList = new Dictionary<string, PvfFile>(fileCount);
-                        FileList = new();
-                        var fileTreeReader = new BinaryReader(new MemoryStream(
-                            PvfAlgorithmHelper.DecryptionPvf(reader.ReadBytes(_fileTreeLength), _fileTreeLength,
-                                _fileTreeChecksum)
-                        ));
-                        int number = 0;
-                        for (var i = 0; i < fileCount; i++)
+                        using (var reader = new BinaryReader(File.OpenRead(path)))
                         {
-                            var fileNameChecksum = fileTreeReader.ReadUInt32();
-                            var fileNameBytes = fileTreeReader.ReadBytes(fileTreeReader.ReadInt32());
+                            var diffLst = new HashSet<PvfFile>();
+                            var isEditedbyPu = IsEditbyPu(reader.BaseStream);
 
-                            var dataLen = fileTreeReader.ReadInt32();
-                            var checksum = fileTreeReader.ReadUInt32();
-                            var offset = fileTreeReader.ReadInt32();
+                            _guidLen = reader.ReadInt32();
 
-                            var item = new PvfFile(fileNameChecksum, fileNameBytes, dataLen, checksum, offset);
+                            Guid = reader.ReadBytes(_guidLen);
+                            FileVersion = reader.ReadInt32();
+                            _fileTreeLength = reader.ReadInt32();
+                            _fileTreeChecksum = reader.ReadUInt32();
 
-                            if (item.FileName.Split(new[] { '\\', '/' }, options: StringSplitOptions.RemoveEmptyEntries)[0].Contains("506807329_"))
+                            var fileCount = reader.ReadInt32();
+                            //FileList = new Dictionary<string, PvfFile>(fileCount);
+                            FileList = new();
+                            var fileTreeReader = new BinaryReader(new MemoryStream(
+                                PvfAlgorithmHelper.DecryptionPvf(reader.ReadBytes(_fileTreeLength), _fileTreeLength,
+                                    _fileTreeChecksum)
+                            ));
+                            int number = 0;
+                            for (var i = 0; i < fileCount; i++)
                             {
-                                number++;
-                                continue;
-                            }
-                            if (isEditedbyPu || !FileList.ContainsKey(item.FileName))
-                            {
-                                FileList.Add(item.FileName, item);
-                            }
-                            else
-                            {
-                                var str = item.FileName;
-                                while (FileList.ContainsKey(str))
-                                    str += "(diff)";
-                                FileList.Add(str, item);
-                                diffLst.Add(item);
+                                var fileNameChecksum = fileTreeReader.ReadUInt32();
+                                var fileNameBytes = fileTreeReader.ReadBytes(fileTreeReader.ReadInt32());
+
+                                var dataLen = fileTreeReader.ReadInt32();
+                                var checksum = fileTreeReader.ReadUInt32();
+                                var offset = fileTreeReader.ReadInt32();
+
+                                var item = new PvfFile(fileNameChecksum, fileNameBytes, dataLen, checksum, offset);
+
+                                if (item.FileName.Split(new[] { '\\', '/' }, options: StringSplitOptions.RemoveEmptyEntries)[0].Contains("506807329_"))
+                                {
+                                    number++;
+                                    continue;
+                                }
+                                if (isEditedbyPu || !FileList.ContainsKey(item.FileName))
+                                {
+                                    FileList.Add(item.FileName, item);
+                                }
+                                else
+                                {
+                                    var str = item.FileName;
+                                    while (FileList.ContainsKey(str))
+                                        str += "(diff)";
+                                    FileList.Add(str, item);
+                                    diffLst.Add(item);
+                                }
+
+                                if (i % 512 == 0)
+                                    progress.Report(Utools.ProgressHelper.GetProgressNum(i, fileCount));
                             }
 
-                            if (i % 512 == 0)
-                                progress.Report(Utools.ProgressHelper.GetProgressNum(i, fileCount));
+                            var baseOffset = reader.BaseStream.Position;
+
+                            foreach (var item in FileList.Where(item => item.Value.DataLen > 0))
+                            {
+                                item.Value.Offset += baseOffset;
+                                reader.BaseStream.Seek(item.Value.Offset, SeekOrigin.Begin);
+                                item.Value.InitFile(reader.ReadBytes(item.Value.GetBlockLength()));
+                                if (!isEditedbyPu && diffLst.Contains(item.Value))
+                                    item.Value.Rename(item.Key);
+                            }
+
+                            //AI生成的代码
+                            //var cache = reader.ReadBytes(FileList.Where(item => item.Value.DataLen > 0).Sum(item => item.Value.GetBlockLength()));
+                            //var cacheIndex = 0;
+                            //foreach (var item in FileList.Where(item => item.Value.DataLen > 0))
+                            //{
+                            //    item.Value.Offset += baseOffset;
+                            //    var blockLength = item.Value.GetBlockLength();
+                            //    item.Value.InitFile(cache.Skip(cacheIndex).Take(blockLength).ToArray());
+                            //    cacheIndex += blockLength;
+                            //    if (!isEditedbyPu && diffLst.Contains(item.Value))
+                            //        item.Value.Rename(item.Key);
+                            //}
+
+                            progress.Report(100);
+                        }
+                    }
+                    if (VersionType != PvfVersionType.V70_85)
+                    {
+                        
+                        using (var reader = new BinaryReader(File.OpenRead(path)))
+                        {
+                            var diffLst = new HashSet<PvfFile>();
+                            var isEditedbyPu = IsEditbyPu(reader.BaseStream);
+
+                            byte[] tempBytes = reader.ReadBytes(0x30);
+
+
+                            PvfAlgorithmHelper.PvfDecrypt(tempBytes, AppSetting.Instance.pvfPackKey.HeadKey);
+
+                            headCN = PackHeadCN.FromBytes(tempBytes);
+
+                            PvfEntities = new List<RDAREntity>();
+
+                            for (int i = 0; i < headCN.EntityCount; i++)
+                            {
+                                PvfEntities.Add(reader.ReadRDAREntity());
+                            }
+
+                            tempBytes = reader.ReadBytes((int)headCN.HashSize);
+
+                            PvfAlgorithmHelper.PvfDecrypt(tempBytes, AppSetting.Instance.pvfPackKey.HashKey);
+
+                            BuildHashStream(tempBytes);
+
+                            tempBytes = reader.ReadBytes((int)headCN.StrSize);
+
+                            BuildStringStream(tempBytes);
+
+                            tempBytes = reader.ReadBytes((int)(8 * headCN.GroupIndexCount));
+
+                            PvfAlgorithmHelper.PvfDecrypt(tempBytes, AppSetting.Instance.pvfPackKey.GroupWKey);
+
+                            var compressedStream = new MemoryStream(tempBytes);
+
+                            var reader_ = new BinaryReader(compressedStream);
+
+                            pvfGroup = new List<RDARGroup>();
+
+                            for (int i = 0; i < headCN.GroupIndexCount; i++)
+
+                            {
+
+                                pvfGroup.Add(reader_.ReadRDARGroup());
+
+                            }
+
+                            pvfDatas = reader.ReadBytes((int)headCN.DataSize);
+                            FileList = new Dictionary<string, PvfFile>();
+
+
+                            int index = 0;
+                            foreach (var entry in PvfEntities)
+                            {
+
+                                //Logger.Info("处理文件中：[" + index.ToString() + "/" + PvfEntities.Count + "]");
+                                var file_full_path = "";
+                                index++;
+                                if (entry.PathOffset == -1)
+                                {
+
+                                    var file_path = GetStringByOffset(entry.PathOffset);
+                                    var file_name = GetStringByOffset(entry.NameOffset);
+                                    file_full_path = file_name;
+                                }
+                                else
+                                {
+                                    var file_path = GetStringByOffset(entry.PathOffset);
+                                    var file_name = GetStringByOffset(entry.NameOffset);
+                                    file_full_path = file_path + "/" + file_name;
+                                }
+
+
+                                var gropdata = GetGroupData(entry.GroupIndex);
+                                entry.FileDataInGroup = new byte[entry.Size];
+                                entry.file_full_path = file_full_path;
+                                Array.Copy(gropdata, (int)entry.InnerOffset, entry.FileDataInGroup, 0, (int)entry.Size);
+
+                                var item = new PvfFile(entry);
+
+                                if (isEditedbyPu || !FileList.ContainsKey(item.FileName))
+                                {
+                                    FileList.Add(item.FileName, item);
+                                }
+                                else
+                                {
+                                    var str = item.FileName;
+                                    while (FileList.ContainsKey(str))
+                                        str += "(diff)";
+                                    FileList.Add(str, item);
+                                    diffLst.Add(item);
+                                }
+                                //Strtable.Loadstringtable();
+                                if (entry.Type == 1)
+                                {
+                                    for (int i = 0; i < entry.FileDataInGroup.Length; i += 5)
+                                    {
+                                        byte type = entry.FileDataInGroup[i];
+                                        switch (type)
+                                        {
+
+                                            case 3:
+                                            case 5:
+                                            case 6:
+                                            case 7:
+                                            case 8:
+                                                int stroff2 = BitConverter.ToInt32(entry.FileDataInGroup, i + 1);
+                                                string str2 = GetStringByOffset(stroff2);
+                                                if (!Strtable.all_string_info.ContainsKey(str2))
+                                                {
+                                                    Strtable.all_string_info.Add(str2, (uint)stroff2);
+                                                    //Strtable.AddStringItem(str2, (uint)stroff2);
+                                                }
+                                                break;
+                                        }
+                                    }
+                                }
+
+                            }
+
+                            //if (Strtable.all_string_info.ContainsKey("[name]"))
+                            //{
+                            //    Strtable.SetNameLable((int)Strtable.all_string_info["[name]"]);
+
+                            //    //Strview?.InitStringData(GetFile(Config.Instance.pvfPackKey.StringLstFileName), this, EncodingType.UTF8);
+                            //}
+
+
+
+
+
+                            foreach (var hash in pvfFilePathHash)
+                            {
+                                var file_path = GetStringByOffset(hash.PathOffset);
+                                var file_name = GetStringByOffset(hash.NameOffset);
+                                if (!file_path_map.ContainsKey(file_path))
+                                {
+                                    file_path_map.Add(file_path, (uint)hash.PathOffset);
+                                }
+                                if (!file_name_map.ContainsKey(file_name))
+                                {
+                                    file_name_map.Add(file_name, (uint)hash.NameOffset);
+                                }
+                                var file_full_path = file_path + "/" + file_name;
+                                hash_map.Add(file_full_path, hash);//初始化添加
+
+                            }
+                            foreach (var hash in pvfAllPathHash)
+                            {
+                                var file_path = GetStringByOffset(hash.PathOffset);
+                                hash_unused_map.Add(file_path, hash);
+
+                            }
+                            //Task.Run(() =>
+                            //{
+                            //    //Strtable.Loadstringtable(GetFile("stringtable.bin").Data, OverAllEncodingType);
+                            //    //Strview.InitStringData(GetFile(AppSetting.Instance.pvfPackKey.StringLstFileName), this, EncodingType.UTF8);
+                            //    //ListFileTable.Init(this);
+                            //});
                         }
 
-                        var baseOffset = reader.BaseStream.Position;
-
-                        foreach (var item in FileList.Where(item => item.Value.DataLen > 0))
-                        {
-                            item.Value.Offset += baseOffset;
-                            reader.BaseStream.Seek(item.Value.Offset, SeekOrigin.Begin);
-                            item.Value.InitFile(reader.ReadBytes(item.Value.GetBlockLength()));
-                            if (!isEditedbyPu && diffLst.Contains(item.Value))
-                                item.Value.Rename(item.Key);
-                        }
-
-                        //AI生成的代码
-                        //var cache = reader.ReadBytes(FileList.Where(item => item.Value.DataLen > 0).Sum(item => item.Value.GetBlockLength()));
-                        //var cacheIndex = 0;
-                        //foreach (var item in FileList.Where(item => item.Value.DataLen > 0))
-                        //{
-                        //    item.Value.Offset += baseOffset;
-                        //    var blockLength = item.Value.GetBlockLength();
-                        //    item.Value.InitFile(cache.Skip(cacheIndex).Take(blockLength).ToArray());
-                        //    cacheIndex += blockLength;
-                        //    if (!isEditedbyPu && diffLst.Contains(item.Value))
-                        //        item.Value.Rename(item.Key);
-                        //}
-
-                        progress.Report(100);
                     }
 
                     Task.Run(() =>
@@ -350,7 +1242,11 @@ namespace PvfCode
                             Strtable.InitDefault();
                             Logger.Error(AppSetting.Instance.GetIlogger()?.GetStr("mess_StringTableNotFound"));
                         }
-
+                        if (VersionType != PvfVersionType.V70_85)
+                        {
+                            byte[] stBytes = null;
+                            Strtable.Loadstringtable(stBytes, OverAllEncodingType, this);
+                        }
                         if (FileAny(AppSetting.Instance.PvfConfig.StringLstFileName))
                         {
                             Strview.InitStringData(GetFile(AppSetting.Instance.PvfConfig.StringLstFileName), this, OverAllEncodingType);
@@ -381,7 +1277,7 @@ namespace PvfCode
                 }
             }
         }
-
+       
         /// <summary>
         /// 获取套装文件表 etc/equipmentpartset.etc
         /// </summary>
@@ -411,7 +1307,7 @@ namespace PvfCode
                     continue;
                 }
                 int itemIndex = sections[1].Item.Data;//套装编号
-                if (sections[2].Item.Type != ScriptType.String)
+                if (sections[2].Item.Type != ScriptType.String && sections[2].Item.Type != ScriptType.StringWithBackTick)
                 {
                     ScriptItem? nextItem = sections[2].Item.Type == ScriptType.StringLinkIndex ? section.Children[2 + 1].Item : null;
 
@@ -436,7 +1332,7 @@ namespace PvfCode
 
                     if (currentLen == 1)
                     {
-                        if (sections[index].Item.Type != ScriptType.String && sections[index].Item.Type != ScriptType.StringLinkIndex)
+                        if (sections[index].Item.Type != ScriptType.String && sections[index].Item.Type != ScriptType.StringLinkIndex && sections[index].Item.Type != ScriptType.StringWithBackTick)
                         {
                             ScriptItem? nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
                             error.AppendLine($"套装文件错误 套装信息从第二行开始 第一个参数为 String型 当前类型：{sections[index].Item.Type} 值：{sections[index].Item.GetItemText(this, nextItem)}");
@@ -456,7 +1352,7 @@ namespace PvfCode
                     }
                     else if (currentLen == 2)
                     {
-                        if (sections[index].Item.Type != ScriptType.String)
+                        if (sections[index].Item.Type != ScriptType.String && sections[index].Item.Type != ScriptType.StringWithBackTick)
                         {
                             ScriptItem? nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
 
@@ -531,64 +1427,120 @@ namespace PvfCode
             int sectionId = this.Strtable.GetStringTableId("[avatar select ability]");
             if (sectionId == -1) return false;
             if (Data == null || DataLen < 7) return false;
-            for (var index = 2; index < DataLen - 4; index += 5)
+            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                switch (type)
+                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
+
+                if (accepted.Contains(type))
                 {
-                    case 5:
-                        int currentIndex = index + 1;
-                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
+                    int currentIndex = index + 1;
+                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
+                    {
+                        for (int i = index + 5; i < DataLen - 4; i += 5)
                         {
-                            for (int i = index + 5; i < DataLen - 4; i += 5)
+                            var type2 = (ScriptType)Data[i];
+                            if (type2 == ScriptType.Section)
                             {
-                                var type2 = (ScriptType)Data[i];
-                                if (type2 == ScriptType.Section)
+                                return items.Count > 0;
+                            }
+
+                            var cmd = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+
+                            if (cmd == "[SKILL_LEVEL]")
+                            {
+                                if (i + 15 < DataLen)
                                 {
-                                    return items.Count > 0;
-                                }
+                                    if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
+                                    if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
+                                    if (Data[i + 15] != (int)ScriptType.Int) return items.Count > 0;
 
-                                var cmd = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+                                    string job = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
+                                    int skillId = BitConverter.ToInt32(Data, i + 11);
+                                    int level = BitConverter.ToInt32(Data, i + 16);
+                                    var item = new avatar_select_ability_Skill(cmd, job, skillId, level);
 
-                                if (cmd == "[SKILL_LEVEL]")
-                                {
-                                    if (i + 15 < DataLen)
-                                    {
-                                        if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
-                                        if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
-                                        if (Data[i + 15] != (int)ScriptType.Int) return items.Count > 0;
+                                    this.GetJobSkillName(job, skillId, out string skillName);
+                                    item.SkillName = skillName;
+                                    items.Add(item);
 
-                                        string job = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
-                                        int skillId = BitConverter.ToInt32(Data, i + 11);
-                                        int level = BitConverter.ToInt32(Data, i + 16);
-                                        var item = new avatar_select_ability_Skill(cmd, job, skillId, level);
-
-                                        this.GetJobSkillName(job, skillId, out string skillName);
-                                        item.SkillName = skillName;
-                                        items.Add(item);
-
-                                        i += 15;
-                                    }
-                                }
-                                else
-                                {
-                                    if (i + 10 < DataLen)
-                                    {
-                                        if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
-                                        if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
-
-                                        string addType = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
-                                        int value = BitConverter.ToInt32(Data, i + 11);
-                                        items.Add(new avatar_select_ability(cmd, addType, value));
-                                        i += 10;
-                                    }
+                                    i += 15;
                                 }
                             }
-                            return items.Count > 0;
-                        }
+                            else
+                            {
+                                if (i + 10 < DataLen)
+                                {
+                                    if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
+                                    if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
 
-                        break;
+                                    string addType = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
+                                    int value = BitConverter.ToInt32(Data, i + 11);
+                                    items.Add(new avatar_select_ability(cmd, addType, value));
+                                    i += 10;
+                                }
+                            }
+                        }
+                        return items.Count > 0;
+                    }
+
+                    break;
                 }
+                //switch (type)
+                //{
+                //    case 5:
+                //        int currentIndex = index + 1;
+                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
+                //        {
+                //            for (int i = index + 5; i < DataLen - 4; i += 5)
+                //            {
+                //                var type2 = (ScriptType)Data[i];
+                //                if (type2 == ScriptType.Section)
+                //                {
+                //                    return items.Count > 0;
+                //                }
+
+                //                var cmd = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+
+                //                if (cmd == "[SKILL_LEVEL]")
+                //                {
+                //                    if (i + 15 < DataLen)
+                //                    {
+                //                        if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
+                //                        if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
+                //                        if (Data[i + 15] != (int)ScriptType.Int) return items.Count > 0;
+
+                //                        string job = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
+                //                        int skillId = BitConverter.ToInt32(Data, i + 11);
+                //                        int level = BitConverter.ToInt32(Data, i + 16);
+                //                        var item = new avatar_select_ability_Skill(cmd, job, skillId, level);
+
+                //                        this.GetJobSkillName(job, skillId, out string skillName);
+                //                        item.SkillName = skillName;
+                //                        items.Add(item);
+
+                //                        i += 15;
+                //                    }
+                //                }
+                //                else
+                //                {
+                //                    if (i + 10 < DataLen)
+                //                    {
+                //                        if (Data[i + 5] != (int)ScriptType.String) return items.Count > 0;
+                //                        if (Data[i + 10] != (int)ScriptType.Int) return items.Count > 0;
+
+                //                        string addType = this.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 6));
+                //                        int value = BitConverter.ToInt32(Data, i + 11);
+                //                        items.Add(new avatar_select_ability(cmd, addType, value));
+                //                        i += 10;
+                //                    }
+                //                }
+                //            }
+                //            return items.Count > 0;
+                //        }
+
+                //        break;
+                //}
             }
             return items.Count > 0;
         }
@@ -644,16 +1596,18 @@ namespace PvfCode
 
         private string GetItemName(int nameLable, PvfFile file)
         {
-            for (var i = 2; i < file.DataLen - 9; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 9; i += 5)
             {
-                if (file.Data[i] != 5 || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
+                if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
+                //if (file.Data[i] != 5 || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
                     continue;
-
-                if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && file.Data[i + 10] == 10)
+                //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
                     return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
                 }
-                if (file.Data[i + 5] == 7)
+                if (file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
+                //if (file.Data[i + 5] == 7)
                 {
                     return Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 6));
                 }
@@ -663,16 +1617,19 @@ namespace PvfCode
 
         private string GetItemName(HashSet<int> nameLables, PvfFile file)
         {
-            for (var i = 2; i < file.DataLen - 9; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 9; i += 5)
             {
-                if (file.Data[i] != 5 || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
+                
+                //if (file.Data[i] != 5 || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
+                if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                     continue;
-
-                if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && file.Data[i + 10] == 10)
+                //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
                     return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
                 }
-                if (file.Data[i + 5] == 7)
+                if (file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
+                //if (file.Data[i + 5] == 7)
                 {
                     return Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 6));
                 }
@@ -904,30 +1861,48 @@ namespace PvfCode
             {
                 encoding = this.OverAllEncodingType;
             }
-
-            if (file.FileType == PvfFileType.str)
+            if (VersionType == PvfVersionType.V70_85)
             {
-                fileText = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(fileText);
-            }
+                if (file.FileType == PvfFileType.str)
+                {
+                    fileText = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(fileText);
+                }
 
-            if (file.IsScriptFile) //脚本文件检测
-            {
-                //
-                if (fileText.Length >= 9 && fileText.Substring(0, 9) == "#PVF_File")
-                    return SaveFileAsScript(file, fileText); //保存为脚本文件
+                if (file.IsScriptFile) //脚本文件检测
+                {
+                    //
+                    if (fileText.Length >= 9 && fileText.Substring(0, 9) == "#PVF_File")
+                        return SaveFileAsScript(file, fileText); //保存为脚本文件
 
-                var dr = Logger.ShowDialog(AppSetting.Instance.GetIlogger()?.GetStr("mess_SaveAsScript")) == DevExpress.Mvvm.MessageResult.Yes;
-                return !dr ? SaveFileAsTextFile(file, fileText, encoding.Value) : SaveFileAsScript(file, fileText);
-            }
+                    var dr = Logger.ShowDialog(AppSetting.Instance.GetIlogger()?.GetStr("mess_SaveAsScript")) == DevExpress.Mvvm.MessageResult.Yes;
+                    return !dr ? SaveFileAsTextFile(file, fileText, encoding.Value) : SaveFileAsScript(file, fileText);
+                }
 
-            //非脚本文件的情况
-            if (file.IsBinaryAniFile)
-                return SaveFileAsBinaryAni(file, fileText); //以ani形式保存
-            if (fileText.Length > 10 && fileText.Substring(0, 9) == "#PVF_File")
-            {
-                return SaveFileAsScript(file, fileText);
+                //非脚本文件的情况
+                if (file.IsBinaryAniFile)
+                    return SaveFileAsBinaryAni(file, fileText); //以ani形式保存
+                if (fileText.Length > 10 && fileText.Substring(0, 9) == "#PVF_File")
+                {
+                    return SaveFileAsScript(file, fileText);
+                }
+                return SaveFileAsTextFile(file, fileText, encoding.Value);
             }
-            return SaveFileAsTextFile(file, fileText, encoding.Value);
+            else {
+                
+                if (!file.IsType3Files) //脚本文件检测
+                {
+                    if (fileText.Length >= 9 && fileText.Substring(0, 9) == "#PVF_File")
+                        return SaveFileAsScript(file, fileText); //保存为脚本文件
+
+                    var dr = Logger.ShowDialog(AppSetting.Instance.GetIlogger()?.GetStr("mess_SaveAsScript")) == DevExpress.Mvvm.MessageResult.Yes;
+                    return !dr ? SaveFileAsTextFile(file, fileText, encoding.Value) : SaveFileAsScript(file, fileText);
+                }
+                else {
+                    return SaveFileAsTextFile(file, fileText, encoding.Value);
+                }
+
+                   
+            }
         }
 
         /// <summary>
@@ -1003,40 +1978,129 @@ namespace PvfCode
 
         public bool SaveFileAsTextFile(PvfFile file, string fileText, EncodingType encoding)
         {
-            switch (encoding)
+            if (VersionType == PvfVersionType.V70_85)
             {
-                case EncodingType.TW:
-                    //fileText = Utools.ChineseHelper.ToTraditional(fileText);
-                    break;
+                switch (encoding)
+                {
+                    case EncodingType.TW:
+                        //fileText = Utools.ChineseHelper.ToTraditional(fileText);
+                        break;
 
-                case EncodingType.CN:
-                    fileText = Utools.ChineseHelper.ToSimplified(fileText);
-                    break;
+                    case EncodingType.CN:
+                        fileText = Utools.ChineseHelper.ToSimplified(fileText);
+                        break;
 
-                case EncodingType.KR:
-                    break;
+                    case EncodingType.KR:
+                        break;
 
-                case EncodingType.JP:
-                    break;
+                    case EncodingType.JP:
+                        break;
 
-                case EncodingType.UTF8:
-                    var bytesUtf = Encoding.UTF8.GetBytes(fileText);
-                    file.WriteFileData(bytesUtf);
-                    break;
+                    case EncodingType.UTF8:
+                        var bytesUtf = Encoding.UTF8.GetBytes(fileText);
+                        file.WriteFileData(bytesUtf);
+                        break;
 
-                case EncodingType.Unicode:
-                    break;
+                    case EncodingType.Unicode:
+                        break;
 
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(encoding), encoding, null);
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(encoding), encoding, null);
+                }
+
+                var bytesC = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                file.WriteFileData(bytesC);
+
+                if (file.FileName.IndexOf(".str", StringComparison.OrdinalIgnoreCase) > 0) //reload Str
+                    this.Strview.ReloadstrFile(file.FileName, fileText, this);
+                return true;
             }
+            else {
+                if (file.IsType3Files)
+                {
+                    encoding = EncodingType.Unicode;
+                }
+                switch (encoding)
+                {
+                    case EncodingType.TW:
+                        fileText = ChineseHelper.ToTraditional(fileText);
+                        if (file.IsType3Files)
+                        {
+                            var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                            file.WriteFileData(bytesTW);
+                        }
 
-            var bytesC = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
-            file.WriteFileData(bytesC);
+                        else
+                        {
+                            var bytesTW = new ScriptFileCompilerOl(this).Compile(file, fileText);
+                            if (bytesTW != null)
+                                //var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                                file.WriteFileData(bytesTW);
+                        }
+                        break;
+                    case EncodingType.CN:
+                        if (file.IsType3Files)
+                        {
+                            var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                            file.WriteFileData(bytesTW);
+                        }
 
-            if (file.FileName.IndexOf(".str", StringComparison.OrdinalIgnoreCase) > 0) //reload Str
-                this.Strview.ReloadstrFile(file.FileName, fileText, this);
-            return true;
+                        else
+                        {
+                            var bytesTW = new ScriptFileCompilerOl(this).Compile(file, fileText);
+                            if (bytesTW != null)
+                                //var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                                file.WriteFileData(bytesTW);
+                        }
+                        break;
+                    case EncodingType.KR:
+                        break;
+                    case EncodingType.JP:
+                        break;
+                    case EncodingType.UTF8:
+                        // if (Config.Instance.EditorConvertTraditionalChinese)
+                        //     fileText = ChineseHelper.ToTraditional(fileText);
+                        if (file.IsType3Files)
+                        {
+                            var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                            file.WriteFileData(bytesTW);
+                        }
+
+                        else
+                        {
+                            var bytesTW = new ScriptFileCompilerOl(this).Compile(file, fileText);
+                            if (bytesTW != null)
+                                //var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                                file.WriteFileData(bytesTW);
+                        }
+                        break;
+                    case EncodingType.Unicode:
+                        if (file.IsType3Files)
+                        {
+                            var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                            file.WriteFileData(bytesTW);
+                        }
+
+                        else
+                        {
+                            var bytesTW = new ScriptFileCompilerOl(this).Compile(file, fileText);
+                            if (bytesTW != null)
+                                //var bytesTW = Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                                file.WriteFileData(bytesTW);
+                        }
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(encoding), encoding, null);
+                }
+
+                //var bytesC = Encoding.GetEncoding((int) encoding).GetBytes(fileText);
+                //file.WriteFileData(bytesC);
+
+                if (file.FileName.IndexOf(".str", StringComparison.OrdinalIgnoreCase) > 0) //reload Str
+                    this.Strview.ReloadstrFile(file.FileName, fileText, this);
+                return true;
+            }
+            
         }
 
         #endregion 保存文件内容

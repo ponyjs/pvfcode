@@ -5,7 +5,7 @@
     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
     xmlns:editorhovertooltip="clr-namespace:PvfCode.ViewModels.DocumentFolder.EditorHoverTooltip"
-    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v24.1"
     xmlns:root="clr-namespace:PvfCode"
     xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"
     xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder">

@@ -10,7 +10,6 @@
 
     <SolidColorBrush x:Key="TreeListRowBackBrushIsMouseOver">#505050</SolidColorBrush>
 
-
     <SolidColorBrush x:Key="PvfFilePreviewBackBrush">#84052236</SolidColorBrush>
     <SolidColorBrush x:Key="PvfFilePreviewFontBrush" Color="White" />
     <!--  Devexpress Themes  -->
@@ -44,7 +43,6 @@
     <SolidColorBrush x:Key="TreeListGroupCurrentPathInputBackBrush">#404040</SolidColorBrush>
     <SolidColorBrush x:Key="PreviewAniUiToolBarBackBrush">#333337</SolidColorBrush>
 
-
     <SolidColorBrush x:Key="ItemCodeHoverPanelBottomBackBrush">#2d2d30</SolidColorBrush>
 
     <!--  超链接前景色  -->
@@ -67,7 +65,7 @@
     <SolidColorBrush x:Key="TreeDiffScrollBarCustomRowAnnotationBrush">#773800</SolidColorBrush>
 
     <!--  文本编辑器菜单栏 物品代码前景色  -->
-    <SolidColorBrush x:Key="EditorToolBarItemCodeBrush">#b5cea8</SolidColorBrush>
+    <SolidColorBrush x:Key="EditorToolBarItemCodeBrush">#B5CEA8</SolidColorBrush>
     <!--  智能翻译作者栏背景色  -->
     <SolidColorBrush x:Key="TextEditorCommentAuthorsGridBackBrush">#3e3e40</SolidColorBrush>
     <!--  代码完成列表 选中行背景色  -->

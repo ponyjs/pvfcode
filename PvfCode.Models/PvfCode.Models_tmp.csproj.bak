@@ -14,7 +14,7 @@
     <None Remove="BookMarkModels\**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DevExpress.Mvvm" Version="23.1.5" />
+    <PackageReference Include="DevExpress.Mvvm" Version="24.1.6" />
     <PackageReference Include="WinCopies.WindowsAPICodePack.Shell" Version="3.11.0.1-preview" />
   </ItemGroup>
   <ItemGroup>
