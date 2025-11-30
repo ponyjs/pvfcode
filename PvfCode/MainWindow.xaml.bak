@@ -1,0 +1,1089 @@
+﻿<dx:ThemedWindow
+    x:Class="PvfCode.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Assists="clr-namespace:PvfCode.Controls.AvatarControl"
+    xmlns:appsetting="clr-namespace:PvfCode;assembly=PvfCode.Models"
+    xmlns:controls="clr-namespace:PvfCode.Controls"
+    xmlns:converts="clr-namespace:PvfCode.Converts"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:dxmvvm1="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+    xmlns:dxwui="http://schemas.devexpress.com/winfx/2008/xaml/windowsui"
+    xmlns:macro="clr-namespace:PvfCode.Views.Macro"
+    xmlns:mainwindow="clr-namespace:PvfCode.Converts.MainWindow"
+    xmlns:mvvmservices="clr-namespace:PvfCode.MVVMServices"
+    xmlns:root="clr-namespace:PvfCode"
+    xmlns:services="clr-namespace:PvfCode;assembly=PvfCode.Services"
+    xmlns:textedit="clr-namespace:PvfCode.Converts.TextEdit"
+    xmlns:texteditorfolder="clr-namespace:PvfCode.Controls.TextEditorFolder"
+    xmlns:views="clr-namespace:PvfCode.Views"
+    x:Name="mainWindow"
+    Width="1450"
+    Height="880"
+    Padding="0"
+    ContentRendered="{DXEvent Handler='Load(@sender)'}"
+    FontFamily="微软雅黑"
+    FontSize="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=FontSize}"
+    FontStyle="Normal"
+    IsEnabled="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=MainWindowIsEnabled, Mode=OneWay}"
+    ShowGlow="True"
+    ShowTitle="False"
+    TitleAlignment="Right"
+    Topmost="False"
+    WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!--  引用分离的资源字典  -->
+
+        <ResourceDictionary>
+            <Style TargetType="{x:Type root:MainWindow}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding PVF.PvfIsOpen}" Value="True">
+                        <Setter Property="Title" Value="{Binding PVF.PvfPackFilePath}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding PVF.PvfIsOpen}" Value="False">
+                        <Setter Property="Title" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=AppName}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!--  设置浮动文档容器标题  -->
+            <Style TargetType="dxdo:FloatGroup">
+                <Setter Property="Caption" Value="pvfUtility-Documents" />
+            </Style>
+            <mainwindow:ConvertBarStaticPvfStatus x:Key="ConvertBarStaticPvfStatus" />
+
+            <converts:ConverterMainWindowProgressVisibility x:Key="ConverterMainWindowProgressVisibility" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="./Styles\MainWindowStyle.xaml" />
+                <!--<ResourceDictionary Source="./Styles\Vs2019BarToolStyle.xaml" />-->
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <dxmvvm:Interaction.Behaviors>
+
+        <dxmvvm1:TaskbarButtonService
+            x:Name="tttt"
+            ProgressState="{Binding TaskbarItemProgressState, Mode=TwoWay}"
+            ProgressValue="{Binding Progress, Mode=TwoWay}" />
+
+        <dxwui:WinUIMessageBoxService />
+        <dxmvvm1:NotificationService
+            x:Name="notificationService"
+            ApplicationActivator="{x:Type root:MyNotificationActivator}"
+            CreateApplicationShortcut="True"
+            CustomNotificationPosition="BottomRight"
+            CustomNotificationTemplate="{StaticResource CustomNotificationTemplate}"
+            UseWin8NotificationsIfAvailable="False">
+            <dxmvvm1:NotificationService.ApplicationId>
+                <Binding Source="{x:Static root:MainWindow.ApplicationID}" />
+            </dxmvvm1:NotificationService.ApplicationId>
+        </dxmvvm1:NotificationService>
+    </dxmvvm:Interaction.Behaviors>
+
+    <dx:ThemedWindow.ToolbarItems>
+        <dxb:MainMenuControl VerticalAlignment="Center" />
+        <!--  总在最前  -->
+        <dxe:CheckEdit
+            Margin="15,0,0,0"
+            Content="{DynamicResource mainWin_bar_Main_subItem_View_AlwaysOnTop}"
+            Foreground="Gray"
+            IsChecked="{Binding ElementName=mainWindow, Path=Topmost, Mode=TwoWay}" />
+    </dx:ThemedWindow.ToolbarItems>
+    <dx:ThemedWindow.HeaderItems>
+        <dx:HeaderItemControl
+            dxb:BarManager.MenuShowMouseButton="LeftButton"
+            Background="Transparent"
+            Visibility="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=IsLogin, Converter={StaticResource ConvertBoolenToVisibility}}">
+            <dxb:BarManager.DXContextMenu>
+
+                <dxb:PopupControlContainer>
+                    <StackPanel>
+                        <StackPanel
+                            MinWidth="250"
+                            Margin="14"
+                            Orientation="Horizontal">
+
+                            <Border DockPanel.Dock="Left">
+                                <Assists:AvatarControlEx
+                                    Width="50"
+                                    Height="50"
+                                    BorderBrush="Black"
+                                    BorderThickness="0"
+                                    ImageSource="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=User.Avatar, Converter={StaticResource ConverterUrlToImageSource}}" />
+                            </Border>
+                            <StackPanel Margin="14,0,6,0">
+                                <TextBlock FontSize="14" Text="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=User.NickName, Mode=TwoWay}" />
+                                <TextBlock Text="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=User.UserName}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <!--  账户设置  -->
+                        <Button
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding OnWindowEditUserInfoCommand}"
+                            Content="{DynamicResource mainWin_bar_Main_subItem_Account_AccountSetting}"
+                            Cursor="Hand" />
+                        <!--  云备份  -->
+                        <Button
+                            Margin="0,5,0,0"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding BarsVm.OnOpenCloudBackupViewCommand}"
+                            Content="{DynamicResource mainWin_bar_Main_subItem_Account_CloudBackup}"
+                            Cursor="Hand" />
+                        <!--  注销登录  -->
+                        <Button
+                            Margin="0,5,0,0"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding LoginViewModel.LogoutCommand}"
+                            Content="{DynamicResource mainWin_bar_Main_subItem_Account_Logout}"
+                            Cursor="Hand" />
+                    </StackPanel>
+                </dxb:PopupControlContainer>
+            </dxb:BarManager.DXContextMenu>
+            <dxb:ToolBarControl
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Background="Transparent">
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Content="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=User.NickName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Cursor="Hand"
+                    Glyph="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=User.Avatar, Converter={StaticResource ConverterUrlToImageSource}}"
+                    GlyphSize="Medium" />
+            </dxb:ToolBarControl>
+        </dx:HeaderItemControl>
+        <Button
+            BorderBrush="{x:Null}"
+            Command="{Binding OnLoginCommand}"
+            Content="{DynamicResource mainWin_bar_Main_subItem_Account_Login}"
+            Cursor="Hand"
+            Visibility="{Binding Source={x:Static services:ServiceCloud.Instance}, Path=IsLogin, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
+    </dx:ThemedWindow.HeaderItems>
+    <dxb:BarManager>
+        <dxb:BarManager.Bars>
+            <dxb:Bar
+                dxb:MergingProperties.ElementMergingBehavior="All"
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Caption="mainBar"
+                IsMainMenu="True">
+                <dxb:BarSubItem x:Name="subFile" Content="{DynamicResource mainWin_bar_Main_subItem_File}">
+                    <dxb:BarButtonItem Style="{StaticResource BarOpenPvfFileStyle}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnAddNewEmptyPvfFileCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_File_AddNewEmptyPvfFile}"
+                        Glyph="{DynamicResource VisualStudioBlendLogo2015Pre}"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Converter={StaticResource ConverterBoolenToFalse}}" />
+
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Style="{StaticResource BarSavePvfFileStyle}" />
+                    <dxb:BarButtonItem Style="{StaticResource BarSaveAsPvfFileStyle}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding RegPvfRegisteredCommand}"
+                        CommandParameter="True"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_File_Associate_pvfPack}"
+                        ToolTip="{DynamicResource mainWin_bar_Main_subItem_File_Associate_pvfPack_tip}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenPublicSettingWindowCommand}"
+                        Content="{DynamicResource mainWin_GlobalOptions}"
+                        Glyph="{DynamicResource SettingWindowIcon}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Style="{StaticResource BarClosePvfFileStyle}" />
+                    <dxb:BarItemSeparator />
+                    <!--  //导入旧版的文件资源管理器注释  -->
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnImportCommentXmlFileCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_ImportOldTreeListComment}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Style="{StaticResource BarExitStyle}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenPvfUtilityRootDirCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_OpenPvfUtilityBaseDirectoryPath}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarSubItem
+                        x:Name="subPvfOpenLog"
+                        Content="PVF载入历史记录"
+                        IsVisible="False"
+                        ItemLinksSource="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PathConfig.PvfOpenLog, Mode=OneWay}"
+                        ItemTemplate="{StaticResource subPvfOpenLogItemTemplate}" />
+                    <dxb:BarButtonItem Command="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PathConfig.ClearPvfOpenLogcCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_ClearPvfPackOpenLogs}" />
+                    <dxb:BarItemSeparator />
+                </dxb:BarSubItem>
+                <!--  封包  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_PvfPack}">
+                    <dxb:BarButtonItem
+                        Command="{Binding PvfFileTreeViewModel.OnGoToFileCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_PvfPack_GoToFile}"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}"
+                        KeyGesture="f1" />
+                    <dxb:BarButtonItem Style="{StaticResource BarRefTreeFileListStyle}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnEditPvfHeaderInfoCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_PvfPack_EditPvfHeaderInfo}"
+                        Glyph="{DynamicResource EditComment}"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+                </dxb:BarSubItem>
+                <!--  查看  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_View}">
+
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_View_AlwaysOnTop}" IsChecked="{Binding ElementName=mainWindow, Path=Topmost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarCheckItem IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowTabs, Mode=TwoWay}" Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+                    <dxb:BarCheckItem IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowSpaces, Mode=TwoWay}" Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowSpaces}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+                    <dxb:BarCheckItem IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.ShowEndOfLine, Mode=TwoWay}" Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowEndOfLine}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+
+                    <dxb:BarCheckItem IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.UseFoldingGuideLines, Mode=TwoWay}" Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorUseFoldingGuideLines}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+                    <dxb:BarCheckItem IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.OpenKorStrQuote, Mode=TwoWay}" Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorOpenKorStrQuote}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_EditorShowTabls_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+                    <dxb:BarItemSeparator />
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_EditorWordWrap}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.WordWrap, Mode=TwoWay}"
+                        KeyGesture="alt+z"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_EditorEnableTextDragDrop}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableTextDragDrop, Mode=TwoWay}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_EditorEnableVirtualSpace}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.EnableVirtualSpace, Mode=TwoWay}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_EditorUseAutoCodeFolding}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=EditConfig.UseAutoCodeFolding, Mode=TwoWay}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_TreeListShowHorizontalLines}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.ShowHorizontalLines, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                    <dxb:BarCheckItem
+                        CheckedChanged="BarCheckItem_CheckedChanged"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.AllowHorizontalScrollingAutoWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}">
+                        <dxb:BarCheckItem.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource mainWin_bar_Main_subItem_View_TreeListEditorAllowHorizontalScrollingAutoWidth}" />
+                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_bar_Main_subItem_View_TreeListEditorAllowHorizontalScrollingAutoWidth_RightText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxb:BarCheckItem.ContentTemplate>
+                    </dxb:BarCheckItem>
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_TreeListUseEvenRowBackground}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.UseEvenRowBackground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+
+                    <dxb:BarCheckItem
+                        Content="{DynamicResource mainWin_bar_Main_subItem_View_TreeListControlTopShowFilePathTextBox}"
+                        IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.TreeListControlTopShowFilePathTextBox, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource BarCheckItemSaveAppsettingStyle}" />
+                </dxb:BarSubItem>
+                <!--  视图  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode}">
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_FilelistLayoutPanel}" IsChecked="{Binding ElementName=FilelistLayoutPanel, Path=Visibility, Converter={StaticResource ConvertBoolVisibility}}" />
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_FindView}" IsChecked="{Binding ElementName=FindView, Path=Visibility, Converter={StaticResource ConvertBoolVisibility}}" />
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_outPutView}" IsChecked="{Binding ElementName=outPutView, Path=Visibility, Converter={StaticResource ConvertBoolVisibility}}" />
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_ErrorListPanel}" IsChecked="{Binding ElementName=ErrorListPanel, Path=Visibility, Converter={StaticResource ConvertBoolVisibility}}" />
+
+                    <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_findResultView}" IsChecked="{Binding ElementName=findResultView, Path=Visibility, Converter={StaticResource ConvertBoolVisibility}}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarButtonItem Content="{DynamicResource mainWin_bar_Main_subItem_ViewMode_ResetWindowLayout}" ItemClick="BarButtonItem_ItemClick_1" />
+                </dxb:BarSubItem>
+                <!--  书签  -->
+                <dxb:BarSubItem x:Name="subBookmark" Content="{DynamicResource mainWin_bar_Main_subItem_BookMark}">
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenBookMarkEditCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_BookMark_BookMarkManager}"
+                        Glyph="{DynamicResource BookMarkIcon}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="书签"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_BookMark_BookMarkStore}" />
+                </dxb:BarSubItem>
+                <!--  搜索  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_Search}">
+                    <dxb:BarButtonItem Style="{StaticResource BarPublicSeearch}" />
+                    <dxb:BarButtonItem Style="{StaticResource BarAddNewSearchResult}" />
+                    <dxb:BarButtonItem Style="{StaticResource BarOnTxtImportFileList}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarButtonItem Style="{StaticResource BarSeearchItemCodeTool}" />
+                    <dxb:BarButtonItem Style="{StaticResource BarSeearchItemNameTool}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Style="{StaticResource BarSeearchNpkTool}" />
+                </dxb:BarSubItem>
+                <!--  注释  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_Comment}">
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenViewFileListDescriptionCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_Comment_TreeListCommentManager}" />
+                    <!--<dxb:BarCheckItem Content="上传 我的文件资源管理器注释到商店" ToolTip="上传后您的注释将会在商店供他人下载" />-->
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenViewTabCommentCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_Comment_SectionTranslateManager}" />
+                    <!--<dxb:BarCheckItem Content="共享我的标签翻译管理器" ToolTip="共享后将会在商店供他人下载" />-->
+                </dxb:BarSubItem>
+                <!--  宏  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_Macro}">
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenMacroToolCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_Macro_MacroManager}"
+                        Glyph="{DynamicResource MacroIcon}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="宏"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_Macro_MacroStore}"
+                        Glyph="{DynamicResource MacroStore}" />
+
+                    <dxb:BarItemSeparator />
+                    <dxb:BarSubItem Style="{StaticResource 批处理宏_SubItem}" />
+                    <dxb:BarSubItem Style="{StaticResource 全局搜索宏_SubItem}" />
+                </dxb:BarSubItem>
+                <!--  工具  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_Tools}">
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenViewIndependent_dropCommand}"
+                        Content="{DynamicResource mainWin_bar_ToolBar_subItem_IndependentDropEditor}"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarItemSeparator />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnConvertChinaPlusPvfCommand}"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_Tools_Convert70PlusPvfScript}"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarButtonItem Style="{StaticResource BarPvfRelease}" />
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenWindowAniDesignerCommand}" Content="ani设计器" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenGMToolCommand}"
+                        Content="GM工具简易版"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenNpcShopEditorCommand}"
+                        Content="Npc商店设计器"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenGameImagesExtractToolCommand}"
+                        Content="游戏Images资源获取器"
+                        IsVisible="True" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenWorlddropToolCommand}"
+                        Content="全局爆率管理"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OnOpenWinShopManagerCommand}"
+                        Content="商城管理器"
+                        IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                    <dxb:BarSubItem Content="称号簿">
+                        <dxb:BarButtonItem Command="{Binding BarsVm.OnExtractTitleBookQstCodeListCommand}" Content="提取任务代码" />
+                        <dxb:BarButtonItem Command="{Binding BarsVm.OnExtractTitleBookTitleEquCoodeCommand}" Content="提取称号代码" />
+                    </dxb:BarSubItem>
+                </dxb:BarSubItem>
+                <!--  扩展商店  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore}">
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="宏"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore_MacroStore}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="书签"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore_BookMarkStore}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="文件资源管理器注释"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore_TreeListCommentStore}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="脚本文件标签翻译"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore_SectionTranslateStore}" />
+                    <dxb:BarButtonItem
+                        Command="{Binding BarsVm.OpenStoreCommand}"
+                        CommandParameter="代码智能提示"
+                        Content="{DynamicResource mainWin_bar_Main_subItem_ExtensionStore_CodeIntelliSenseStore}" />
+                </dxb:BarSubItem>
+                <!--  帮助  -->
+                <dxb:BarSubItem Content="{DynamicResource mainWin_bar_Main_subItem_Help}">
+
+                    <dxb:BarItemSeparator />
+
+                    <!--<dxb:BarButtonItem Command="{Binding BarsVm.OnVisitTheOfficialWebsiteCommand}" Content="官网 www.pvfUtility.com">
+                        <dxb:BarButtonItem.ContentTemplate>
+                            <DataTemplate>
+                                <dxe:HyperlinkEdit
+                                    VerticalAlignment="Center"
+                                    AllowAutoNavigate="True"
+                                    EditValue="{DynamicResource mainWin_bar_Main_subItem_Help_OfficialWebsite}"
+                                    Foreground="{DynamicResource WindowForeground}"
+                                    NavigationUrl="http://www.pvfutility.com" />
+                            </DataTemplate>
+                        </dxb:BarButtonItem.ContentTemplate>
+                    </dxb:BarButtonItem>-->
+                    <dxb:BarItemSeparator />
+                    <!--<dxb:BarButtonItem Content="提交Bug" />-->
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenDocumentIndexCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_Help_OpenStartPage}" />
+                    <dxb:BarItemSeparator />
+
+                    <dxb:BarButtonItem Command="{Binding BarsVm.OnAboutCommand}" Content="{DynamicResource mainWin_bar_Main_subItem_Help_About}" />
+                </dxb:BarSubItem>
+                <!--  PVF路径  -->
+                <dxb:BarStaticItem
+                    Margin="10,0,0,0"
+                    Cursor="Hand"
+                    Foreground="Gray"
+                    IsVisible="{Binding PVF.PvfIsOpen}"
+                    ShowScreenTip="True"
+                    ToolTip="{DynamicResource MainWin_Bar_Main_SubItem_CurrentPvfPackFilePathToolTip}">
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <dx:SimpleButton
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="SimpleButton_Click"
+                                Content="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfPackFilePath}"
+                                PreviewMouseLeftButtonDown="BarButtonItem_MouseLeftButtonDown" />
+                            <!--<dxe:button PreviewMouseLeftButtonDown  ="BarButtonItem_MouseLeftButtonDown">123456</dxe:button>-->
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                    <!--<dxmvvm1:Interaction.Behaviors>
+
+                        <dxmvvm1:EventToCommand  EventName="MouseLeftButtonDown"  Command="{Binding BarsVm.OnDiskOpenPvfFileMouseLeftButtonDownCommand}" />
+                    </dxmvvm1:Interaction.Behaviors>-->
+                </dxb:BarStaticItem>
+            </dxb:Bar>
+
+            <dxb:Bar
+                AllowCustomizationMenu="False"
+                AllowQuickCustomization="False"
+                Caption="File"
+                IsMainMenu="False"
+                ShowDragWidget="True">
+                <!--  <向后导航  -->
+                <dxb:BarSplitButtonItem
+                    Command="{Binding Source={x:Static root:DocumentNavigationService.Instance}, Path=BackCommand}"
+                    CommandParameter="True"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_NavigateBack}"
+                    Glyph="{DynamicResource BackwardsIcon}"
+                    IsEnabled="{Binding Source={x:Static root:DocumentNavigationService.Instance}, Path=BackIsEnable}"
+                    KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=AltAndLeft}">
+                    <dxb:BarSplitButtonItem.PopupControl>
+                        <!--  ItemTemplateSelector="{StaticResource DocumentNavigationBarSubTemplateSelector}"  -->
+                        <dxb:PopupMenu ItemLinksSource="{Binding Source={x:Static root:DocumentNavigationService.Instance}, Path=Items}" ItemTemplate="{StaticResource DocumentNavigationBackBarCheckTemplate}" />
+                    </dxb:BarSplitButtonItem.PopupControl>
+                </dxb:BarSplitButtonItem>
+                <!--  <向前导航  -->
+                <dxb:BarButtonItem
+                    Command="{Binding Source={x:Static root:DocumentNavigationService.Instance}, Path=ForwardsCommand}"
+                    CommandParameter="False"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_NavigateForward}"
+                    Glyph="{DynamicResource ForwardsIcon}"
+                    IsEnabled="{Binding Source={x:Static root:DocumentNavigationService.Instance}, Path=ForwardsIsEnable}"
+                    KeyGesture="{Binding Source={x:Static root:KeyGestureStaticValue.Instance}, Path=AltAndRight}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem Style="{StaticResource BarOpenPvfFileStyle}" />
+                <dxb:BarButtonItem Style="{StaticResource BarSavePvfFileStyle}" />
+                <dxb:BarButtonItem Style="{StaticResource BarRefTreeFileListStyle}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem Style="{StaticResource BarClosePvfFileStyle}" />
+
+                <dxb:BarItemSeparator />
+                <!--  PVF编码 选择框  -->
+                <dxb:BarEditItem
+                    EditValue="{Binding PVF.OverAllEncodingType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    EditWidth="75"
+                    ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_SwitchPvfGlobalEncodingToolTip}">
+                    <dxb:BarEditItem.Style>
+                        <Style TargetType="dxb:BarEditItem">
+                            <Setter Property="dxmvvm:Interaction.BehaviorsTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <ContentControl>
+                                            <dxmvvm1:EventToCommand Command="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=SaveCommand}" EventName="EditValueChanged" />
+                                        </ContentControl>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </dxb:BarEditItem.Style>
+                    <dxb:BarEditItem.EditStyle>
+                        <Style TargetType="dxe:ComboBoxEdit">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Height" Value="21" />
+                        </Style>
+                    </dxb:BarEditItem.EditStyle>
+                    <dxb:BarEditItem.EditSettings>
+                        <dxe:ComboBoxEditSettings IsTextEditable="False" ItemsSource="{Binding Source={StaticResource PvfEncodingTypeList}}" />
+                    </dxb:BarEditItem.EditSettings>
+                </dxb:BarEditItem>
+                <dxb:BarItemSeparator />
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnOpenChatGPTDocumentCommand}"
+                    Content="chatGPT"
+                    Glyph="/Images/Pngs/chatGPT.png"
+                    IsEnabled="False" />
+                <dxb:BarItemSeparator />
+
+                <!--  导入文件  -->
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnImportFilesCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_ImportFile}"
+                    Glyph="{DynamicResource ImportFilesIcon}"
+                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+                <!--  提取文件  -->
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnExtractFilesCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_ExtractFile}"
+                    Glyph="{DynamicResource ExtractFilesIcon}"
+                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}" />
+                <dxb:BarItemSeparator />
+                <!--  搜索  -->
+                <dxb:BarSplitButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding OnSearchPvfCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_Search}"
+                    Glyph="/Images/Svgs/FindinFiles_16x.svg"
+                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen}"
+                    KeyGesture="F3">
+                    <dxb:BarSplitButtonItem.PopupControl>
+                        <dxb:PopupMenu>
+                            <dxb:BarButtonItem Style="{StaticResource BarPublicSeearch}" />
+                            <dxb:BarItemSeparator />
+                            <dxb:BarButtonItem Style="{StaticResource BarSeearchItemCodeTool}" />
+
+                            <dxb:BarItemSeparator />
+                            <dxb:BarButtonItem Style="{StaticResource BarSeearchItemNameTool}" />
+                            <dxb:BarItemSeparator />
+                            <dxb:BarButtonItem Style="{StaticResource BarSeearchNpkTool}" />
+                        </dxb:PopupMenu>
+                    </dxb:BarSplitButtonItem.PopupControl>
+                </dxb:BarSplitButtonItem>
+                <!--  简易搜索框  -->
+                <dxb:BarStaticItem IsVisible="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=PublicSearchServiceOptions.ToolbarShowNameSearchPanel, Mode=OneWay}">
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <dxe:ButtonEdit
+                                Name="SearchPvfTextBox"
+                                Width="180"
+                                AcceptsReturn="False"
+                                AllowDefaultButton="False"
+                                DataContext="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=SearchResultViewModel.SearchUiViewModel}"
+                                EditValue="{Binding MainWindowSearchConfig.Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                NullText="{DynamicResource mainWin_bar_ToolBar_subItem_SearchWatermark}"
+                                PreviewKeyDown="SearchPvfTextBox_PreviewKeyDown">
+                                <dxe:ButtonEdit.Style>
+                                    <Style TargetType="dxe:ButtonEdit">
+                                        <Setter Property="dxmvvm:Interaction.BehaviorsTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <ContentControl>
+                                                        <dxmvvm1:KeyToCommand
+                                                            Command="{Binding OnMainWindowSearchCommand}"
+                                                            CommandParameter="True"
+                                                            KeyGesture="Enter" />
+                                                    </ContentControl>
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </dxe:ButtonEdit.Style>
+                                <dxe:ButtonEdit.Buttons>
+                                    <dxe:ButtonInfo
+                                        ButtonKind="Simple"
+                                        ClickMode="Press"
+                                        Command="{Binding OnMainWindowSearchCommand}"
+                                        GlyphKind="Search"
+                                        IsChecked="False"
+                                        ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_Search}" />
+                                    <dxe:ButtonInfo
+                                        ButtonKind="Toggle"
+                                        ClickMode="Press"
+                                        IsChecked="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=SearchResultViewModel.SearchUiViewModel.MainWindowSearchConfig.UseRegularExpression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_SearchOption_Regex}">
+                                        <dxe:ButtonInfo.Content>
+                                            <Image
+                                                Width="16"
+                                                Height="16"
+                                                Source="{DynamicResource RegularExpression}"
+                                                Stretch="Fill" />
+                                        </dxe:ButtonInfo.Content>
+                                    </dxe:ButtonInfo>
+                                    <dxe:ButtonInfo
+                                        ButtonKind="Toggle"
+                                        ClickMode="Press"
+                                        IsChecked="{Binding MainWindowSearchConfig.WholeWordMatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_SearchOption_WholeWord}">
+                                        <dxe:ButtonInfo.Content>
+                                            <Image
+                                                Width="16"
+                                                Height="16"
+                                                Source="{DynamicResource WholeWordMatch_16x}"
+                                                Stretch="Fill" />
+                                        </dxe:ButtonInfo.Content>
+                                    </dxe:ButtonInfo>
+                                    <dxe:ButtonInfo
+                                        ButtonKind="Toggle"
+                                        ClickMode="Press"
+                                        IsChecked="{Binding MainWindowSearchConfig.IsStartMatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_SearchOption_StartWith}">
+                                        <dxe:ButtonInfo.Content>
+                                            <Image
+                                                Width="16"
+                                                Height="16"
+                                                Source="{DynamicResource Space_16x}"
+                                                Stretch="Fill" />
+                                        </dxe:ButtonInfo.Content>
+                                    </dxe:ButtonInfo>
+                                </dxe:ButtonEdit.Buttons>
+                            </dxe:ButtonEdit>
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                </dxb:BarStaticItem>
+                <dxb:BarItemSeparator />
+                <!--  启动游戏  -->
+                <dxb:BarSplitButtonItem BarItemDisplayMode="ContentAndGlyph">
+                    <dxb:BarSplitButtonItem.Style>
+                        <Style TargetType="dxb:BarSplitButtonItem">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=GameOptions.GameUserA.GameIsStop, Mode=OneWay}" Value="True">
+                                    <Setter Property="Command" Value="{Binding GameLoginViewModel.OnStartCommand}" />
+                                    <Setter Property="CommandParameter" Value="False" />
+                                    <Setter Property="Content" Value="{DynamicResource mainWin_bar_ToolBar_subItem_StartGame}" />
+                                    <Setter Property="KeyGesture" Value="F5" />
+                                    <Setter Property="Glyph" Value="{DynamicResource RunIcon}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=GameOptions.GameUserA.GameIsStop, Mode=OneWay}" Value="False">
+                                    <Setter Property="Command" Value="{Binding GameLoginViewModel.OnStartCommand}" />
+                                    <Setter Property="CommandParameter" Value="True" />
+                                    <Setter Property="KeyGesture" Value="F12" />
+
+                                    <Setter Property="Content" Value="{DynamicResource mainWin_bar_ToolBar_subItem_StopGame}" />
+
+                                    <Setter Property="Glyph" Value="{DynamicResource StopIcon}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </dxb:BarSplitButtonItem.Style>
+                    <dxb:BarSplitButtonItem.PopupControl>
+                        <dxb:PopupMenu>
+
+                            <dxb:BarButtonItem
+                                Command="{Binding GameLoginViewModel.OnStartCommand}"
+                                Content="{DynamicResource mainWin_bar_ToolBar_subItem_StartGame}"
+                                Glyph="{DynamicResource RunIcon}"
+                                KeyGesture="F5" />
+
+                            <dxb:BarButtonItem
+                                Content="{DynamicResource mainWin_bar_ToolBar_subItem_StopGame}"
+                                Glyph="{DynamicResource StopIcon}"
+                                KeyGesture="F12" />
+                            <dxb:BarCheckItem Content="{DynamicResource mainWin_bar_ToolBar_subItem_StartGame_SavePvfPackToGameClientDir}" IsChecked="{Binding GameLoginViewModel.IsSavePvfFile}" />
+
+                            <dxb:BarItemSeparator />
+                            <dxb:BarButtonItem
+                                Command="{Binding GameLoginViewModel.OnStart2Command}"
+                                Content="{DynamicResource mainWin_bar_ToolBar_subItem_StartGame_Account2}"
+                                Glyph="{DynamicResource RunIcon}"
+                                KeyGesture="F6" />
+                            <dxb:BarItemSeparator />
+
+                            <dxb:BarButtonItem
+                                Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=BarsVm.OnOpenPublicSettingCommand}"
+                                CommandParameter="{DynamicResource ViewGlobalOptions_TreeMenu_StartGameConfig}"
+                                Content="{DynamicResource mainWin_bar_ToolBar_subItem_StartGame_LoginConfig}"
+                                Glyph="{DynamicResource SettingWindowIcon}" />
+                        </dxb:PopupMenu>
+                    </dxb:BarSplitButtonItem.PopupControl>
+                </dxb:BarSplitButtonItem>
+                <dxb:BarItemSeparator />
+
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnOpenLstToolsCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_LstManager}"
+                    Glyph="{Binding Source={x:Static root:Res.Instance}, Path=TreeFiles.Lst}" />
+                <dxb:BarItemSeparator />
+                <!--  批处理  -->
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.BatchOperationCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_Batch}"
+                    Glyph="{DynamicResource CollapseGroup_16x}" />
+                <dxb:BarItemSeparator />
+                <!--  pvf差异比较器  -->
+                <dxb:BarButtonItem Command="{Binding BarsVm.OnOpenPvfDiffToolCommand}" Content="{DynamicResource mainWin_bar_ToolBar_subItem_PvfDiff}" />
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnOpenDiffWindowCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_DocDiff}"
+                    Glyph="{DynamicResource DiffIcon}" />
+                <!--  独立掉落编辑器  -->
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding BarsVm.OnOpenViewIndependent_dropCommand}"
+                    Content="{DynamicResource mainWin_bar_ToolBar_subItem_IndependentDropEditor}"
+                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=PVF.PvfIsOpen, Mode=OneWay}" />
+                <dxb:BarButtonItem Style="{StaticResource BarPvfRelease}" />
+            </dxb:Bar>
+        </dxb:BarManager.Bars>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+
+            <dxdo:DockLayoutManager
+                x:Name="DemoDockContainer"
+                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                Margin="0,0,0,3"
+                DisposeOnWindowClosing="False"
+                DockItemClosing="DemoDockContainer_DockItemClosing"
+                DockingStyle="VS2010"
+                FloatingDocumentContainer="Default"
+                FloatingMode="Desktop"
+                ShowFloatWindowsInTaskbar="True"
+                ShowingMenu="DemoDockContainer_ShowingMenu">
+                <dxmvvm:Interaction.Behaviors>
+                    <mvvmservices:DockLayoutManagerService />
+                </dxmvvm:Interaction.Behaviors>
+
+                <dxdo:LayoutGroup Name="Root">
+                    <dxdo:LayoutGroup ItemWidth="3*" Orientation="Vertical">
+                        <dxdo:LayoutGroup ItemHeight="3*">
+                            <!--  文件资源管理器  -->
+                            <dxdo:LayoutPanel
+                                Name="FilelistLayoutPanel"
+                                Caption="{DynamicResource mainWin_Layout_FileExplorerTitle}"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                ItemWidth="*">
+                                <controls:PvfTreeViewGroup
+                                    x:Name="treeListControlGroupEx"
+                                    DataContext="{Binding PvfFileTreeViewModel}"
+                                    TreeAllowDrop="True" />
+                            </dxdo:LayoutPanel>
+                            <!--  文档区域  -->
+                            <dxdo:LayoutGroup
+                                dxdo:FloatGroup.SizeToContent="WidthAndHeight"
+                                DestroyOnClosingChildren="False"
+                                ItemWidth="3*">
+
+                                <dxdo:DocumentGroup
+                                    Name="DocumentHost"
+                                    AllowContextMenu="False"
+                                    Caption="文档组"
+                                    ClosePageButtonShowMode="InAllTabPageHeaders"
+                                    DestroyOnClosingChildren="True"
+                                    ItemContentTemplateSelector="{StaticResource DocumentItemContentTemplateSelector}"
+                                    ItemStyle="{StaticResource DocumentPanelItemStyle}"
+                                    ItemsSource="{Binding RootDocument.Documents}"
+                                    MDIStyle="Tabbed"
+                                    ShowDropDownButton="True"
+                                    TabItemContainerStyle="{StaticResource TabItemContainerStyle}">
+
+                                    <dxmvvm:Interaction.Behaviors>
+                                        <mvvmservices:DocumentGroupService />
+                                    </dxmvvm:Interaction.Behaviors>
+
+                                    <!--右侧按钮
+                                    <dxdo:DocumentGroup.ControlBoxContentTemplate>
+                                        <DataTemplate>
+                                            <Button Content="+" />
+                                        </DataTemplate>
+                                    </dxdo:DocumentGroup.ControlBoxContentTemplate>-->
+                                </dxdo:DocumentGroup>
+                            </dxdo:LayoutGroup>
+                            <!--  查找视图  -->
+                            <dxdo:LayoutPanel
+                                Name="FindView"
+                                Padding="0"
+                                Caption="{DynamicResource mainWin_Layout_SearchViewTitle}"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                ItemWidth="*">
+
+                                <controls:SearchResultControl DataContext="{Binding SearchResultViewModel}" />
+                            </dxdo:LayoutPanel>
+                        </dxdo:LayoutGroup>
+
+                        <dxdo:TabbedGroup>
+                            <!--  输出  -->
+                            <dxdo:LayoutPanel
+                                Name="outPutView"
+                                Caption="{DynamicResource mainWin_Layout_OutputTitle}"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                IsActive="True"
+                                ItemWidth="*">
+                                <views:ViewOutPut />
+                            </dxdo:LayoutPanel>
+                            <!--  错误列表  -->
+                            <dxdo:LayoutPanel
+                                Name="ErrorListPanel"
+                                Caption="{DynamicResource mainWin_Layout_ErrorListTitle}"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                ItemWidth="*">
+                                <views:ErrorListView />
+                            </dxdo:LayoutPanel>
+                            <!--  编辑器查找结果  -->
+                            <dxdo:LayoutPanel
+                                Name="findResultView"
+                                Caption="{DynamicResource mainWin_Layout_CodeEditorFindResultTitle}"
+                                ClosingBehavior="HideToClosedPanelsCollection"
+                                DataContext="{Binding RootDocument.DocumentsSearchManager.AllSearchResultViewModel}"
+                                Focusable="{Binding IsActive}"
+                                IsActive="{Binding IsActive}"
+                                ItemWidth="*">
+                                <texteditorfolder:AllSearchResultView />
+                            </dxdo:LayoutPanel>
+                        </dxdo:TabbedGroup>
+                    </dxdo:LayoutGroup>
+                </dxdo:LayoutGroup>
+            </dxdo:DockLayoutManager>
+            <!--  底部状态栏  -->
+            <dxb:StatusBarControl
+                Grid.Row="2"
+                AllowCustomizationMenu="False"
+                Caption="StatusBar"
+                HideWhenEmpty="False"
+                ShowSizeGrip="True">
+                <dxb:BarStaticItem Content="{Binding PvfFileTreeViewModel.TreeGroupData.FileCount, Mode=OneWay, Converter={StaticResource ConvertBarStaticPvfStatus}}" />
+                <dxb:BarItemSeparator />
+                <dxb:BarStaticItem>
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <Image RenderTransformOrigin="0.5,0.5" Source="{DynamicResource AddLayoutItem}">
+                                <Image.RenderTransform>
+                                    <RotateTransform Angle="45" CenterX="0.5" CenterY="0.5" />
+                                </Image.RenderTransform>
+                            </Image>
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                </dxb:BarStaticItem>
+                <dxb:BarStaticItem>
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <!--  //Api端口  -->
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource mainWin_StatusBar_HttpApiPort}" />
+                                <dxe:ButtonEdit
+                                    Grid.Column="1"
+                                    Width="80"
+                                    Height="19"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    AllowDefaultButton="False"
+                                    EditValue="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=ClientApiOptions.Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    IsEnabled="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=ClientApiOptions.StartLoading, Converter={StaticResource ConverterBoolenToFalse}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                    <dxe:ButtonEdit.Buttons>
+                                        <!--  启用兼容性反编译器  -->
+                                        <dxe:ButtonInfo
+                                            ButtonKind="Toggle"
+                                            ClickMode="Press"
+                                            IsChecked="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=ClientApiOptions.UseCompatibleDecompiler, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            ToolTip="{DynamicResource mainWin_StatusBar_HttpApiEnabledCompatibilityDecompiler}">
+                                            <dxe:ButtonInfo.Content>
+                                                <Image
+                                                    Width="13"
+                                                    Height="13"
+                                                    Source="{DynamicResource WebApiOpenDecompiling}"
+                                                    Stretch="Fill" />
+                                            </dxe:ButtonInfo.Content>
+                                        </dxe:ButtonInfo>
+                                        <!--  更改Http服务端口  -->
+                                        <dxe:ButtonInfo
+                                            Command="{Binding Path=DataContext.OnChangedWebApiPortCommand, RelativeSource={RelativeSource AncestorType=dxb:StatusBarControl}}"
+                                            GlyphKind="Apply"
+                                            ToolTip="{DynamicResource mainWin_StatusBar_HttpApiPortChange}" />
+                                    </dxe:ButtonEdit.Buttons>
+                                </dxe:ButtonEdit>
+                            </Grid>
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                </dxb:BarStaticItem>
+                <dxb:BarItemSeparator />
+                <dxb:BarStaticItem>
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center" Text="ImagePacks2：" />
+                                <!--  载入ImagePack2模型补丁  -->
+                                <dxe:ButtonEdit
+                                    Grid.Column="1"
+                                    Width="500"
+                                    Height="19"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Center"
+                                    AllowDefaultButton="False"
+                                    EditValue="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=ImagePacks2Options.ImagePacks2Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    IsEnabled="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=ImagePacks2ViewModel.IsLoading, Converter={StaticResource ConverterBoolenToFalse}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                    <dxe:ButtonEdit.Buttons>
+                                        <dxe:ButtonInfo Foreground="Gray">
+                                            <dxe:ButtonInfo.Content>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <!--  Img总数：  -->
+                                                    <TextBlock Foreground="Gray" Text="{DynamicResource mainWin_StatusBar_ImgCount}" />
+                                                    <TextBlock Foreground="Gray" Text="{Binding Source={x:Static services:ImagePack2Service.Instance}, Path=Count, Mode=OneWay}" />
+                                                </StackPanel>
+                                            </dxe:ButtonInfo.Content>
+                                        </dxe:ButtonInfo>
+                                        <dxe:ButtonInfo
+                                            ButtonKind="Toggle"
+                                            ClickMode="Press"
+                                            Command="{Binding TreeShowNpkIconCCommand}"
+                                            DataContext="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting}"
+                                            IsChecked="{Binding TreeShowNpkIcon, Mode=TwoWay}"
+                                            ToolTip="{DynamicResource PublicSetting_NpkIconsApplyToFileExplorer}"
+                                            ToolTipService.InitialShowDelay="50">
+                                            <dxe:ButtonInfo.Content>
+                                                <Image
+                                                    Width="14"
+                                                    Height="14"
+                                                    Source="{DynamicResource TreeViewIcon}"
+                                                    Stretch="Fill" />
+                                            </dxe:ButtonInfo.Content>
+                                        </dxe:ButtonInfo>
+                                        <!--  重载ImagePacks2目录(若修改了Npk应重载)  -->
+                                        <dxe:ButtonInfo
+                                            ButtonKind="Simple"
+                                            ClickMode="Press"
+                                            Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=ImagePacks2ViewModel.OnRefreshCommand}"
+                                            ToolTip="{DynamicResource mainWin_StatusBar_ImgReloadToolTip}">
+                                            <dxe:ButtonInfo.Content>
+                                                <Image
+                                                    Width="14"
+                                                    Height="14"
+                                                    Source="{DynamicResource HotReload}"
+                                                    Stretch="Fill" />
+                                            </dxe:ButtonInfo.Content>
+                                        </dxe:ButtonInfo>
+                                        <dxe:ButtonInfo
+                                            Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=ImagePacks2ViewModel.OnClearCommand}"
+                                            Foreground="HotPink"
+                                            ToolTip="{DynamicResource mess_OnClearCommand}"
+                                            ToolTipService.InitialShowDelay="50">
+                                            <dxe:ButtonInfo.Content>
+                                                <Image
+                                                    Width="12"
+                                                    Height="12"
+                                                    Source="{DynamicResource Close_red_16x}"
+                                                    Stretch="Fill" />
+                                            </dxe:ButtonInfo.Content>
+                                        </dxe:ButtonInfo>
+                                        <!--  浏览并设置DNF客户端模型目录  -->
+                                        <dxe:ButtonInfo
+                                            Command="{Binding Source={x:Static root:AppCore.ViewModelBase}, Path=ImagePacks2ViewModel.OnLoadImagePacks2Command}"
+                                            GlyphKind="Regular"
+                                            ToolTip="{DynamicResource mainWin_StatusBar_SetDnfClientModelDir}"
+                                            ToolTipService.InitialShowDelay="50" />
+                                    </dxe:ButtonEdit.Buttons>
+                                </dxe:ButtonEdit>
+                            </Grid>
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                </dxb:BarStaticItem>
+                <dxb:BarItemSeparator />
+                <!--  释放内存  -->
+                <dxb:BarButtonItem
+                    BarItemDisplayMode="ContentAndGlyph"
+                    Command="{Binding ClearMemoryCommand}"
+                    Content="{DynamicResource mainWin_StatusBar_ReleaseMemory}"
+                    Glyph="{DynamicResource Memory}"
+                    IsVisible="True"
+                    ToolTip="{DynamicResource mainWin_StatusBar_ReleaseMemoryToolTip}" />
+                <dxb:BarStaticItem Alignment="Far">
+                    <dxb:BarStaticItem.ContentTemplate>
+                        <DataTemplate>
+                            <dxe:ProgressBarEdit
+                                x:Name="navProgressBar"
+                                Width="200"
+                                Height="18"
+                                Maximum="1"
+                                Visibility="{Binding Path=DataContext.Progress, RelativeSource={RelativeSource AncestorType=dxb:StatusBarControl}, Converter={StaticResource ConverterMainWindowProgressVisibility}}"
+                                Value="{Binding Path=DataContext.Progress, RelativeSource={RelativeSource AncestorType=dxb:StatusBarControl}}">
+                                <!--<dxe:ProgressBarEdit.Style>
+                                    <Style TargetType="dxe:ProgressBarEdit">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=DataContext.Progress, RelativeSource={RelativeSource AncestorType=dxb:StatusBarControl}}" Value="100">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </dxe:ProgressBarEdit.Style>-->
+                            </dxe:ProgressBarEdit>
+                        </DataTemplate>
+                    </dxb:BarStaticItem.ContentTemplate>
+                </dxb:BarStaticItem>
+
+                <dxb:BarButtonItem
+                    Command="{Binding TestCommand}"
+                    Content="Test"
+                    IsVisible="True"
+                    ToolTip="{DynamicResource mainWin_StatusBar_TestButton}"
+                    ToolTipService.InitialShowDelay="50" />
+            </dxb:StatusBarControl>
+        </Grid>
+    </dxb:BarManager>
+</dx:ThemedWindow>

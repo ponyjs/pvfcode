@@ -265,7 +265,7 @@ namespace PvfCode
             var len = databytes.Length;
             if (file.DataLen < len) return false;
             int byteIndex = -1;
-            for (var i = 2; i < file.DataLen; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen; i += 5)
             {
                 if (file.Data[i] != databytes[0] ||
                     BitConverter.ToInt32(file.Data, i + 1) != BitConverter.ToInt32(databytes, 1))
@@ -339,7 +339,7 @@ namespace PvfCode
             var len = file.DataLen;
 
             var path = file.FilePathHeader;
-            for (var i = 2; i < len; i += 10)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < len; i += 10)
             {
                 var code = BitConverter.ToInt32(dat, i + 1);
 
@@ -373,7 +373,7 @@ namespace PvfCode
 
             var dat = file.Data;
             var len = file.DataLen;
-            for (var i = 2; i < len; i += 10)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < len; i += 10)
             {
                 var code = BitConverter.ToInt32(dat, i + 1);
                 if (!result.ContainsKey(code))
@@ -432,7 +432,7 @@ namespace PvfCode
 
             var dat = file.Data;
             var len = file.DataLen;
-            for (var i = 2; i < len; i += 10)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < len; i += 10)
             {
                 try
                 {
@@ -489,7 +489,7 @@ namespace PvfCode
             var len = file.DataLen;
 
             var path = file.FilePathHeader;
-            for (var i = 2; i < len; i += 10)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < len; i += 10)
             {
                 var code = BitConverter.ToInt32(dat, i + 1);
                 if (!result.ContainsKey(code))
@@ -629,7 +629,7 @@ namespace PvfCode
 
             if (anotherfile.DataLen != file.DataLen) return false;
 
-            for (var i = 2; i < file.DataLen - 4; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
             {
                 var x = file.Data[i];
                 if (x == 5 || x == 6 || x == 7 || x == 8 || x == 10)

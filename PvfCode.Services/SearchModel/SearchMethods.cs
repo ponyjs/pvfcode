@@ -28,7 +28,7 @@ namespace PvfCode.Services.SearchModel
         public static bool SearchNum(this PvfFile file, int num)
         {
             if (!file.IsScriptFile) return false;
-            for (var i = 2; i < file.DataLen - 4; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
                 if ((file.Data[i] == 2 || file.Data[i] == 4) && BitConverter.ToInt32(file.Data, i + 1) == num)
                     return true;
 
@@ -40,7 +40,7 @@ namespace PvfCode.Services.SearchModel
             var len = databytes.Length;
             if (!file.IsScriptFile) return false;
             if (file.DataLen < len) return false;
-            for (var i = 2; i < file.DataLen; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen; i += 5)
             {
                 if (file.Data[i] != databytes[0] ||
                     BitConverter.ToInt32(file.Data, i + 1) != BitConverter.ToInt32(databytes, 1))
@@ -96,7 +96,7 @@ namespace PvfCode.Services.SearchModel
 
             if (anotherfile.DataLen != file.DataLen) return false;
 
-            for (var i = 2; i < file.DataLen - 4; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
             {
                 var x = file.Data[i];
                 if (x == 5 || x == 6 || x == 7 || x == 8 || x == 10)

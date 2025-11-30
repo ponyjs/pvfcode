@@ -13,6 +13,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using Utools;
 using WinCopies.Collections.DotNetFix.Generic;
 
 namespace PvfCode.Models.Pvf
@@ -53,26 +54,61 @@ namespace PvfCode.Models.Pvf
                 return;
 
             var length = file.DataLen;
-            _pvfstrlist = new StrListFile[(length - 2) / 10];
-
-            PooledDictionary<string, int> korFileList = new();
-            var id = 0;
-            //获取kor.str文件列表
-            for (var i = 2; i < length; i += 10)
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
             {
-                var strFileName = pvf.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1 + 5));
-                if (korFileList.ContainsKey(strFileName))
-                {
-                    AppSetting.Instance.GetIlogger()?.Error("n_string.lst 文件中存在重复的kor.str文件名:" + strFileName);
-                }
-                else
-                {
-                    korFileList.Add(strFileName, id);
-                }
-                id++;
+                _pvfstrlist = new StrListFile[(length - 2) / 10];
+            }
+            else {
+                _pvfstrlist = new StrListFile[(length) / 5];
             }
 
-            //加载kor.str数据
+
+               PooledDictionary<string, int> korFileList = new();
+            var id = 0;
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+            {
+                //获取kor.str文件列表
+                for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < length; i += 10)
+                {
+                    var strFileName = pvf.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1 + 5));
+                    if (korFileList.ContainsKey(strFileName))
+                    {
+                        AppSetting.Instance.GetIlogger()?.Error("n_string.lst 文件中存在重复的kor.str文件名:" + strFileName);
+                    }
+                    else
+                    {
+                        korFileList.Add(strFileName, id);
+                    }
+                    id++;
+                }
+            }
+            else {
+                for (var i = 0; i < length; i += 5)
+                {
+                    if (file.Data[i] == (byte)3 || file.Data[i] == (byte)5 || file.Data[i] == (byte)6 || file.Data[i] == (byte)7 || file.Data[i] == (byte)8)
+                    {
+                        var strFileName = pvf.GetStringByOffset(BitConverter.ToInt32(file.Data, i + 1));
+                        var index = pvf.GetFile(strFileName);
+                        if (index != null) {
+                            if (korFileList.ContainsKey(strFileName))
+                            {
+                                AppSetting.Instance.GetIlogger()?.Error("n_string.lst 文件中存在重复的kor.str文件名:" + strFileName);
+                            }
+                            else
+                            {
+                                korFileList.Add(strFileName, id);
+                            }
+                        }
+                            
+                        //LoadstrFile(Encoding.GetEncoding((int)type).GetString(index.Data).TrimEnd(new char[1]), id,
+                        //    strFileName);
+                        id++;
+                    }
+
+                }
+            }
+
+                //加载kor.str数据
 
             foreach (var filePath in korFileList)
             {

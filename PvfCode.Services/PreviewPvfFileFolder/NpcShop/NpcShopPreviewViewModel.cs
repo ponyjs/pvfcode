@@ -1,6 +1,6 @@
 ﻿using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
-using DevExpress.Xpf.Core;
+
 using PvfCode.Models.Pvf;
 using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services.PvfParsingNew;

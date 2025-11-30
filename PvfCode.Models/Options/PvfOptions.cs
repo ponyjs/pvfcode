@@ -301,7 +301,185 @@ namespace PvfCode
                 _DefaultEncoding = value;
             }
         }
-
+        private PvfVersionType? _DefaultVersionType;
+        private int? _DefaultcodeOffset;
+        public int DefaultcodeOffset
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 2;
+                }
+                else { 
+                    return 0;
+                }
+                
+            }
+        }
+        public int G_ScriptTypeInt//2 0
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 2;
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+        }
+        public int G_ScriptTypeIntEx//3 1
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 3;
+                }
+                else
+                {
+                    return 1;
+                }
+            }
+        }
+        public int G_ScriptTypeFloat//4 2
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 4;
+                }
+                else
+                {
+                    return 2;
+                }
+            }
+        }
+        public int G_ScriptTypeSection//5 3
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 5;
+                }
+                else
+                {
+                    return 3;
+                }
+            }
+        }
+        public int G_ScriptTypeCommand//6 5
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 6;
+                }
+                else
+                {
+                    return 5;
+                }
+            }
+        }
+        public int G_ScriptTypeString//7 6
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 7;
+                }
+                else
+                {
+                    return 6;
+                }
+            }
+        }
+        public int G_ScriptTypeCommandSeparator//8 7
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 8;
+                }
+                else
+                {
+                    return 7;
+                }
+            }
+        }
+        public int G_ScriptTypeCommandStringLinkIndex//9 8
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    return 9;
+                }
+                else
+                {
+                    return 8;
+                }
+            }
+        }
+        public PvfVersionType DefaultVersionType
+        {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                return _DefaultVersionType.Value;
+            }
+            set
+            {
+                _DefaultVersionType = value;
+            }
+        }
         /// <summary>
         /// 根据编码转换pvf字符串
         /// </summary>

@@ -79,6 +79,8 @@ namespace PvfCode
         als__,
         ani_new,
         tlk,
+        lua,
+        xui,
         未知
     }
 }

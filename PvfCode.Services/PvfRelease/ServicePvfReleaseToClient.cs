@@ -754,7 +754,9 @@ namespace PvfCode.Services.PvfRelease
             if (lstFile == null)
             {
                 //如果文件不存在则添加
-                Pvf.FileList.Add(filePath, new PvfFile(filePath));
+                var file = new PvfFile(filePath);
+                Pvf.InitFileEntity(file);
+                Pvf.FileList.Add(filePath, file);
                 AppSetting.Instance.GetIlogger()?.TreeListAddFiles(new Collections.Pooled.PooledList<string>() { filePath });
             }
             string lstText = Pvf.GetFileText(filePath);
@@ -806,11 +808,14 @@ namespace PvfCode.Services.PvfRelease
             {
                 var newFIle = (PvfFile)olFile.Clone();
                 newFIle.Rename(newFilePath);
+                Pvf.InitFileEntity(newFIle);
                 Pvf.FileList.Add(newFilePath, newFIle);
             }
             else
             {
-                Pvf.FileList.Add(newFilePath, new PvfFile(newFilePath));
+                var file = new PvfFile(newFilePath);
+                Pvf.InitFileEntity(file);
+                Pvf.FileList.Add(newFilePath, file);
                 //获取旧装备的品级
 
                 int rarity = 0;

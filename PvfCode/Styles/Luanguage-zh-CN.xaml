@@ -441,6 +441,7 @@
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_NavigateBack">向后导航</sys:String>
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_NavigateForward">向前导航</sys:String>
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_SwitchPvfGlobalEncodingToolTip">切换PVF全局编码</sys:String>
+    <sys:String x:Key="mainWin_bar_ToolBar_subItem_SwitchPvfGlobalVersionToolTip">切换PVF版本</sys:String>
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_ImportFile">导入文件</sys:String>
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_ExtractFile">提取文件</sys:String>
     <sys:String x:Key="mainWin_bar_ToolBar_subItem_Search">搜索</sys:String>
