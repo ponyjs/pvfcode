@@ -99,7 +99,7 @@
                                                             <Image
                                                                 Width="16"
                                                                 Height="16"
-                                                                Source="pack://application:,,,/DevExpress.Images.v23.2;component/DevAV/Actions/About_16x16.png" />
+                                                                Source="pack://application:,,,/DevExpress.Images.v24.1;component/DevAV/Actions/About_16x16.png" />
                                                             <TextBlock Text=" Справка" />
                                                         </StackPanel>
                                                     </dx:SimpleButton.Content>

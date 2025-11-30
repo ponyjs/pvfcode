@@ -8,7 +8,7 @@
     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
-    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v24.1"
     xmlns:dxmvvm1="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
     xmlns:enums="clr-namespace:PvfCode.Models.Options.Enums;assembly=PvfCode.Models"
     xmlns:enums1="clr-namespace:PvfCode.Dot.Desktop.Enums;assembly=PvfCode.Dot"

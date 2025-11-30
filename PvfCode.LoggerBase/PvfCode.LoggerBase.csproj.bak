@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Ben.Demystifier" Version="0.4.1" />
-    <PackageReference Include="DevExpress.Mvvm" Version="23.1.5" />
+    <PackageReference Include="DevExpress.Mvvm" Version="24.1.6" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="DevExpress.Mvvm.v23.1">
+    <Reference Include="DevExpress.Mvvm.v24.1">
       
     </Reference>
   </ItemGroup>

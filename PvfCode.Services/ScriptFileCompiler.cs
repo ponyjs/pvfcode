@@ -312,6 +312,107 @@ namespace PvfCode.Services
         }
 
         /// <summary>
+        /// 空洞提交
+        /// </summary>
+        /// <param name="content"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        private static string HnadScriptContent(string content)
+        {
+            if (content == null) return string.Empty;
+
+            try
+            {
+                // ========== 阶段1：规则处理 ==========
+                //content = content.Replace("<include>", "[equipment ani script]\r\n");
+                content = Regex.Replace(content, @"//[^\r\n]*", "\r\n");
+                content = Regex.Replace(content, @"(\[name\])<", "$1\r\n<");
+                content = Regex.Replace(content, @"\]\s", "]\t\r\n");
+                //content = content.Replace(">", "``>\t");
+
+                // ========== 阶段2：空格 -> 制表符（排除 [] 与 `...` 内），且折叠多余制表符 ==========
+                bool inTag = false;
+                bool inBacktick = false;
+                bool lastWasTabOutside = false;
+                var sb = new StringBuilder(content.Length);
+
+                foreach (char c in content)
+                {
+                    if (c == '[')
+                    {
+                        inTag = true;
+                        lastWasTabOutside = false;
+                        sb.Append(c);
+                        continue;
+                    }
+                    if (c == ']')
+                    {
+                        inTag = false;
+                        lastWasTabOutside = false;
+                        sb.Append(c);
+                        continue;
+                    }
+                    if (c == '`')
+                    {
+                        inBacktick = !inBacktick;
+                        lastWasTabOutside = false;
+                        sb.Append(c);
+                        continue;
+                    }
+
+                    if (!inTag && !inBacktick)
+                    {
+                        if (c == ' ')
+                        {
+                            if (!lastWasTabOutside)
+                            {
+                                sb.Append('\t');
+                                lastWasTabOutside = true;
+                            }
+                            continue;
+                        }
+                        else if (c == '\t')
+                        {
+                            if (!lastWasTabOutside)
+                            {
+                                sb.Append('\t');
+                                lastWasTabOutside = true;
+                            }
+                            continue;
+                        }
+                        else
+                        {
+                            sb.Append(c);
+                            lastWasTabOutside = false;
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                        if (c == '\n' || c == '\r') lastWasTabOutside = false;
+                    }
+                }
+
+                string processed = sb.ToString();
+
+                // ========== 阶段3：删除空行 ==========
+                var lines = processed.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None);
+                var sbFinal = new StringBuilder();
+                foreach (var line in lines)
+                {
+                    if (string.IsNullOrWhiteSpace(line)) continue; // 跳过空行
+                    sbFinal.AppendLine(line);
+                }
+                return sbFinal.ToString();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("空洞HnadScriptContent error:" + ex.Message, ex);
+            }
+        }
+
+        /// <summary>
         ///     尝试编译并返回错误数据
         /// </summary>
         /// <param name="fileName"></param>
@@ -322,8 +423,8 @@ namespace PvfCode.Services
         private List<ErrorItem> Compile(string fileName, string scriptText, bool readOnly, Stream stream, bool compileChinaScriptFile)
         {
             //scriptText = new Regex(@"<(.*)::(.*)`.*`>").Replace(scriptText, "\t<$1::$2``>\t");
-            scriptText = new Regex(@"<(\d+::.+?)`.+?`>").Replace(scriptText, @"<$1``>"); //Bug Fixed
-            //修复空格的问题
+            scriptText = new Regex(@"<(\d+::.+?)`.+?`>").Replace(scriptText, @"<$1``>");
+            //scriptText = HnadScriptContent(scriptText);
             var strArr = scriptText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
 
               .ToArray();
@@ -340,10 +441,11 @@ namespace PvfCode.Services
                 foreach (var item in lstStrings)
                 {
                     temp += item;
-                    if (temp.IndexOf("[") != -1)
-                    {
-                        temp = temp.Trim();
-                    }
+
+                    //if (temp.IndexOf("[") != -1)
+                    //{
+                    //    temp = temp.Trim();
+                    //}
                     var (type, data) = readOnly ? CompileItemReadOnly(temp) : compileChinaScriptFile ? CompileItemTargetIsChina(temp) : CompileItem(temp);
                     switch (type)
                     {

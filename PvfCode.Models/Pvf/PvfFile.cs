@@ -751,16 +751,19 @@ namespace PvfCode
             {
                 switch (jobChangeQuestValue)
                 {
+                    case 0:
+                        return QuestType.Common_unique;
+
                     case 1:
                         return QuestType.Charac_ConvertJob;
 
                     case 2:
                         return QuestType.Charac_Awakening;
 
-                    case 3:
+                    case 10:
                         return QuestType.Evolution;
 
-                    case 4:
+                    case 20:
                         return QuestType.SecondaryOccupation;
                 }
             }
@@ -1064,9 +1067,11 @@ namespace PvfCode
                 switch (typeValue)
                 {
                     case 0: equArmorType = EquArmorType.布甲; return true;
-                    case 1: equArmorType = EquArmorType.轻甲; return true;
-                    case 2: equArmorType = EquArmorType.重甲; return true;
-                    case 3: equArmorType = EquArmorType.板甲; return true;
+                    case 1: equArmorType = EquArmorType.皮甲; return true;
+
+                    case 2: equArmorType = EquArmorType.轻甲; return true;
+                    case 3: equArmorType = EquArmorType.重甲; return true;
+                    case 4: equArmorType = EquArmorType.板甲; return true;
                 }
             }
             return false;
