@@ -11,7 +11,7 @@
     xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
     xmlns:enum="clr-namespace:PvfCode.Services.SearchModel;assembly=PvfCode.Services"
     xmlns:enums="clr-namespace:PvfCode.Services.SearchModel.Enums;assembly=PvfCode.Services"
-    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
     xmlns:models="clr-namespace:PvfCode;assembly=PvfCode.Models"
     xmlns:root="clr-namespace:PvfCode"
     xmlns:search="clr-namespace:PvfCode.Converts.Search"

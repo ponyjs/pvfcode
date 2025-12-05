@@ -9,7 +9,7 @@
     xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
     xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
-    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
+    xmlns:i1="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.1"
     xmlns:macro="clr-namespace:PvfCode.Views.Macro"
     xmlns:root="clr-namespace:PvfCode"
     xmlns:texteditlib="clr-namespace:TextEditLib;assembly=TextEditLib"

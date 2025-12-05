@@ -29,6 +29,7 @@
 
                     <CheckBox Content="裁剪kor.str文件：未被引用的字符串" IsChecked="{Binding Path=PvfConfig.SavePvfPackTrimmableStringViewFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Source={x:Static appsetting:AppSetting.Instance}}" />
                     <Label Margin="5,0,0,0" Foreground="Gray">建议裁剪</Label>
+
                 </StackPanel>
             </StackPanel>
         </Border>

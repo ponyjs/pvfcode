@@ -1,7 +1,6 @@
 ﻿using Collections.Pooled;
 using DevExpress.Mvvm.Native;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.WindowsAPICodePack.COMNative.MediaDevices;
 using PvfCode.Models.Pvf;
 using PvfCode.Models.Pvf.Attributes;
 using PvfCode.Models.Pvf.Enums;
@@ -24,11 +23,6 @@ namespace PvfCode
         public PvfFile()
         {
             this.IsNewFile = true;
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
-            {
-                FileEntity = new RDAREntity();
-                
-            }
         }
 
         /// <summary>
@@ -37,32 +31,14 @@ namespace PvfCode
         /// <param name="fileName"></param>
         public PvfFile(string fileName)
         {
-
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                FileName = fileName;
-                FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(FileName);
-                FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
-                Checksum = FileNameBytesChecksum;
-                this.IsNewFile = true;
-                IsUpdated = true;
-            }
-            else {
-                FileName = fileName;
-                FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(FileName);
-                FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
-                Checksum = FileNameBytesChecksum;
-                FileEntity = new RDAREntity();
-                FileEntity.Type = IsType3Files ? 3 : 1;
-                FileEntity.file_full_path = fileName;
-                IsUpdated = true;
-                this.IsNewFile = true;
-            }
-            
+            FileName = fileName;
+            FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(FileName);
+            FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
+            Checksum = FileNameBytesChecksum;
+            this.IsNewFile = true;
+            IsUpdated = true;
         }
 
-        public RDAREntity FileEntity;
-        
         /// <summary>
         ///     初始化文件
         /// </summary>
@@ -73,36 +49,13 @@ namespace PvfCode
         /// <param name="offset"></param>
         public PvfFile(uint fileNameChecksum, byte[] fileNameBytes, int dataLen, uint checksum, int offset)
         {
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                FileNameBytesChecksum = fileNameChecksum;
-                FileNameBytes = fileNameBytes;
-                DataLen = dataLen;
-                Checksum = checksum;
-                Offset = offset;
-            }
-            //else
-            //{
-            //    FileName = fileName;
-            //    FileEntity = new RDAREntity();
-            //    FileEntity.Type = IsType3Files ? 3 : 1;
-            //    FileEntity.file_full_path = fileName;
-            //    IsUpdated = true;
-            //}
+            FileNameBytesChecksum = fileNameChecksum;
+            FileNameBytes = fileNameBytes;
+            DataLen = dataLen;
+            Checksum = checksum;
+            Offset = offset;
         }
-        public PvfFile(RDAREntity fileEntity)
-        {
-            FileEntity = fileEntity;
-            FileName = fileEntity.file_full_path;
 
-            //FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(FileName);
-            //FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
-            //Checksum = FileNameBytesChecksum;
-            Data = FileEntity.FileDataInGroup;
-            DataLen = (int)FileEntity.Size;
-        
-            IsUpdated = false;
-        }
         /// <summary>
         /// 物品代码
         /// </summary>
@@ -145,38 +98,18 @@ namespace PvfCode
         /// </summary>
         public string FileName
         {
-
-            get
-            {
-                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-                {
-                    return Encoding.GetEncoding(0x3b5)
-                    .GetString(FileNameBytes)
-                    .TrimEnd(new char[1]); // Replace('\\', '/').ToLower()
-                }
-                else {
-                    return _fileName;
-                }
-            }
-           
+            get => Encoding.GetEncoding(0x3b5).GetString(FileNameBytes)
+                .TrimEnd(new char[1]); // Replace('\\', '/').ToLower()
             set
             {
-                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-                {
-                    FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(value.Replace('\\', '/').ToLower());
-                    FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
-                    if (DataLen > 0)
-                        Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
-                    IsUpdated = true;
-                }
-                else {
-                    _fileName = value;
-                    IsUpdated = true;
-                }
+                FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(value.Replace('\\', '/').ToLower());
+                FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
+                if (DataLen > 0)
+                    Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
+                IsUpdated = true;
             }
         }
-        private string _fileName { get; set; }
-       
+
         /// <summary>
         ///     取文件短名
         /// </summary>
@@ -241,29 +174,13 @@ namespace PvfCode
         /// <summary>
         ///     判断文件是否为脚本文件
         /// </summary>
-        public bool IsScriptFile
-        {
-            get {
-                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-                {
-                    return Data?.Length >= 2 && BitConverter.ToUInt16(Data, 0) == 0xd0b0;
-                }
-                else { 
-                    return !IsType3Files;
-                }
-            }
-            set { 
-
-            }
-        }
-        
+        public bool IsScriptFile => Data?.Length >= 2 && BitConverter.ToUInt16(Data, 0) == 0xd0b0;
 
         /// <summary>
         ///     判断文件是否为二进制ANI文件
         /// </summary>
         public bool IsBinaryAniFile => !IsScriptFile && FileName.EndsWith(".ani");
- 
-        public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui");
+
         /// <summary>
         /// 扩展名
         /// </summary>
@@ -309,30 +226,12 @@ namespace PvfCode
 
         public void WriteFileData(byte[] fileData)
         {
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                DataLen = fileData.Length;
-                if (DataLen <= 0) return;
-                Data = new byte[GetBlockLength()];
-                Buffer.BlockCopy(fileData, 0, Data, 0, DataLen);
-                Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
-                IsUpdated = true;
-            }
-            else {
-                FileEntity.Size = (uint)fileData.Length;
-                if (FileEntity.Size <= 0)
-                {
-                    FileEntity.Size = 0;
-                    FileEntity.FileDataInGroup = new byte[FileEntity.Size];
-                    return;
-                }
-                FileEntity.FileDataInGroup = new byte[FileEntity.Size];
-                Buffer.BlockCopy(fileData, 0, FileEntity.FileDataInGroup, 0, (int)FileEntity.Size);
-                Data = FileEntity.FileDataInGroup;
-                DataLen = (int)FileEntity.Size;
-                //Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
-                IsUpdated = true;
-            }
+            DataLen = fileData.Length;
+            if (DataLen <= 0) return;
+            Data = new byte[GetBlockLength()];
+            Buffer.BlockCopy(fileData, 0, Data, 0, DataLen);
+            Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
+            IsUpdated = true;
         }
 
         public void InitFile(byte[] bytes)
@@ -362,13 +261,8 @@ namespace PvfCode
         public void Rename(string newFileName)
         {
             FileName = newFileName;
-            IsUpdated = true;
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
-            {
-                FileEntity.file_full_path = FileName;
-                FileEntity.Type = IsType3Files ? 3 : 1;
-            }
         }
+
         public override string ToString()
         {
             return FileName;
@@ -449,7 +343,7 @@ namespace PvfCode
         {
             if (Data != null && DataLen >= 7)
             {
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
                     //var data = BitConverter.ToInt32(Data, index + 1);
@@ -475,7 +369,7 @@ namespace PvfCode
             int number = 0;
             if (Data != null && DataLen >= 7)
             {
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
                     //var data = BitConverter.ToInt32(Data, index + 1);
@@ -501,32 +395,20 @@ namespace PvfCode
         {
             PooledList<int> list = new();
             if (Data != null && DataLen >= 7)
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
                     var data = BitConverter.ToInt32(Data, index + 1);
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                        10,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeString,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommand,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator
-                    };
-
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        list.Add(data);
-                        continue;
+                        case 5:
+                        case 10:
+                        case 7:
+                        case 6:
+                        case 8:
+                            list.Add(data);
+                            continue;
                     }
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //    case 10:
-                    //    case 7:
-                    //    case 6:
-                    //    case 8:
-                    //        list.Add(data);
-                    //        continue;
-                    //}
                 }
             return list;
         }
@@ -534,32 +416,20 @@ namespace PvfCode
         public void GetStringDatas(ConcurrentBag<int> list)
         {
             if (Data != null && DataLen >= 7)
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
                     var data = BitConverter.ToInt32(Data, index + 1);
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                        10,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeString,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommand,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator
-                    };
-
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        list.Add(data);
-                        continue;
+                        case 5:
+                        case 10:
+                        case 7:
+                        case 6:
+                        case 8:
+                            list.Add(data);
+                            continue;
                     }
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //    case 10:
-                    //    case 7:
-                    //    case 6:
-                    //    case 8:
-                    //        list.Add(data);
-                    //        continue;
-                    //}
                 }
         }
 
@@ -596,49 +466,29 @@ namespace PvfCode
             if (Data != null && DataLen >= 7)
             {
                 var olData = this.Data.ToArray();
-                for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < DataLen - 4; i += 5)
+                for (var i = 2; i < DataLen - 4; i += 5)
                 {
                     var type = Data[i];
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                        10,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeString,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommand,
-                        (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator
-                    };
 
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        var currentIndex = i + 1;
-                        if (dic.TryGetValue(BitConverter.ToInt32(olData, currentIndex), out int newVal))
-                        {
-                            var newBytes = BitConverter.GetBytes((uint)newVal);
-                            Buffer.BlockCopy(newBytes, 0, this.Data, currentIndex, newBytes.Length);
-                            if (!this.IsUpdated)
+                        case 5:
+                        case 10:
+                        case 7:
+                        case 6:
+                        case 8:
+                            var currentIndex = i + 1;
+                            if (dic.TryGetValue(BitConverter.ToInt32(olData, currentIndex), out int newVal))
                             {
-                                IsUpdated = true;
+                                var newBytes = BitConverter.GetBytes((uint)newVal);
+                                Buffer.BlockCopy(newBytes, 0, this.Data, currentIndex, newBytes.Length);
+                                if (!this.IsUpdated)
+                                {
+                                    IsUpdated = true;
+                                }
                             }
-                        }
-                        continue;
+                            continue;
                     }
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //    case 10:
-                    //    case 7:
-                    //    case 6:
-                    //    case 8:
-                    //        var currentIndex = i + 1;
-                    //        if (dic.TryGetValue(BitConverter.ToInt32(olData, currentIndex), out int newVal))
-                    //        {
-                    //            var newBytes = BitConverter.GetBytes((uint)newVal);
-                    //            Buffer.BlockCopy(newBytes, 0, this.Data, currentIndex, newBytes.Length);
-                    //            if (!this.IsUpdated)
-                    //            {
-                    //                IsUpdated = true;
-                    //            }
-                    //        }
-                    //        continue;
-                    //}
                 }
             }
         }
@@ -656,40 +506,22 @@ namespace PvfCode
             if (strId == -1) return false;
             if (Data != null && DataLen >= 7)
             {
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                        
-                    };
-
-                    if (accepted.Contains(type))
-                    {
-                        int currentIndex = index + 1;
-
-                        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                        {
-                            rarity = BitConverter.ToInt32(Data, currentIndex + 5);
-                            return true;
-                        }
-                        continue;
-                    }
-
-
-
                     //var data = BitConverter.ToInt32(Data, index + 1);
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //        int currentIndex = index + 1;
+                    switch (type)
+                    {
+                        case 5:
+                            int currentIndex = index + 1;
 
-                    //        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                    //        {
-                    //            rarity = BitConverter.ToInt32(Data, currentIndex + 5);
-                    //            return true;
-                    //        }
-                    //        continue;
-                    //}
+                            if (BitConverter.ToInt32(Data, currentIndex) == strId)
+                            {
+                                rarity = BitConverter.ToInt32(Data, currentIndex + 5);
+                                return true;
+                            }
+                            continue;
+                    }
                 }
             }
             return false;
@@ -790,37 +622,22 @@ namespace PvfCode
             }
             if (Data != null && DataLen >= 7)
             {
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection
-                    };
-
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        int currentIndex = index + 1;
-                        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                        {
-                            if (index + 10 >= DataLen) return false;
-                            if (index + 14 >= DataLen) return false;
-                            icon = new KeyValuePair<string, int>(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6)), BitConverter.ToInt32(Data, index + 11));
-                            return true;
-                        }
-                        continue;
+                        case 5:
+                            int currentIndex = index + 1;
+                            if (BitConverter.ToInt32(Data, currentIndex) == strId)
+                            {
+                                if (index + 10 >= DataLen) return false;
+                                if (index + 14 >= DataLen) return false;
+                                icon = new KeyValuePair<string, int>(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6)), BitConverter.ToInt32(Data, index + 11));
+                                return true;
+                            }
+                            continue;
                     }
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //        int currentIndex = index + 1;
-                    //        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                    //        {
-                    //            if (index + 10 >= DataLen) return false;
-                    //            if (index + 14 >= DataLen) return false;
-                    //            icon = new KeyValuePair<string, int>(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6)), BitConverter.ToInt32(Data, index + 11));
-                    //            return true;
-                    //        }
-                    //        continue;
-                    //}
                 }
             }
             return false;
@@ -866,37 +683,22 @@ namespace PvfCode
             if (strId == -1) return false;
             if (Data != null && DataLen >= 7)
             {
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+                for (var index = 2; index < DataLen - 4; index += 5)
                 {
                     var type = Data[index];
                     //var data = BitConverter.ToInt32(Data, index + 1);
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-
- };
-
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        int currentIndex = index + 1;
+                        case 5:
+                            int currentIndex = index + 1;
 
-                        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                        {
-                            npcId = BitConverter.ToInt32(Data, currentIndex + 5);
-                            return true;
-                        }
-                        continue;
+                            if (BitConverter.ToInt32(Data, currentIndex) == strId)
+                            {
+                                npcId = BitConverter.ToInt32(Data, currentIndex + 5);
+                                return true;
+                            }
+                            continue;
                     }
-                    //switch (type)
-                    //{
-                    //    case 5:
-                    //        int currentIndex = index + 1;
-
-                    //        if (BitConverter.ToInt32(Data, currentIndex) == strId)
-                    //        {
-                    //            npcId = BitConverter.ToInt32(Data, currentIndex + 5);
-                    //            return true;
-                    //        }
-                    //        continue;
-                    //}
                 }
             }
             return false;
@@ -918,50 +720,28 @@ namespace PvfCode
             int jobChangeQuestValue = -1;
             string? gradeValue = null;
             int eventValue = -1;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-
-                    int currentIndex = index + 1;
-                    var strId = BitConverter.ToInt32(Data, currentIndex);
-                    if (jobChangeQuestStrId != -1 && strId == jobChangeQuestStrId)
-                    {
-                        jobChangeQuestValue = BitConverter.ToInt32(Data, index + 6);
-                    }
-                    else if (gradeStrId != -1 && strId == gradeStrId)
-                    {
-                        gradeValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
-                    }
-                    else if (eventStrId != -1 && strId == eventStrId)
-                    {
-                        eventValue = BitConverter.ToInt32(Data, index + 6);
-                    }
-                    break;
+                    case 5:
+                        int currentIndex = index + 1;
+                        var strId = BitConverter.ToInt32(Data, currentIndex);
+                        if (jobChangeQuestStrId != -1 && strId == jobChangeQuestStrId)
+                        {
+                            jobChangeQuestValue = BitConverter.ToInt32(Data, index + 6);
+                        }
+                        else if (gradeStrId != -1 && strId == gradeStrId)
+                        {
+                            gradeValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
+                        }
+                        else if (eventStrId != -1 && strId == eventStrId)
+                        {
+                            eventValue = BitConverter.ToInt32(Data, index + 6);
+                        }
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-                //        var strId = BitConverter.ToInt32(Data, currentIndex);
-                //        if (jobChangeQuestStrId != -1 && strId == jobChangeQuestStrId)
-                //        {
-                //            jobChangeQuestValue = BitConverter.ToInt32(Data, index + 6);
-                //        }
-                //        else if (gradeStrId != -1 && strId == gradeStrId)
-                //        {
-                //            gradeValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
-                //        }
-                //        else if (eventStrId != -1 && strId == eventStrId)
-                //        {
-                //            eventValue = BitConverter.ToInt32(Data, index + 6);
-                //        }
-                //        break;
-                //}
                 if (jobChangeQuestValue != -1 && gradeValue != null && eventValue != -1)
                 {
                     break;
@@ -971,19 +751,16 @@ namespace PvfCode
             {
                 switch (jobChangeQuestValue)
                 {
-                    case 0:
-                        return QuestType.Common_unique;
-
                     case 1:
                         return QuestType.Charac_ConvertJob;
 
                     case 2:
                         return QuestType.Charac_Awakening;
 
-                    case 10:
+                    case 3:
                         return QuestType.Evolution;
 
-                    case 20:
+                    case 4:
                         return QuestType.SecondaryOccupation;
                 }
             }
@@ -1047,22 +824,18 @@ namespace PvfCode
                 {
                     var type = Data[index];
                     //var data = BitConverter.ToInt32(Data, index + 1);
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-
- };
-
-                    if (accepted.Contains(type))
+                    switch (type)
                     {
-                        int currentIndex = index + 1;
-                        if (BitConverter.ToInt32(Data, currentIndex) == aniSectionStrId && index + 5 < this.DataLen)
-                        {
-                            string path = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, currentIndex + 5));
-                            aniFilePath = path == null ? string.Empty : path.ToLower();
-                            return true;
-                        }
-                        continue;
+                        case 5:
+                            int currentIndex = index + 1;
+                            if (BitConverter.ToInt32(Data, currentIndex) == aniSectionStrId && index + 5 < this.DataLen)
+                            {
+                                string path = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, currentIndex + 5));
+                                aniFilePath = path == null ? string.Empty : path.ToLower();
+                                return true;
+                            }
+                            continue;
                     }
-                    
                 }
             }
             return false;
@@ -1097,130 +870,54 @@ namespace PvfCode
             int equipmentTypeStrId = pvf.Strtable.GetStringTableId("[equipment type]");
             int subTypeStrId = pvf.Strtable.GetStringTableId("[sub type]");
 
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-                    int currentIndex = index + 1;
-                    int sectionId = BitConverter.ToInt32(Data, currentIndex);
-                    if (sectionId == equipmentTypeStrId && index + 5 < this.DataLen)
-                    {
-                        var equipmentStrValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, currentIndex + 5));
-                        if (equipmentStrValue == "[creature]")
+                    case 5:
+                        int currentIndex = index + 1;
+                        int sectionId = BitConverter.ToInt32(Data, currentIndex);
+                        if (sectionId == equipmentTypeStrId && index + 5 < this.DataLen)
                         {
-                            if (subTypeStrId != -1)
+                            var equipmentStrValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, currentIndex + 5));
+                            if (equipmentStrValue == "[creature]")
                             {
-                                for (var subIndex = AppSetting.Instance.PvfConfig.DefaultcodeOffset; subIndex < DataLen - 4; subIndex += 5)
+                                if (subTypeStrId != -1)
                                 {
-                                    var subType = Data[subIndex];
-                                    HashSet<byte> accepted1 = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
-
-                                    if (accepted1.Contains(type))
+                                    for (var subIndex = 2; subIndex < DataLen - 4; subIndex += 5)
                                     {
-                                        int subCurrentIndex = subIndex + 1;
-                                        int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
-                                        if (subSectionId == subTypeStrId && subIndex + 5 < this.DataLen)
+                                        var subType = Data[subIndex];
+                                        switch (subType)
                                         {
-                                            if (BitConverter.ToInt32(Data, subCurrentIndex + 5) == 1)
-                                            {
-                                                return EquTypeDefault.PetEgg;
-                                            }
+                                            case 5:
+                                                int subCurrentIndex = subIndex + 1;
+                                                int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
+                                                if (subSectionId == subTypeStrId && subIndex + 5 < this.DataLen)
+                                                {
+                                                    if (BitConverter.ToInt32(Data, subCurrentIndex + 5) == 1)
+                                                    {
+                                                        return EquTypeDefault.PetEgg;
+                                                    }
+                                                }
+                                                break;
                                         }
-                                        continue;
                                     }
-                                    //switch (subType)
-                                    //{
-                                    //    case 5:
-                                    //        int subCurrentIndex = subIndex + 1;
-                                    //        int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
-                                    //        if (subSectionId == subTypeStrId && subIndex + 5 < this.DataLen)
-                                    //        {
-                                    //            if (BitConverter.ToInt32(Data, subCurrentIndex + 5) == 1)
-                                    //            {
-                                    //                return EquTypeDefault.PetEgg;
-                                    //            }
-                                    //        }
-                                    //        break;
-                                    //}
                                 }
+                                return EquTypeDefault.Pet;
                             }
-                            return EquTypeDefault.Pet;
+                            else if (equipmentStrValue == "[artifact red]" || equipmentStrValue == "[artifact blue]" || equipmentStrValue == "[artifact green]")
+                            {
+                                return EquTypeDefault.PetEqu;
+                            }
+                            else if (AppSetting.Instance.PvfConfig.AvatarParts.Contains(equipmentStrValue))
+                            {
+                                return EquTypeDefault.Avatar;
+                            }
+                            return EquTypeDefault.Default;
                         }
-                        else if (equipmentStrValue == "[artifact red]" || equipmentStrValue == "[artifact blue]" || equipmentStrValue == "[artifact green]")
-                        {
-                            return EquTypeDefault.PetEqu;
-                        }
-                        else if (AppSetting.Instance.PvfConfig.AvatarParts.Contains(equipmentStrValue))
-                        {
-                            return EquTypeDefault.Avatar;
-                        }
-                        return EquTypeDefault.Default;
-                    }
-                    break;
-                    continue;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-                //        int sectionId = BitConverter.ToInt32(Data, currentIndex);
-                //        if (sectionId == equipmentTypeStrId && index + 5 < this.DataLen)
-                //        {
-                //            var equipmentStrValue = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, currentIndex + 5));
-                //            if (equipmentStrValue == "[creature]")
-                //            {
-                //                if (subTypeStrId != -1)
-                //                {
-                //                    for (var subIndex = AppSetting.Instance.PvfConfig.DefaultcodeOffset; subIndex < DataLen - 4; subIndex += 5)
-                //                    {
-                //                        var subType = Data[subIndex];
-                //                        HashSet<byte> accepted1 = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
-                //                        if (accepted1.Contains(type))
-                //                        {
-                //                            int subCurrentIndex = subIndex + 1;
-                //                            int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
-                //                            if (subSectionId == subTypeStrId && subIndex + 5 < this.DataLen)
-                //                            {
-                //                                if (BitConverter.ToInt32(Data, subCurrentIndex + 5) == 1)
-                //                                {
-                //                                    return EquTypeDefault.PetEgg;
-                //                                }
-                //                            }
-                //                            continue;
-                //                        }
-                //                        //switch (subType)
-                //                        //{
-                //                        //    case 5:
-                //                        //        int subCurrentIndex = subIndex + 1;
-                //                        //        int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
-                //                        //        if (subSectionId == subTypeStrId && subIndex + 5 < this.DataLen)
-                //                        //        {
-                //                        //            if (BitConverter.ToInt32(Data, subCurrentIndex + 5) == 1)
-                //                        //            {
-                //                        //                return EquTypeDefault.PetEgg;
-                //                        //            }
-                //                        //        }
-                //                        //        break;
-                //                        //}
-                //                    }
-                //                }
-                //                return EquTypeDefault.Pet;
-                //            }
-                //            else if (equipmentStrValue == "[artifact red]" || equipmentStrValue == "[artifact blue]" || equipmentStrValue == "[artifact green]")
-                //            {
-                //                return EquTypeDefault.PetEqu;
-                //            }
-                //            else if (AppSetting.Instance.PvfConfig.AvatarParts.Contains(equipmentStrValue))
-                //            {
-                //                return EquTypeDefault.Avatar;
-                //            }
-                //            return EquTypeDefault.Default;
-                //        }
-                //        break;
-                //}
             }
             return EquTypeDefault.Default;
         }
@@ -1367,11 +1064,9 @@ namespace PvfCode
                 switch (typeValue)
                 {
                     case 0: equArmorType = EquArmorType.布甲; return true;
-                    case 1: equArmorType = EquArmorType.皮甲; return true;
-
-                    case 2: equArmorType = EquArmorType.轻甲; return true;
-                    case 3: equArmorType = EquArmorType.重甲; return true;
-                    case 4: equArmorType = EquArmorType.板甲; return true;
+                    case 1: equArmorType = EquArmorType.轻甲; return true;
+                    case 2: equArmorType = EquArmorType.重甲; return true;
+                    case 3: equArmorType = EquArmorType.板甲; return true;
                 }
             }
             return false;
@@ -1697,64 +1392,36 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId("[item aura]");
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-                    int currentIndex = index + 1;
-                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                    {
-                        ItemAuraExplainData itemAuraExplainData = new ItemAuraExplainData();
-                        if (index + 5 < this.DataLen && Data[index + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
+                    case 5:
+                        int currentIndex = index + 1;
+                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
                         {
-                            itemAuraExplainData.Command = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
+                            ItemAuraExplainData itemAuraExplainData = new ItemAuraExplainData();
+                            if (index + 5 < this.DataLen && Data[index + 5] == 7)
+                            {
+                                itemAuraExplainData.Command = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
+                            }
+                            if (index + 10 < this.DataLen && Data[index + 10] == 7)
+                            {
+                                itemAuraExplainData.CalculationType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 11));
+                            }
+                            if (index + 15 < this.DataLen && Data[index + 15] == 2)
+                            {
+                                itemAuraExplainData.Value1 = BitConverter.ToInt32(Data, index + 16);
+                            }
+                            if (index + 20 < this.DataLen && Data[index + 20] == 2)
+                            {
+                                itemAuraExplainData.Value2 = BitConverter.ToInt32(Data, index + 21);
+                            }
+                            items.Add(itemAuraExplainData);
                         }
-                        if (index + 10 < this.DataLen && Data[index + 10] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
-                        {
-                            itemAuraExplainData.CalculationType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 11));
-                        }
-                        if (index + 15 < this.DataLen && Data[index + 15] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
-                        {
-                            itemAuraExplainData.Value1 = BitConverter.ToInt32(Data, index + 16);
-                        }
-                        if (index + 20 < this.DataLen && Data[index + 20] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
-                        {
-                            itemAuraExplainData.Value2 = BitConverter.ToInt32(Data, index + 21);
-                        }
-                        items.Add(itemAuraExplainData);
-                    }
-                    break;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                //        {
-                //            ItemAuraExplainData itemAuraExplainData = new ItemAuraExplainData();
-                //            if (index + 5 < this.DataLen && Data[index + 5] == 7)
-                //            {
-                //                itemAuraExplainData.Command = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
-                //            }
-                //            if (index + 10 < this.DataLen && Data[index + 10] == 7)
-                //            {
-                //                itemAuraExplainData.CalculationType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 11));
-                //            }
-                //            if (index + 15 < this.DataLen && Data[index + 15] == 2)
-                //            {
-                //                itemAuraExplainData.Value1 = BitConverter.ToInt32(Data, index + 16);
-                //            }
-                //            if (index + 20 < this.DataLen && Data[index + 20] == 2)
-                //            {
-                //                itemAuraExplainData.Value2 = BitConverter.ToInt32(Data, index + 21);
-                //            }
-                //            items.Add(itemAuraExplainData);
-                //        }
-                //        break;
-                //}
             }
             return items.Count > 0;
         }
@@ -1769,81 +1436,44 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId("[skill levelup]");
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-                    int currentIndex = index + 1;
+                    case 5:
+                        int currentIndex = index + 1;
 
-                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                    {
-                        for (int i = index + 5; i < DataLen - 4; i += 15)
+                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
                         {
-                            if (Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
+                            for (int i = index + 5; i < DataLen - 4; i += 15)
                             {
-                                return items.Count > 0;
+                                if (Data[i] == 5)
+                                {
+                                    return items.Count > 0;
+                                }
+                                else
+                                {
+                                    SkillLevelupData itemAuraExplainData = new SkillLevelupData();
+                                    if (i < this.DataLen && Data[i] == 7)
+                                    {
+                                        itemAuraExplainData.JobType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+                                    }
+                                    if (i + 5 < this.DataLen && Data[i + 5] == 2)
+                                    {
+                                        itemAuraExplainData.SkillId = BitConverter.ToInt32(Data, i + 6);
+                                    }
+                                    if (i + 10 < this.DataLen && Data[i + 10] == 2)
+                                    {
+                                        itemAuraExplainData.UpLevel = BitConverter.ToInt32(Data, i + 11);
+                                    }
+                                    items.Add(itemAuraExplainData);
+                                }
                             }
-                            else
-                            {
-                                SkillLevelupData itemAuraExplainData = new SkillLevelupData();
-                                if (i < this.DataLen && Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
-                                {
-                                    itemAuraExplainData.JobType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
-                                }
-                                if (i + 5 < this.DataLen && Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
-                                {
-                                    itemAuraExplainData.SkillId = BitConverter.ToInt32(Data, i + 6);
-                                }
-                                if (i + 10 < this.DataLen && Data[i + 10] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
-                                {
-                                    itemAuraExplainData.UpLevel = BitConverter.ToInt32(Data, i + 11);
-                                }
-                                items.Add(itemAuraExplainData);
-                            }
+                            return items.Count > 0;
                         }
-                        return items.Count > 0;
-                    }
-                    break;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-
-                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                //        {
-                //            for (int i = index + 5; i < DataLen - 4; i += 15)
-                //            {
-                //                if (Data[i] == 5)
-                //                {
-                //                    return items.Count > 0;
-                //                }
-                //                else
-                //                {
-                //                    SkillLevelupData itemAuraExplainData = new SkillLevelupData();
-                //                    if (i < this.DataLen && Data[i] == 7)
-                //                    {
-                //                        itemAuraExplainData.JobType = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
-                //                    }
-                //                    if (i + 5 < this.DataLen && Data[i + 5] == 2)
-                //                    {
-                //                        itemAuraExplainData.SkillId = BitConverter.ToInt32(Data, i + 6);
-                //                    }
-                //                    if (i + 10 < this.DataLen && Data[i + 10] == 2)
-                //                    {
-                //                        itemAuraExplainData.UpLevel = BitConverter.ToInt32(Data, i + 11);
-                //                    }
-                //                    items.Add(itemAuraExplainData);
-                //                }
-                //            }
-                //            return items.Count > 0;
-                //        }
-                //        break;
-                //}
             }
             return items.Count > 0;
         }
@@ -1938,10 +1568,9 @@ namespace PvfCode
         {
             indexOut = -1;
             if (Data == null || DataLen < 7) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
-                if (Data[index] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
-                //if (Data[index] == 5)
+                if (Data[index] == 5)
                 {
                     if (BitConverter.ToInt32(Data, index + 1) == sectionId)
                     {
@@ -1977,8 +1606,7 @@ namespace PvfCode
             if (sectionId == -1) return false;
 
             if (!FindSectionIndex(sectionId, out int index)) return false;
-            //if (index + 5 < this.DataLen && this.Data[index + 5] == 2)
-            if (index + 5 < this.DataLen && this.Data[index + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
+            if (index + 5 < this.DataLen && this.Data[index + 5] == 2)
             {
                 val = BitConverter.ToInt32(Data, index + 6);
                 return true;
@@ -2031,13 +1659,11 @@ namespace PvfCode
             for (int i = sectionId + 5; i < this.DataLen; i += 5)
             {
                 var type = data[i];
-                //if (data[i] == 5)
-                if (data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
+                if (data[i] == 5)
                 {
                     break;
                 }
-                //else if (type == 2 && i + 5 < DataLen)
-                else if (type == AppSetting.Instance.PvfConfig.G_ScriptTypeInt && i + 5 < DataLen)
+                else if (type == 2 && i + 5 < DataLen)
                 {
                     list.Add(BitConverter.ToInt32(Data, i + 1));
                 }
@@ -2062,19 +1688,17 @@ namespace PvfCode
                 return false;
             }
 
-            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < this.DataLen - 9; i += 5)
+            for (var i = 2; i < this.DataLen - 9; i += 5)
             {
-                if (this.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
-                //if (this.Data[i] != 5 || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
+                if (this.Data[i] != 5 || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
                     continue;
-                if (i < this.DataLen - 14 && this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && this.Data[i + 10] == 10)
-                //if (i < this.DataLen - 14 && this.Data[i + 5] == 9 && this.Data[i + 10] == 10)
+
+                if (i < this.DataLen - 14 && this.Data[i + 5] == 9 && this.Data[i + 10] == 10)
                 {
                     name = pvf.Strview.GetStrText(this.Data[i + 6], pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 11)), true);
                     return true;
                 }
-                if (this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
-                //if (this.Data[i + 5] == 7)
+                if (this.Data[i + 5] == 7)
                 {
                     name = pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 6), true);
                     return true;
@@ -2086,13 +1710,11 @@ namespace PvfCode
         private string? GetItemNumText(int index)
         {
             var scriptType = (ScriptType)this.Data[index + 5];
-            //if (scriptType == ScriptType.Int)
-            if (scriptType == (ScriptType)AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
+            if (scriptType == ScriptType.Int)
             {
                 return BitConverter.ToInt32(Data, index + 6).ToString();
             }
-            else if (scriptType == (ScriptType)AppSetting.Instance.PvfConfig.G_ScriptTypeFloat)
-            //else if (scriptType == ScriptType.Float)
+            else if (scriptType == ScriptType.Float)
             {
                 return DataHelper.FormatFloat(BitConverter.ToSingle(this.Data, index + 6));
             }
@@ -2105,61 +1727,34 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId(sectionName);
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-                    int currentIndex = index + 1;
+                    case 5:
+                        int currentIndex = index + 1;
 
-                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                    {
-                        for (int i = index + 5; i < DataLen - 4; i += 5)
+                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
                         {
-                            if (Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
+                            for (int i = index + 5; i < DataLen - 4; i += 5)
                             {
-                                return items.Count > 0;
-                            }
-                            else
-                            {
-                                if (i < this.DataLen && Data[i] == 2)
+                                if (Data[i] == 5)
                                 {
-                                    items.Add(BitConverter.ToInt32(Data, i + 1));
+                                    return items.Count > 0;
+                                }
+                                else
+                                {
+                                    if (i < this.DataLen && Data[i] == 2)
+                                    {
+                                        items.Add(BitConverter.ToInt32(Data, i + 1));
+                                    }
                                 }
                             }
+                            return items.Count > 0;
                         }
-                        return items.Count > 0;
-                    }
-                    break;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-
-                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                //        {
-                //            for (int i = index + 5; i < DataLen - 4; i += 5)
-                //            {
-                //                if (Data[i] == 5)
-                //                {
-                //                    return items.Count > 0;
-                //                }
-                //                else
-                //                {
-                //                    if (i < this.DataLen && Data[i] == 2)
-                //                    {
-                //                        items.Add(BitConverter.ToInt32(Data, i + 1));
-                //                    }
-                //                }
-                //            }
-                //            return items.Count > 0;
-                //        }
-                //        break;
-                //}
             }
             return items.Count > 0;
         }
@@ -2170,62 +1765,34 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId(sectionName);
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
+                    case 5:
+                        int currentIndex = index + 1;
 
-                    int currentIndex = index + 1;
-
-                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                    {
-                        for (int i = index + 5; i < DataLen - 4; i += 5)
+                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
                         {
-                            if (Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
+                            for (int i = index + 5; i < DataLen - 4; i += 5)
                             {
-                                return items.Count > 0;
-                            }
-                            else
-                            {
-                                if (i < this.DataLen && Data[i] == 7)
+                                if (Data[i] == 5)
                                 {
-                                    items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1)));
+                                    return items.Count > 0;
+                                }
+                                else
+                                {
+                                    if (i < this.DataLen && Data[i] == 7)
+                                    {
+                                        items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1)));
+                                    }
                                 }
                             }
+                            return items.Count > 0;
                         }
-                        return items.Count > 0;
-                    }
-                    break;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-
-                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                //        {
-                //            for (int i = index + 5; i < DataLen - 4; i += 5)
-                //            {
-                //                if (Data[i] == 5)
-                //                {
-                //                    return items.Count > 0;
-                //                }
-                //                else
-                //                {
-                //                    if (i < this.DataLen && Data[i] == 7)
-                //                    {
-                //                        items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1)));
-                //                    }
-                //                }
-                //            }
-                //            return items.Count > 0;
-                //        }
-                //        break;
-                //}
             }
             return items.Count > 0;
         }
@@ -2237,80 +1804,44 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId(sectionName);
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
-
-                if (accepted.Contains(type))
+                switch (type)
                 {
-                    int currentIndex = index + 1;
+                    case 5:
+                        int currentIndex = index + 1;
 
-                    if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                    {
-                        for (int i = index + 5; i < DataLen - 4; i += 5)
+                        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
                         {
-                            if (Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
+                            for (int i = index + 5; i < DataLen - 4; i += 5)
                             {
-                                return items.Count > 0;
-                            }
-                            else
-                            {
-                                var type2 = Data[i];
-                                if (i < this.DataLen && type2 == 7)
+                                if (Data[i] == 5)
                                 {
-                                    items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1), true));
+                                    return items.Count > 0;
                                 }
-                                else if (i < this.DataLen && type2 == 10)
+                                else
                                 {
-                                    var strlistnum = BitConverter.ToInt32(Data, i - 4);
-                                    var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
-                                    items.Add(pvf.Strview.GetStrText(strlistnum, strname, true).Replace("\\n", "\r\n"));
+                                    var type2 = Data[i];
+                                    if (i < this.DataLen && type2 == 7)
+                                    {
+                                        items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1), true));
+                                    }
+                                    else if (i < this.DataLen && type2 == 10)
+                                    {
+                                        var strlistnum = BitConverter.ToInt32(Data, i - 4);
+                                        var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+                                        items.Add(pvf.Strview.GetStrText(strlistnum, strname, true).Replace("\\n", "\r\n"));
 
-                                    //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
-                                    //i += 5;
+                                        //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
+                                        //i += 5;
+                                    }
                                 }
                             }
+                            return items.Count > 0;
                         }
-                        return items.Count > 0;
-                    }
-                    break;
+                        break;
                 }
-                //switch (type)
-                //{
-                //    case 5:
-                //        int currentIndex = index + 1;
-
-                //        if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
-                //        {
-                //            for (int i = index + 5; i < DataLen - 4; i += 5)
-                //            {
-                //                if (Data[i] == 5)
-                //                {
-                //                    return items.Count > 0;
-                //                }
-                //                else
-                //                {
-                //                    var type2 = Data[i];
-                //                    if (i < this.DataLen && type2 == 7)
-                //                    {
-                //                        items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1), true));
-                //                    }
-                //                    else if (i < this.DataLen && type2 == 10)
-                //                    {
-                //                        var strlistnum = BitConverter.ToInt32(Data, i - 4);
-                //                        var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
-                //                        items.Add(pvf.Strview.GetStrText(strlistnum, strname, true).Replace("\\n", "\r\n"));
-
-                //                        //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
-                //                        //i += 5;
-                //                    }
-                //                }
-                //            }
-                //            return items.Count > 0;
-                //        }
-                //        break;
-                //}
             }
             return items.Count > 0;
         }
@@ -2327,49 +1858,28 @@ namespace PvfCode
             if (Data == null || DataLen < 7) return false;
             var sectionId = pvf.Strtable.GetStringTableId("[stackable type]");
             if (sectionId == -1) return false;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
+            for (var index = 2; index < DataLen - 4; index += 5)
             {
                 var type1 = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
-
-                if (accepted.Contains(type1))
+                switch (type1)
                 {
-                    if (BitConverter.ToInt32(Data, index + 1) == sectionId)
-                    {
-                        if (index + 10 < DataLen && Data[index + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString && Data[index + 10] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
+                    case 5:
+                        if (BitConverter.ToInt32(Data, index + 1) == sectionId)
                         {
-                            string cmd = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
-                            int num = BitConverter.ToInt32(Data, index + 11);
-                            if (PvfFileHelper.ScriptContentToStackableType(cmd, num, out type, out string? err))
+                            if (index + 10 < DataLen && Data[index + 5] == 7 && Data[index + 10] == 2)
                             {
-                                return true;
+                                string cmd = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
+                                int num = BitConverter.ToInt32(Data, index + 11);
+                                if (PvfFileHelper.ScriptContentToStackableType(cmd, num, out type, out string? err))
+                                {
+                                    return true;
+                                }
+                                AppSetting.Instance.GetIlogger()?.Error($"未能识别的道具类型 {cmd}\t{num}");
+                                return false;
                             }
-                            AppSetting.Instance.GetIlogger()?.Error($"未能识别的道具类型 {cmd}\t{num}");
-                            return false;
                         }
-                    }
-                    break;
+                        break;
                 }
-                //switch (type1)
-                //{
-                //    case 5:
-                //        if (BitConverter.ToInt32(Data, index + 1) == sectionId)
-                //        {
-                //            if (index + 10 < DataLen && Data[index + 5] == 7 && Data[index + 10] == 2)
-                //            {
-                //                string cmd = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, index + 6));
-                //                int num = BitConverter.ToInt32(Data, index + 11);
-                //                if (PvfFileHelper.ScriptContentToStackableType(cmd, num, out type, out string? err))
-                //                {
-                //                    return true;
-                //                }
-                //                AppSetting.Instance.GetIlogger()?.Error($"未能识别的道具类型 {cmd}\t{num}");
-                //                return false;
-                //            }
-                //        }
-                //        break;
-                //}
             }
             return false;
         }

@@ -7,7 +7,7 @@ namespace PvfCode
 {
     internal class CheckUpdaterHelper
     {
-        internal const string AutoUpdateUrl = "http://api.pvfcode.cn/CheckAutoUpdater";
+        internal const string AutoUpdateUrl = "http://www.pvfcode.cn/CheckAutoUpdater";
 
         /// <summary>
         /// 检查更新

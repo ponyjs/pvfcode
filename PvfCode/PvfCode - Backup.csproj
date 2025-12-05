@@ -125,11 +125,11 @@
   <ItemGroup>
     <PackageReference Include="AnyClone" Version="1.1.6" />
     <PackageReference Include="Autoupdater.NET.Official" Version="1.7.6" />
-    <PackageReference Include="DevExpress.Wpf" Version="24.1.5" />
-    <PackageReference Include="devexpress.wpf.propertygrid" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="24.1.5" />
+    <PackageReference Include="DevExpress.Wpf" Version="23.2.3" />
+    <PackageReference Include="devexpress.wpf.propertygrid" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="23.2.3" />
     <PackageReference Include="Exceptionless.Wpf" Version="4.8.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1549-prerelease" />
   </ItemGroup>
@@ -151,49 +151,49 @@
     <ProjectReference Include="..\WpfRangeControls\WpfRangeControls.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="DevExpress.Data.Desktop.v24.1">
+    <Reference Include="DevExpress.Data.Desktop.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Data.v24.1">
+    <Reference Include="DevExpress.Data.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Drawing.v24.1">
+    <Reference Include="DevExpress.Drawing.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Mvvm.v24.1">
+    <Reference Include="DevExpress.Mvvm.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Printing.v24.1.Core">
+    <Reference Include="DevExpress.Printing.v23.2.Core">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Controls.v24.1">
+    <Reference Include="DevExpress.Xpf.Controls.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Core.v24.1">
+    <Reference Include="DevExpress.Xpf.Core.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Docking.v24.1">
+    <Reference Include="DevExpress.Xpf.Docking.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Grid.v24.1">
+    <Reference Include="DevExpress.Xpf.Grid.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Grid.v24.1.Core">
+    <Reference Include="DevExpress.Xpf.Grid.v23.2.Core">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Grid.v24.1.Extensions">
+    <Reference Include="DevExpress.Xpf.Grid.v23.2.Extensions">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Layout.v24.1.Core">
+    <Reference Include="DevExpress.Xpf.Layout.v23.2.Core">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.LayoutControl.v24.1">
+    <Reference Include="DevExpress.Xpf.LayoutControl.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.Themes.Office2019Colorful.v24.1">
+    <Reference Include="DevExpress.Xpf.Themes.Office2019Colorful.v23.2">
       
     </Reference>
-    <Reference Include="DevExpress.Xpf.TypedStyles.v24.1">
+    <Reference Include="DevExpress.Xpf.TypedStyles.v23.2">
       
     </Reference>
   </ItemGroup>

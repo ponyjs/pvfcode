@@ -170,10 +170,10 @@
   <ItemGroup>
     <PackageReference Include="AnyClone" Version="1.1.6" />
     <PackageReference Include="Autoupdater.NET.Official" Version="1.7.6" />
-    <PackageReference Include="DevExpress.Wpf.Core" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="24.1.5" />
+    <PackageReference Include="DevExpress.Wpf.Core" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="23.2.3" />
     <PackageReference Include="Exceptionless.Wpf" Version="4.8.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1549-prerelease" />
   </ItemGroup>

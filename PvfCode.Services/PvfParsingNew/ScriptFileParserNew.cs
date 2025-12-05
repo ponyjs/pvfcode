@@ -3,7 +3,6 @@ using PvfCode.LoggerBase;
 using PvfCode.Models.Pvf;
 using PvfCode.Models.Pvf.Attributes;
 using PvfCode.Services.PvfParsingNew.CustomSectionFormat;
-using System.CodeDom;
 using System.Text;
 using WinCopies.Collections.DotNetFix;
 using WinCopies.Util;
@@ -36,74 +35,22 @@ namespace PvfCode.Services.PvfParsingNew
             File = file;
             _pack = pack;
             ScriptItems = new List<ScriptItem>();
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+            if (file.Data == null || file.DataLen < 7) return;
+            for (var index = 2; index < file.DataLen - 4; index += 5)
             {
-                if (file.Data == null || file.DataLen < 7) return;
-                for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < file.DataLen - 4; index += 5)
-                {
-                    var type = file.Data[index];
+                var type = file.Data[index];
 
-                    if (type < 2 || type > 10)
-                        // MainPresenter.Instance.View.DockErrorList.
-                        //     AddError(_file.FileName, $"未能识别的类型值：{type}数据参考：{data}::`{GetStringItem(data)}`", "");
-                        continue;
-                    var item = new ScriptItem
-                    {
-                        Type = (ScriptType)type,
-                        Data = BitConverter.ToInt32(file.Data, index + 1)
-                    };
-                    ScriptItems.Add(item);
-                }
-            }
-            else {
-                if (file.Data == null || file.DataLen < 5) return;
-                for (var index = 0; index < file.DataLen; index += 5)
+                if (type < 2 || type > 10)
+                    // MainPresenter.Instance.View.DockErrorList.
+                    //     AddError(_file.FileName, $"未能识别的类型值：{type}数据参考：{data}::`{GetStringItem(data)}`", "");
+                    continue;
+                var item = new ScriptItem
                 {
-                    var type = file.FileEntity.FileDataInGroup[index];
-                    var data = BitConverter.ToInt32(file.Data, index + 1);
-                    switch (type)
-                    {
-                        case 0://int
-                            type = (int)ScriptType.Int;
-                            break;
-                        case 1://intex
-                            type = (int)ScriptType.IntEx;
-                            break;
-                        case 2://float
-                            type = (int)ScriptType.Float;
-                            break;
-                        case 3://section
-                            type = (int)ScriptType.Section;
-                            break;
-                        case 5://Command
-                            type = (int)ScriptType.Command;
-                            break;
-                        case 4://stringwithbacktick
-                            type = (int)ScriptType.String;
-                            break;
-                        case 6://stringwithbacktick
-                            type = (int)ScriptType.String;
-                            break;
-                        case 7://CommandSeparator
-                            type = (int)ScriptType.CommandSeparator;
-                            break;
-                        case 8://StringLinkIndex
-                            type = (int)ScriptType.StringLinkIndex;
-                            break;
-                        
-                        default:
-                            type = (int)ScriptType.Int;
-                            break;
-                    }
-                    var item = new ScriptItem
-                    {
-                        Type = (ScriptType)type,
-                        Data = data
-                    };
-                    ScriptItems.Add(item);
-                }
+                    Type = (ScriptType)type,
+                    Data = BitConverter.ToInt32(file.Data, index + 1)
+                };
+                ScriptItems.Add(item);
             }
-            
         }
 
         public List<SectionBase> Sections;

@@ -30,12 +30,4 @@
         /// </summary>
         Unicode = 1200
     }
-    public enum PvfVersionType
-    {
-        V70_85 = 70,
-        V86_90 = 86,
-        V90_100 = 90,
-        V110_NOW = 110,
-        
-    }
 }

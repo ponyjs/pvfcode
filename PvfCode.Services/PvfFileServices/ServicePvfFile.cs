@@ -19,7 +19,7 @@ namespace PvfCode.Services.PvfFileServices
             this.Pvf = pvf; this.File = file;
             if (file.Data == null || file.DataLen < 7) return;
             List<ScriptItem> items = new List<ScriptItem>();
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < file.DataLen - 4; index += 5)
+            for (var index = 2; index < file.DataLen - 4; index += 5)
             {
                 var type = file.Data[index];
 

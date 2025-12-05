@@ -31,9 +31,8 @@ namespace PvfCode.Services.PvfRelease
                 string root = Utools.StrHelper.GetRandomString(12, true, true);
                 string name = Utools.StrHelper.GetRandomString(8, true, true) + ".txt";
                 string filePath = $"{root}/{name}";
-                Pvf.InitFileEntity(new PvfFile(filePath));
+
                 Pvf.FileList.Add(filePath, new PvfFile(filePath));
-               
             }
             return Task.CompletedTask;
         }

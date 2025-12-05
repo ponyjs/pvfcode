@@ -20,46 +20,6 @@ using Utools;
 
 namespace PvfCode
 {
-    public class RDAREncodeKey
-    {
-        public string version { get; set; }
-        public string HeadKey { get; set; }
-        public string HashKey { get; set; }
-        public string StringAKey { get; set; }
-        public string StringWKey { get; set; }
-        public string GroupWKey { get; set; }
-        public string BodyKey { get; set; }
-
-        public uint HashValue1 { get; set; }
-
-        public uint HashValue2 { get; set; }
-
-        public uint HashValue3 { get; set; }
-
-        public uint StringValue1 { get; set; }
-
-        public uint StringValue2 { get; set; }
-
-        public string StringLstFileName { get; set; }
-
-        public List<string> ListFileLists { get; set; } = new List<string>();
-
-    }
-
-    public class TextEditorTypeBySelf
-    {
-        public string fileName;
-        public string fileExt;
-        public string name;
-        public int count;
-    }
-    public class LabeledTextEditor
-    {
-        public string lable;
-        public string name;
-    }
-
-
     public class AppSetting : ModelBase
     {
         public static string ConfigPwd = "!#$%&*((qsdV2321SDFSD";
@@ -730,24 +690,5 @@ namespace PvfCode
         {
             await this.SaveSetting();
         }
-
-        public bool pvfkeysload { get; set; } = false;
-
-        public RDAREncodeKey pvfPackKey = new RDAREncodeKey();
-
-        public List<RDAREncodeKey> pvfPackKeyList = new List<RDAREncodeKey>();
-
-        public List<TextEditorTypeBySelf> TextEditorTypeBySelf = new List<TextEditorTypeBySelf>();
-
-        public Dictionary<string, string> PvfLableShowName = new Dictionary<string, string>();
-
-
-
-
-
-
-
-
-
     }
 }

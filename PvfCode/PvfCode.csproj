@@ -7,8 +7,8 @@
     <!--<UseWindowsForms>true</UseWindowsForms>-->
     <ApplicationIcon>VisualStudioBlendLogo2013Diff.ico</ApplicationIcon>
     <!--<SignAssembly>False</SignAssembly>-->
-    <AssemblyVersion>2025.10.21.1</AssemblyVersion>
-    <FileVersion>2025.10.21.1</FileVersion>
+    <AssemblyVersion>2023.3.9.1</AssemblyVersion>
+    <FileVersion>2023.3.9.1</FileVersion>
     <Authors>华莱士</Authors>
     <RootNamespace>PvfCode</RootNamespace>
     <!--将某些动态链接库也包含到项目EXE中-->
@@ -192,11 +192,11 @@
     <PackageReference Include="AnyClone" Version="1.1.6" />
     <PackageReference Include="AutoMapper" Version="13.0.1" />
     <PackageReference Include="Autoupdater.NET.Official" Version="1.7.7" />
-    <PackageReference Include="DevExpress.Wpf" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Core" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="24.1.5" />
-    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="24.1.5" />
+    <PackageReference Include="DevExpress.Wpf" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Core" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Blue" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Dark" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Wpf.Themes.VS2019Light" Version="23.2.3" />
     <PackageReference Include="Exceptionless.Wpf" Version="4.8.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" />
     <PackageReference Include="Whetstone.ChatGPT" Version="1.6.0" />

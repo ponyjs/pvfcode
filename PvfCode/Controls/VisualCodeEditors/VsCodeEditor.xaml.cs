@@ -30,7 +30,7 @@ namespace PvfCode.Controls.VisualCodeEditors
             InitializeComponent();
             this.Visibility = Visibility.Collapsed;
             //this.Source = new Uri(@"http://127.0.0.1:5500/dist/index.html");
-            this.Source = new Uri(@"http://api.pvfcode.cn/PvfCodeEditor/PvfUtilityNewDiffEditor");
+            this.Source = new Uri(@"http://47.102.104.164:6888/PvfCodeEditor/PvfUtilityNewDiffEditor");
 
             this.ContextMenuClosing += VsCodeEditor_ContextMenuClosing;
             this.CoreWebView2InitializationCompleted += VsCodeEditor_CoreWebView2InitializationCompleted;

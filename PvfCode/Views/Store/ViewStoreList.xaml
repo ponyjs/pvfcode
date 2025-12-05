@@ -5,7 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
-    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v24.1"
+    xmlns:dxmvvm="clr-namespace:DevExpress.Mvvm.UI.Interactivity;assembly=DevExpress.Xpf.Core.v23.2"
     xmlns:dxmvvm1="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
     xmlns:enums="clr-namespace:PvfCode.Dot.Desktop.Enums;assembly=PvfCode.Dot"
     xmlns:local="clr-namespace:Views.Store"

@@ -11,8 +11,6 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
-using System.Windows.Shapes;
-using Utools;
 
 namespace PvfCode.Models.Pvf
 {
@@ -31,12 +29,6 @@ namespace PvfCode.Models.Pvf
                 return _Logger;
             }
         }
-       
-        private readonly PvfPack _pack;
-        public Stringtable(PvfPack pack)
-        {
-            _pack = pack;
-        }
 
         private const string COMMENT = "此StringTable由 pvfUtility 2022 或更高版本生成.";
         private EncodingType _encodingType;
@@ -52,11 +44,7 @@ namespace PvfCode.Models.Pvf
         public int NameLabel { get; private set; }
 
         public bool IsStringTableUpdated { get; private set; }
-        public Dictionary<string, uint> all_string_info = new Dictionary<string, uint>();
-        public void SetNameLable(int off)
-        {
-            NameLabel = off;
-        }
+
         public void Clear()
         {
             IsStringTableUpdated = false;
@@ -91,69 +79,38 @@ namespace PvfCode.Models.Pvf
             _encodingType = encoding;
             _stringTableList = new();
             _stringTable = new();
-           
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+            if (stBytes == null)
             {
-                if (stBytes == null)
+                AppSetting.Instance.GetIlogger()?.Error($"stringtable.bin文件 是Null");
+                return;
+            }
+            var num = BitConverter.ToInt32(stBytes, 0);
+            var bytesLen = stBytes.Length;
+            for (var i = 0; i < num; i++)
+            {
+                var num1 = BitConverter.ToInt32(stBytes, i * 4 + 4);
+                var num2 = BitConverter.ToInt32(stBytes, i * 4 + 8);
+                var len = num2 - num1;
+                var item = new StringItem
                 {
-                    AppSetting.Instance.GetIlogger()?.Error($"stringtable.bin文件 是Null");
+                    Index = i,
+                    StringData = new byte[len]
+                };
+                if (len > bytesLen)
+                {
+                    Logger.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_StringTableBinError"), true);
                     return;
                 }
-                var num = BitConverter.ToInt32(stBytes, 0);
-                var bytesLen = stBytes.Length;
-                for (var i = 0; i < num; i++)
-                {
-                    var num1 = BitConverter.ToInt32(stBytes, i * 4 + 4);
-                    var num2 = BitConverter.ToInt32(stBytes, i * 4 + 8);
-                    var len = num2 - num1;
-                    var item = new StringItem
-                    {
-                        Index = i,
-                        StringData = new byte[len]
-                    };
-                    if (len > bytesLen)
-                    {
-                        Logger.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_StringTableBinError"), true);
-                        return;
-                    }
 
-                    Buffer.BlockCopy(stBytes, num1 + 4, item.StringData, 0, len);
-                    item.StringContent = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(Encoding.GetEncoding((int)_encodingType).GetString(item.StringData)
-                         .TrimEnd(new char[1]));
-                    lock (this)
-                    {
-                        _stringTableList.Add(item);
-                    }
-                    if (!_stringTable.ContainsKey(item.StringContent))
-                        _stringTable.TryAdd(item.StringContent, item);
-                }
-            }
-            else
-            {
-                foreach (var kv in all_string_info.Select((pair, index) => new { pair, index }))
+                Buffer.BlockCopy(stBytes, num1 + 4, item.StringData, 0, len);
+                item.StringContent = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(Encoding.GetEncoding((int)_encodingType).GetString(item.StringData)
+                     .TrimEnd(new char[1]));
+                lock (this)
                 {
-                    string key = kv.pair.Key;
-                    uint value = kv.pair.Value;
-                    int len = Encoding.GetEncoding((int)_encodingType).GetByteCount(key);
-                    var item = new StringItem
-                    {
-                        Index = (int)kv.pair.Value,
-                        StringData = new byte[len]
-                    };
-                    //if (len > all_string_info.Count)
-                    //{
-                    //    Logger.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_StringTableBinError"), true);
-                    //    return;
-                    //}
-                    Encoding.GetEncoding((int)_encodingType).GetBytes(key, 0, key.Length, item.StringData, 0);
-                    item.StringContent = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(key);
-                    lock (this)
-                    {
-                        _stringTableList.Add(item);
-                    }
-                    if (!_stringTable.ContainsKey(item.StringContent))
-                        _stringTable.TryAdd(item.StringContent, item);
+                    _stringTableList.Add(item);
                 }
+                if (!_stringTable.ContainsKey(item.StringContent))
+                    _stringTable.TryAdd(item.StringContent, item);
             }
             IsStringTableUpdated = false;
             LoadNameId();
@@ -166,7 +123,7 @@ namespace PvfCode.Models.Pvf
         /// <summary>
         /// 加载NameId 用于快速获取名称
         /// </summary>
-        public void LoadNameId()
+        private void LoadNameId()
         {
             FileTypeNameTabIndex = new Dictionary<PvfFileType, int>();
             NameLabel = GetStringTableId("[name]");
@@ -207,19 +164,7 @@ namespace PvfCode.Models.Pvf
         {
             return !(FileTypeNameTabIndex == null || _stringTable == null || _stringTableList == null);
         }
-        private  StringItem? FindStringItemByIndex(int index)
-        {
-            if (_stringTableList == null)
-                return null;
 
-            foreach (var item in _stringTableList)
-            {
-                if (item != null && item.Index == index)
-                    return item;
-            }
-
-            return null;
-        }
         /// <summary>
         /// 使用strTableId 获取字符串
         /// </summary>
@@ -228,41 +173,15 @@ namespace PvfCode.Models.Pvf
         /// <returns></returns>
         public string GetStringItem(int tableId, bool autoConvertStr = false)
         {
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                if (tableId < 0 || tableId >= _stringTableList.Count)
-                    return string.Format(AppSetting.Instance.GetIlogger()?.GetStrNoReplace("mess_StringError"), tableId);
+            if (tableId < 0 || tableId >= _stringTableList.Count)
+                return string.Format(AppSetting.Instance.GetIlogger()?.GetStrNoReplace("mess_StringError"), tableId);
 
-                return _stringTableList[tableId] == null ? string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_LocalStringTableDeleted"), tableId) : autoConvertStr ? AppSetting.Instance.PvfConfig.FileTextTraditionalConvertSimplifiedAutoMethods(_stringTableList[tableId].StringContent) : _stringTableList[tableId].StringContent;
-
-            }
-            else
-            {
-                //var item = FindStringItemByIndex(tableId);
-
-                //if (item == null)
-                //{
-                //    return string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_LocalStringTableDeleted"), tableId);
-                //}
-
-                //return autoConvertStr
-                //    ? AppSetting.Instance.PvfConfig.FileTextTraditionalConvertSimplifiedAutoMethods(item.StringContent)
-                //    : item.StringContent;
-                return _pack.GetStringByOffset(tableId);
-            }
+            return _stringTableList[tableId] == null ? string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_LocalStringTableDeleted"), tableId) : autoConvertStr ? AppSetting.Instance.PvfConfig.FileTextTraditionalConvertSimplifiedAutoMethods(_stringTableList[tableId].StringContent) : _stringTableList[tableId].StringContent;
         }
 
         public int GetStringTableId(string str)
         {
-            //return _stringTable.TryGetValue(AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(str), out var item) ? item.Index : -1;
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                return _stringTable.TryGetValue(AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(str), out var item) ? item.Index : -1;
-            }
-            else
-            {
-                return all_string_info.TryGetValue(str, out uint value) ? (int)value : -1;
-            }
+            return _stringTable.TryGetValue(AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(str), out var item) ? item.Index : -1;
         }
 
         /// <summary>
@@ -297,63 +216,29 @@ namespace PvfCode.Models.Pvf
                 _stringTable.TryAdd(item.StringContent, item);
                 IsStringTableUpdated = true;
             }
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
-            {
-                int off = (int)_pack.AddStringToPackString(str);
-                if (!_pack.Strtable.all_string_info.ContainsKey(str))
-                    _pack.Strtable.all_string_info.Add(str, (uint)off);
-                return _pack.Strtable.GetStringTableId(str);
-            }
             return item.Index;
         }
 
         public void FindStringItem(HashSet<int> list, string keyword, bool startMatch, bool useLike, Regex regex)
         {
-            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
-            {
-                var tmp = new List<int>();
-                if (regex != null)
-                    tmp.AddRange(from item in _stringTableList where regex.IsMatch(item.StringContent) select item.Index);
-                else if (useLike)
-                    tmp.AddRange(from item in _stringTableList
-                                 where LikeOperator.LikeString(item?.StringContent, keyword, CompareMethod.Binary)
-                                 select item.Index);
-                else if (startMatch)
-                    tmp.AddRange(from item in _stringTableList
-                                 where item?.StringContent.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) == 0
-                                 select item.Index);
-                else
-                    tmp.AddRange(from item in _stringTableList
-                                 where item?.StringContent.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0
-                                 select item.Index);
+            var tmp = new List<int>();
+            if (regex != null)
+                tmp.AddRange(from item in _stringTableList where regex.IsMatch(item.StringContent) select item.Index);
+            else if (useLike)
+                tmp.AddRange(from item in _stringTableList
+                             where LikeOperator.LikeString(item?.StringContent, keyword, CompareMethod.Binary)
+                             select item.Index);
+            else if (startMatch)
+                tmp.AddRange(from item in _stringTableList
+                             where item?.StringContent.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) == 0
+                             select item.Index);
+            else
+                tmp.AddRange(from item in _stringTableList
+                             where item?.StringContent.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0
+                             select item.Index);
 
-                foreach (var item in tmp)
-                    list.Add(item);
-            }
-            else {
-                var keyWord2 = ChineseHelper.ToTraditional(keyword);
-                var tmp = new List<int>();
-                if (regex != null)
-                    tmp.AddRange(from item in all_string_info where regex.IsMatch(item.Key) select (int)item.Value);
-                else if (useLike)
-                    tmp.AddRange(from item in all_string_info
-                                 where LikeOperator.LikeString(item.Key, keyword, CompareMethod.Binary) ||
-                              LikeOperator.LikeString(item.Key, keyWord2, CompareMethod.Binary)
-                                 select (int)item.Value);
-                else if (startMatch)
-                    tmp.AddRange(from item in all_string_info
-                                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) == 0 ||
-                              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) == 0
-                                 select (int)item.Value);
-                else
-                    tmp.AddRange(from item in all_string_info
-                                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) >= 0
-                                 select (int)item.Value);
-
-                foreach (var item in tmp)
-                    list.Add(item);
-            }
+            foreach (var item in tmp)
+                list.Add(item);
         }
 
         public void Encode_Stringtable(byte[] buff, int bufflength, uint key)

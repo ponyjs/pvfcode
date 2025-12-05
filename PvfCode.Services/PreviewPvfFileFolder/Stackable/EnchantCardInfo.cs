@@ -1,6 +1,7 @@
 ﻿using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.Mvvm.Native;
+using DevExpress.Xpf.Editors;
 using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services.PvfParsingNew;
 using System;
@@ -78,7 +79,6 @@ namespace PvfCode.Services.PreviewPvfFileFolder.Stackable
             get { return GetProperty(() => MonsterLevelMini); }
             set { SetProperty(() => MonsterLevelMini, value); }
         }
-
         public int MonsterLevelMax
         {
             get { return GetProperty(() => MonsterLevelMini); }
@@ -136,8 +136,8 @@ namespace PvfCode.Services.PreviewPvfFileFolder.Stackable
                             stat_desc = stat_desc.Replace("\\n", "");
                         }
                     }
-
-                    return white + blue + stat_desc;
+           
+                    return white + blue+ stat_desc;
                 }
                 return null;
             }

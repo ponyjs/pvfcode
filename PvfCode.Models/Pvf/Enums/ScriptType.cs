@@ -19,8 +19,6 @@ namespace PvfCode
         String,
         CommandSeparator,
         StringLinkIndex,
-        StringLink,
-        StringNational,
-        StringWithBackTick
+        StringLink
     }
 }

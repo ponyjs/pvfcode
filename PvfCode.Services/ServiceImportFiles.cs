@@ -372,8 +372,6 @@ Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "7z64.dll")
                 filePath = obj.FileName;
                 lock (this)
                 {
-                    
-                    Pvf.InitFileEntity(obj);
                     Pvf.FileList.TryAdd(filePath, obj);
                     NewTreeFilePaths.Add(filePath);
                 }

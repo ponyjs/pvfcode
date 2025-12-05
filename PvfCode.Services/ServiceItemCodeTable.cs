@@ -96,8 +96,8 @@ namespace PvfCode.Services
             if (!lstPvfFile.IsScriptFile || length < 12)
                 return;
             string basePathCon = Utools.PathsHelper.PathFix(basePath);//避免每次都去计算
-            
-            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < length - 5; i += 10)
+
+            for (var i = 2; i < length - 5; i += 10)
             {
                 var code = BitConverter.ToInt32(lstPvfFile.Data, i + 1);
                 string itemPath = stringtable.GetStringItem(BitConverter.ToInt32(lstPvfFile.Data, i + 1 + 5));
@@ -161,9 +161,8 @@ namespace PvfCode.Services
 
             if (!file.IsScriptFile || length < 12)
                 return files;
-          
-            
-            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < length - 5; i += 10)
+
+            for (var i = 2; i < length - 5; i += 10)
             {
                 var fileName = ("skill/" + pvf.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1 + 5))).Replace('\\', '/').ToLower();
 
@@ -185,8 +184,7 @@ namespace PvfCode.Services
             var length = lstFile.DataLen;
             if (!lstFile.IsScriptFile || length < 12)
                 return null;
-            
-            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < length - 5; i += 10)
+            for (var i = 2; i < length - 5; i += 10)
             {
                 var itemPath = pvf.Strtable.GetStringItem(BitConverter.ToInt32(lstFile.Data, i + 1 + 5));
                 int index = itemPath.IndexOf('/');

@@ -96,7 +96,7 @@ namespace PvfCode.Models.Pvf
             var datalen = file.DataLen;
             if (data == null || datalen < 7) return false;
             int success = 0;
-            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < datalen - 4; index += 5)
+            for (var index = 2; index < datalen - 4; index += 5)
             {
                 var type = data[index];
                 switch (type)

@@ -73,8 +73,7 @@ namespace PvfCodeApi.Controllers
             {
                 ViewData["yesterdayAccessCount"] = -1;
             }
-            ViewData["DownUrl"] = _configuration["AutoUpdate:DownloadUrl"];
-            ViewData["UpdateTitle"] =  _configuration["AutoUpdate:UpdateTitle"];
+
             await new ServiceDesktop(this.Mapper).AddPvfUtilityDeskTopAccessRecord(this.HttpContext.ToIP(), mac, this.UserId);
 
             return View(adInfo.Data);

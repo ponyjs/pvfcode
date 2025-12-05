@@ -51,9 +51,7 @@ namespace PvfCode.Services.PvfRelease
                     if (this.Pvf.FileList.TryGetValue(filePath, out var file))
                     {
                         Pvf.FileList.Remove(filePath);
-                        var files = new PvfFile(filePath);
-                        Pvf.InitFileEntity(files);
-                        Pvf.FileList.Add(filePath, files);
+                        Pvf.FileList.Add(filePath, new PvfFile(filePath));
                     }
                 }
             }
