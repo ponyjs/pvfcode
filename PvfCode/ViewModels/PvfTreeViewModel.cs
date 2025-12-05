@@ -1025,7 +1025,9 @@ namespace PvfCode.ViewModels
                         return;
                     }
                     bool regLst = win.NewFileRegLstFile;
+                    AppCore.ViewModelBase.PVF.InitFileEntity(file);
                     AppCore.ViewModelBase.PVF.FileList.Add(file.FileName, file);
+               
                     if (regLst)
                     {
                         //注册到lst

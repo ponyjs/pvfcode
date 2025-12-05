@@ -112,5 +112,110 @@
         {
             return (uint0 << len) | (uint0 >> (32 - len));
         }
+
+        public static void PvfDecrypt(byte[] b, string key)
+        {
+
+            if (key.Length < 4) return;
+
+            uint hash = AppSetting.Instance.pvfPackKey.HashValue1 * (uint)key[0] + AppSetting.Instance.pvfPackKey.HashValue2 * ((uint)key[3] + AppSetting.Instance.pvfPackKey.HashValue2 * ((uint)key[2] + AppSetting.Instance.pvfPackKey.HashValue2 * (uint)key[1]));
+
+            int count = b.Length / 4;
+
+            int remain = b.Length % 4;
+
+
+
+            for (int index = 0; index < count; index++)
+
+            {
+
+                uint h1 = 214013 * hash + 2531011;
+
+                uint h2 = h1;
+
+                hash = 214013 * h1 + 2531011;
+
+                BitConverter.GetBytes(BitConverter.ToUInt32(b, index * 4) ^ ((hash >> 16) + (h2 & 0xFFFF0000))).CopyTo(b, index * 4);
+
+            }
+
+
+
+            if (remain > 0)
+
+            {
+
+                hash = ((214013 * hash + 2531011) & 0xFFFF0000) + ((214013 * (214013 * hash + 2531011) + 2531011) >> 16);
+
+                for (int index = 0; index < remain; index++)
+
+                {
+
+                    byte[] k = BitConverter.GetBytes(hash);
+
+                    b[count * 4 + index] ^= k[index];
+
+                }
+
+            }
+
+        }
+
+        public static void pvfDecrypt2(byte[] b, string key)
+
+        {
+
+            if (key.Length < 4)
+
+            {
+
+                return;
+
+            }
+
+            uint hash = AppSetting.Instance.pvfPackKey.HashValue1 * (uint)key[0] + AppSetting.Instance.pvfPackKey.HashValue2 * ((uint)key[3] + AppSetting.Instance.pvfPackKey.HashValue2 * ((uint)key[2] + AppSetting.Instance.pvfPackKey.HashValue2 * (uint)key[1]));
+
+            int count = b.Length / 4;
+
+            int remain = b.Length % 4;
+
+
+
+            for (int index = 0; index < count; index++)
+
+            {
+
+                uint h1 = 214013 * hash + 2531017;
+
+                uint h2 = h1;
+
+                hash = 214013 * h1 + 2531017;
+
+                BitConverter.GetBytes(BitConverter.ToUInt32(b, index * 4) ^ ((hash >> 16) + (h2 & 0xFFFF0000))).CopyTo(b, index * 4);
+
+            }
+
+            if (remain > 0)
+
+            {
+
+                hash = ((214013 * hash + 2531017) & 0xFFFF0000) + ((214013 * (214013 * hash + 2531017) + 2531017) >> 16);
+
+                for (int index = 0; index < remain; index++)
+
+                {
+
+                    byte[] k = new byte[4];
+
+                    BitConverter.GetBytes(hash).CopyTo(k, 0);
+
+                    b[count * 4 + index] ^= k[index];
+
+                }
+
+            }
+
+        }
     }
 }

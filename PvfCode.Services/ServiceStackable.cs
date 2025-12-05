@@ -108,7 +108,7 @@ namespace PvfCode.Services
         public bool FindSectionIndex(int sectionId, out int indexOut)
         {
             indexOut = -1;
-            for (var index = 2; index < this.File.DataLen - 4; index += 5)
+            for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < this.File.DataLen - 4; index += 5)
             {
                 if (this.File.Data[index] == 5)
                 {

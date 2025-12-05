@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DevExpress.Mvvm" Version="23.2.3" />
+    <PackageReference Include="DevExpress.Mvvm" Version="24.1.5" />
   </ItemGroup>
 
   <ItemGroup>
