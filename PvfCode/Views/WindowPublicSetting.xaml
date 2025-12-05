@@ -753,6 +753,18 @@
                                                 Grid.Row="5"
                                                 Grid.Column="1"
                                                 Color="{Binding NowTreeColorConfig.RarityColor5, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <dxe:PopupColorEdit
+                                                Grid.Row="6"
+                                                Grid.Column="1"
+                                                Color="{Binding NowTreeColorConfig.RarityColor6, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <dxe:PopupColorEdit
+                                                Grid.Row="7"
+                                                Grid.Column="1"
+                                                Color="{Binding NowTreeColorConfig.RarityColor7, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <dxe:PopupColorEdit
+                                                Grid.Row="8"
+                                                Grid.Column="1"
+                                                Color="{Binding NowTreeColorConfig.RarityColor8, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                         </Grid>
                                     </Grid>
                                 </GroupBox>

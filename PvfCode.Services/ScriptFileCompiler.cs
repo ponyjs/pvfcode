@@ -955,6 +955,14 @@ namespace PvfCode.Services
 
                 if (header == "#pvf_file" || header == "#pvf_file_add" || strArr[i] == "")
                     continue;
+                if (!string.IsNullOrEmpty(strArr[i]))
+                {
+                    int index = strArr[i].IndexOf("//");
+                    if (index >= 0)
+                    {
+                        strArr[i] = strArr[i].Substring(0, index);
+                    }
+                }
                 var processedLine = ReplaceSpaceWithTab(strArr[i]);// 处理空格
                 var lstStrings = SplitTabsIgnoreBacktick(processedLine)
                      .Where(s => !string.IsNullOrWhiteSpace(s))
@@ -966,14 +974,7 @@ namespace PvfCode.Services
                 {
                     string item = str; // 新变量，可以改
 
-                    if (!string.IsNullOrEmpty(item))
-                    {
-                        int index = item.IndexOf("//");
-                        if (index >= 0)
-                        {
-                            item = item.Substring(0, index);
-                        }
-                    }
+                    
 
                     temp += item;
                     if(temp == "")

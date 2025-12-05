@@ -725,6 +725,15 @@ namespace PvfCode
                         rarityType = RarityType.勇者;
                         break;
 
+                    case 6:
+                        rarityType = RarityType.传说;
+                        break;
+                    case 7:
+                        rarityType = RarityType.神话;
+                        break;
+                    case 8:
+                        rarityType = RarityType.太初;
+                        break;
                     default:
                         rarityType = RarityType.未知品级;
                         break;
@@ -2067,7 +2076,7 @@ namespace PvfCode
                 if (this.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
                 //if (this.Data[i] != 5 || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
                     continue;
-                if (i < this.DataLen - 14 && this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && this.Data[i + 10] == 10)
+                if (i < this.DataLen - 14 && this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && this.Data[i + 10] == 10)
                 //if (i < this.DataLen - 14 && this.Data[i + 5] == 9 && this.Data[i + 10] == 10)
                 {
                     name = pvf.Strview.GetStrText(this.Data[i + 6], pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 11)), true);

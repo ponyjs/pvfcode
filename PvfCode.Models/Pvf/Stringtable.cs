@@ -333,26 +333,93 @@ namespace PvfCode.Models.Pvf
             else {
                 var keyWord2 = ChineseHelper.ToTraditional(keyword);
                 var tmp = new List<int>();
-                if (regex != null)
-                    tmp.AddRange(from item in all_string_info where regex.IsMatch(item.Key) select (int)item.Value);
-                else if (useLike)
-                    tmp.AddRange(from item in all_string_info
-                                 where LikeOperator.LikeString(item.Key, keyword, CompareMethod.Binary) ||
-                              LikeOperator.LikeString(item.Key, keyWord2, CompareMethod.Binary)
-                                 select (int)item.Value);
-                else if (startMatch)
-                    tmp.AddRange(from item in all_string_info
-                                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) == 0 ||
-                              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) == 0
-                                 select (int)item.Value);
-                else
-                    tmp.AddRange(from item in all_string_info
-                                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) >= 0
-                                 select (int)item.Value);
+                //if (regex != null)
+                //    tmp.AddRange(from item in all_string_info where regex.IsMatch(item.Key) select (int)item.Value);
+                //else if (useLike)
+                //    tmp.AddRange(from item in all_string_info
+                //                 where LikeOperator.LikeString(item.Key, keyword, CompareMethod.Binary) ||
+                //              LikeOperator.LikeString(item.Key, keyWord2, CompareMethod.Binary)
+                //                 select (int)item.Value);
+                //else if (startMatch)
+                //    tmp.AddRange(from item in all_string_info
+                //                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) == 0 ||
+                //              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) == 0
+                //                 select (int)item.Value);
+                //else
+                //    tmp.AddRange(from item in all_string_info
+                //                 where item.Key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                //              item.Key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) >= 0
+                //                 select (int)item.Value);
+                foreach (var item in all_string_info)
+                {
+                    var key = item.Key ?? "";  // 统一做 Null 安全处理
 
+                    // ① 正则
+                    if (regex != null)
+                    {
+                        if (regex.IsMatch(key))
+                            tmp.Add((int)item.Value);
+                        continue;
+                    }
+
+                    // ② Like 模糊匹配
+                    if (useLike)
+                    {
+                        if (LikeOperator.LikeString(key, keyword, CompareMethod.Binary) ||
+                            LikeOperator.LikeString(key, keyWord2, CompareMethod.Binary))
+                        {
+                            tmp.Add((int)item.Value);
+                        }
+                        continue;
+                    }
+
+                    // ③ 开头匹配
+                    if (startMatch)
+                    {
+                        if (key.StartsWith(keyword, StringComparison.OrdinalIgnoreCase) ||
+                            key.StartsWith(keyWord2, StringComparison.OrdinalIgnoreCase))
+                        {
+                            tmp.Add((int)item.Value);
+                        }
+                        continue;
+                    }
+
+                    // ④ 默认包含匹配（最强兼容，不被隐藏字符影响）
+                    if (key.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        key.IndexOf(keyWord2, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        tmp.Add((int)item.Value);
+                    }
+                }
                 foreach (var item in tmp)
                     list.Add(item);
+                //foreach (var kv in all_string_info)
+                //{
+                    
+                //    if (kv.Key.Contains("无色"))
+                //    {
+                //        Logger?.Success("Contains 无色 (完整匹配)");
+
+                //        string key = kv.Key;
+
+                //        Logger?.Success($"原始 Key：[{key}]");
+                //        Logger?.Success($"长度：{key.Length}");
+
+                //        // 打印 Unicode 码点
+                //        var unicodeDump = string.Join(" ",
+                //            key.Select(ch => $"U+{((int)ch):X4}"));
+                //        Logger?.Success($"Unicode：{unicodeDump}");
+
+                //        // 打印 UTF-8 Hex
+                //        var utf8Bytes = Encoding.UTF8.GetBytes(key);
+                //        Logger?.Success($"UTF8 HEX：{BitConverter.ToString(utf8Bytes)}");
+
+                //        // 打印 UTF-16 (C# 内部编码)
+                //        var utf16Bytes = Encoding.Unicode.GetBytes(key);
+                //        Logger?.Success($"UTF16 HEX：{BitConverter.ToString(utf16Bytes)}");
+                //    }
+
+                //}
             }
         }
 

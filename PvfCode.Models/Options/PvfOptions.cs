@@ -447,7 +447,7 @@ namespace PvfCode
                 }
             }
         }
-        public int G_ScriptTypeCommandStringLinkIndex//9 8
+        public int G_ScriptTypeStringLinkIndex//9 8
         {
             get
             {

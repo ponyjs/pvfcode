@@ -489,6 +489,111 @@ namespace PvfCode
                 this.RaisePropertyChanged(nameof(RarityColor5));
             }
         }
+        private SolidColorBrush? _RarityColor6;
+        /// <summary>
+        /// RarityColor:传说
+        /// </summary>
+        public SolidColorBrush RarityColor6
+        {
+            get
+            {
+                if (_RarityColor6 == null)
+                {
+                    switch (this.ThemeTypeChina)
+                    {
+                        case ThemeType.VS2019Blue:
+                            _RarityColor6 = ToColor("#D2691E");
+
+                            break;
+
+                        case ThemeType.VS2019Dark:
+                            _RarityColor6 = ToColor("#D2691E");
+                            break;
+
+                        case ThemeType.VS2019Light:
+                            _RarityColor6 = ToColor("#D2691E");
+
+                            break;
+                    }
+                }
+                return _RarityColor6;
+            }
+            set
+            {
+                _RarityColor6 = value;
+                this.RaisePropertyChanged(nameof(RarityColor6));
+            }
+        }
+        private SolidColorBrush? _RarityColor7;
+        /// <summary>
+        /// RarityColor:神话
+        /// </summary>
+        public SolidColorBrush RarityColor7
+        {
+            get
+            {
+                if (_RarityColor7 == null)
+                {
+                    switch (this.ThemeTypeChina)
+                    {
+                        case ThemeType.VS2019Blue:
+                            _RarityColor7 = ToColor("#A52A2A");
+
+                            break;
+
+                        case ThemeType.VS2019Dark:
+                            _RarityColor7 = ToColor("#A52A2A");
+                            break;
+
+                        case ThemeType.VS2019Light:
+                            _RarityColor7 = ToColor("#A52A2A");
+
+                            break;
+                    }
+                }
+                return _RarityColor7;
+            }
+            set
+            {
+                _RarityColor7 = value;
+                this.RaisePropertyChanged(nameof(RarityColor7));
+            }
+        }
+        private SolidColorBrush? _RarityColor8;
+        /// <summary>
+        /// RarityColor:太初
+        /// </summary>
+        public SolidColorBrush RarityColor8
+        {
+            get
+            {
+                if (_RarityColor8 == null)
+                {
+                    switch (this.ThemeTypeChina)
+                    {
+                        case ThemeType.VS2019Blue:
+                            _RarityColor8 = ToColor("#00FFD7");
+
+                            break;
+
+                        case ThemeType.VS2019Dark:
+                            _RarityColor8 = ToColor("#00FFD7");
+                            break;
+
+                        case ThemeType.VS2019Light:
+                            _RarityColor8 = ToColor("#00FFD7");
+
+                            break;
+                    }
+                }
+                return _RarityColor8;
+            }
+            set
+            {
+                _RarityColor8 = value;
+                this.RaisePropertyChanged(nameof(RarityColor8));
+            }
+        }
 
         private ICommand _ResetCommand;
 

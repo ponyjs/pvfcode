@@ -10,13 +10,14 @@ namespace PvfCode.Services.SearchModel
         public static bool SearchString(this PvfFile file, HashSet<int> listint)
         {
             if (!file.IsScriptFile) return false;
-            for (var i = 2; i < file.DataLen - 4; i += 5)
+            for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
             {
-                if (file.Data[i] == 5 || file.Data[i] == 7 || file.Data[i] == 10)
+                if (file.Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeSection || file.Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeString || file.Data[i] == 10)
+                //if (file.Data[i] == 5 || file.Data[i] == 7 || file.Data[i] == 10)
                     if (listint.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                         return true;
-
-                if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != 9) continue;
+                if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex) continue;
+                //if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != 9) continue;
                 var item = file.Data[i - 4] * 0x1000000 + BitConverter.ToInt32(file.Data, i + 1);
                 if (listint.Contains(item))
                     return true;
@@ -29,7 +30,8 @@ namespace PvfCode.Services.SearchModel
         {
             if (!file.IsScriptFile) return false;
             for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
-                if ((file.Data[i] == 2 || file.Data[i] == 4) && BitConverter.ToInt32(file.Data, i + 1) == num)
+                //if ((file.Data[i] == 2 || file.Data[i] == 4) && BitConverter.ToInt32(file.Data, i + 1) == num)
+                if ((file.Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt || file.Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeFloat) && BitConverter.ToInt32(file.Data, i + 1) == num)
                     return true;
 
             return false;
@@ -99,14 +101,27 @@ namespace PvfCode.Services.SearchModel
             for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
             {
                 var x = file.Data[i];
-                if (x == 5 || x == 6 || x == 7 || x == 8 || x == 10)
+                //if (x == 5 || x == 6 || x == 7 || x == 8 || x == 10)
+                if (x == AppSetting.Instance.PvfConfig.G_ScriptTypeSection || 
+                    x == AppSetting.Instance.PvfConfig.G_ScriptTypeCommand || 
+                    x == AppSetting.Instance.PvfConfig.G_ScriptTypeString || 
+                    x == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator || 
+                    x == 10)
+                {
                     if (group.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1))
                         != anotherPvf.Strtable.GetStringItem(BitConverter.ToInt32(anotherfile.Data, i + 1)))
                         return false;
-
-                if (x == 9 || x == 4 || x == 2)
+                }
+                    
+                //if (x == 9 || x == 4 || x == 2)
+                if (x == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex || 
+                    x == AppSetting.Instance.PvfConfig.G_ScriptTypeFloat || 
+                    x == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
+                {
                     if (BitConverter.ToInt32(file.Data, i + 1) != BitConverter.ToInt32(anotherfile.Data, i + 1))
                         return false;
+                }
+                   
             }
 
             return true;

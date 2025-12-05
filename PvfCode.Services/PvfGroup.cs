@@ -1602,7 +1602,7 @@ namespace PvfCode
                 if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
                 //if (file.Data[i] != 5 || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
                     continue;
-                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && file.Data[i + 10] == 10)
                 //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
                     return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
@@ -1624,7 +1624,7 @@ namespace PvfCode
                 //if (file.Data[i] != 5 || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                 if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                     continue;
-                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandStringLinkIndex && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && file.Data[i + 10] == 10)
                 //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
                     return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));

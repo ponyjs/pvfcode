@@ -17,6 +17,9 @@ namespace PvfCode.Models.Pvf.Enums
         神器,
         史诗,
         勇者,
+        传说,
+        神话,
+        太初,
         未知品级
     }
 }

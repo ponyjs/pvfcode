@@ -62,6 +62,15 @@
             <DataTrigger Binding="{Binding Rarity}" Value="5">
                 <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="6">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor6}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="7">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor7}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="8">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor8}" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -91,6 +100,15 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Rarity}" Value="5">
                 <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="6">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor6}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="7">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor7}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="8">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor8}" />
             </DataTrigger>
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
@@ -208,6 +226,15 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Rarity}" Value="5">
                 <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="6">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor6}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="7">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor7}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Rarity}" Value="8">
+                <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor8}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -341,6 +368,15 @@
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding Rarity}" Value="5">
                                                                         <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor5}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="6">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor6}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="7">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor7}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Rarity}" Value="8">
+                                                                        <Setter Property="Foreground" Value="{Binding Source={x:Static appsetting:AppSetting.Instance}, Path=TreeSetting.NowTreeColorConfig.RarityColor8}" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
