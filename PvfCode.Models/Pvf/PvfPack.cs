@@ -381,7 +381,7 @@ namespace PvfCode.Models.Pvf
             //stringW.Add(ConvertStringToUShortArray(str));
 
         }
-
+       
         public int GetStringWLen()
         {
             int result = 0;
