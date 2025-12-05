@@ -409,7 +409,6 @@ namespace PvfCode.Models.Pvf
                 return off;
             }
         }
-      
 
         public void InitFileEntity(PvfFile _file)
         {

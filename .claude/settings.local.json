@@ -12,7 +12,13 @@
       "Bash(git -C \"E:\\pvfcode\" commit -m \"$(cat <<''EOF''\nMerge branch ''lrz2010'' into lindemigod\n\n合并 lrz2010 分支到 lindemigod:\n- 保留 lindemigod 的脚本格式化优化（//注释和空格处理）\n- 保留 lindemigod 的多版本PVF适配改进\n- 合并 lrz2010 的多版本适配部分逻辑\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
       "Bash(git -C \"E:\\pvfcode\" push origin lindemigod:lrz2010)",
       "Bash(git -C \"E:\\pvfcode\" fetch origin lrz2010)",
-      "Bash(git -C \"E:\\pvfcode\" reset --hard origin/lrz2010)"
+      "Bash(git -C \"E:\\pvfcode\" reset --hard origin/lrz2010)",
+      "Bash(git -C \"E:\\pvfcode\" revert --no-commit 00f7815 d4ea10f)",
+      "Bash(git -C \"E:\\pvfcode\" revert --abort)",
+      "Bash(git -C \"E:\\pvfcode\" revert --no-commit d4ea10f 00f7815)",
+      "Bash(git -C \"E:\\pvfcode\" diff --name-only --diff-filter=U)",
+      "Bash(git -C \"E:\\pvfcode\" add .)",
+      "Bash(git -C \"E:\\pvfcode\" revert --continue --no-edit)"
     ],
     "deny": [],
     "ask": []
