@@ -73,7 +73,7 @@ namespace PvfCode.Models.Pvf
                     var strFileName = pvf.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1 + 5));
                     if (korFileList.ContainsKey(strFileName))
                     {
-                        AppSetting.Instance.GetIlogger()?.Error("n_string.lst 文件中存在重复的kor.str文件名:" + strFileName);
+                        AppSetting.Instance.GetIlogger()?.Error(AppSetting.Instance.PvfConfig.StringLstFileName + " 文件中存在重复的kor.str文件名:" + strFileName);
                     }
                     else
                     {
@@ -85,14 +85,18 @@ namespace PvfCode.Models.Pvf
             else {
                 for (var i = 0; i < length; i += 5)
                 {
-                    if (file.Data[i] == (byte)3 || file.Data[i] == (byte)5 || file.Data[i] == (byte)6 || file.Data[i] == (byte)7 || file.Data[i] == (byte)8)
+                    if (file.Data[i] == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeFloat
+                        || file.Data[i] == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommand
+                        || file.Data[i] == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeString
+                        || file.Data[i] == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator
+                        || file.Data[i] == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex)
                     {
                         var strFileName = pvf.GetStringByOffset(BitConverter.ToInt32(file.Data, i + 1));
                         var index = pvf.GetFile(strFileName);
                         if (index != null) {
                             if (korFileList.ContainsKey(strFileName))
                             {
-                                AppSetting.Instance.GetIlogger()?.Error("n_string.lst 文件中存在重复的kor.str文件名:" + strFileName);
+                                AppSetting.Instance.GetIlogger()?.Error(AppSetting.Instance.PvfConfig.StringLstFileName + " 文件中存在重复的kor.str文件名:" + strFileName);
                             }
                             else
                             {
@@ -117,7 +121,14 @@ namespace PvfCode.Models.Pvf
                 {
                     if (korFile.Data != null)
                     {
-                        str = Encoding.GetEncoding((int)type).GetString(korFile.Data).TrimEnd(new char[1]);
+                        if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+                        {
+                            str = Encoding.GetEncoding((int)type).GetString(korFile.Data).TrimEnd(new char[1]);
+                        }
+                        else {
+                            str = Encoding.GetEncoding((int)EncodingType.Unicode).GetString(korFile.Data).TrimEnd(new char[1]);
+                        }
+                       
                     }
                 }
                 else
@@ -396,6 +407,37 @@ namespace PvfCode.Models.Pvf
                 }
             }
         }
+        //public Task InitStringViewQuote(PvfPack pvf, string strFilePath)
+        //{
+        //    if (_pvfstrlist == null || _pvfstrlist.Length == 0)
+        //        return Task.CompletedTask;
+
+        //    // 安全过滤掉 null 项
+        //    var item = _pvfstrlist.FirstOrDefault(x =>
+        //        x != null &&
+        //        x.StrFileName != null &&
+        //        x.StrFileName.Equals(strFilePath, StringComparison.OrdinalIgnoreCase)
+        //    );
+
+        //    if (item == null)
+        //    {
+        //        Logger?.Error($"InitStringViewQuote 找不到匹配项: {strFilePath}");
+        //        return Task.CompletedTask;
+        //    }
+
+        //    int index = Array.IndexOf(_pvfstrlist, item);
+        //    if (index < 0)
+        //    {
+        //        Logger?.Error($"InitStringViewQuote 无法在数组中找到项: {strFilePath}");
+        //        return Task.CompletedTask;
+        //    }
+
+        //    InitStringViewQuote(pvf, item.StringLst, true, index);
+
+        //    return Task.CompletedTask;
+        //}
+
+
 
         public Task InitStringViewQuote(PvfPack pvf, string strFilePath)
         {

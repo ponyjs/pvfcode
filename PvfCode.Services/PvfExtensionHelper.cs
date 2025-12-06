@@ -63,7 +63,7 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 获取文件文本内容
+        /// 获取文件文本内容 //打开文件
         /// </summary>
         /// <param name="group"></param>
         /// <param name="file"></param>
@@ -632,12 +632,12 @@ namespace PvfCode
             for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < file.DataLen - 4; i += 5)
             {
                 var x = file.Data[i];
-                if (x == 5 || x == 6 || x == 7 || x == 8 || x == 10)
+                if (x == AppSetting.Instance.PvfConfig.G_ScriptTypeSection || x == AppSetting.Instance.PvfConfig.G_ScriptTypeCommand || x == AppSetting.Instance.PvfConfig.G_ScriptTypeString || x == AppSetting.Instance.PvfConfig.G_ScriptTypeCommandSeparator || x == 10)
                     if (pvf.Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 1))
                         != anotherPvf.Strtable.GetStringItem(BitConverter.ToInt32(anotherfile.Data, i + 1)))
                         return false;
 
-                if (x == 9 || x == 4 || x == 2)
+                if (x == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex || x == AppSetting.Instance.PvfConfig.G_ScriptTypeFloat || x == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
                     if (BitConverter.ToInt32(file.Data, i + 1) != BitConverter.ToInt32(anotherfile.Data, i + 1))
                         return false;
             }

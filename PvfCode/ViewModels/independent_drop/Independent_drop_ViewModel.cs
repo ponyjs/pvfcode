@@ -284,9 +284,12 @@ namespace PvfCode.ViewModels.independent_drop
             {
                 re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_IndependentdropLstFormatError"), file.FileName); return re;
             }
-            if (sections.Count % 2 != 0)
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
             {
-                re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_IndependentdropLstFormatError_NoPair"), file.FileName); return re;
+                if (sections.Count % 2 != 0)
+                {
+                    re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_IndependentdropLstFormatError_NoPair"), file.FileName); return re;
+                }
             }
             int currentLen = 0;
             ListItem listItem = null;
@@ -310,16 +313,37 @@ namespace PvfCode.ViewModels.independent_drop
                     re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_IndependentdropLstFormatError_NoInt32"), file.FileName, value); return re;
                 }
                 currentLen++;
-                if (currentLen == 1)
+
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
                 {
-                    listItem = new ListItem();
-                    listItem.ItemCode = val;
+                    if (currentLen == 1)
+                    {
+                        listItem = new ListItem();
+                        listItem.ItemCode = val;
+                    }
+                    else if (currentLen == 2)
+                    {
+                        listItem.DropWeight = val;
+                        currentLen = 0;
+                        list.Add(listItem);
+                    }
                 }
-                else if (currentLen == 2)
-                {
-                    listItem.DropWeight = val;
-                    currentLen = 0;
-                    list.Add(listItem);
+                else {
+                    if (currentLen == 1)
+                    {
+                        listItem = new ListItem();
+                        listItem.ItemCode = val;
+                    }
+                    else if (currentLen == 2)
+                    {
+                        listItem.DropWeight = val;
+                    }
+                    else if (currentLen == 3)
+                    {
+                        listItem.mapping_table = val;
+                        currentLen = 0;
+                        list.Add(listItem);
+                    }
                 }
                 //应该还要判断下数值数量是否正确
             }
@@ -441,7 +465,19 @@ namespace PvfCode.ViewModels.independent_drop
                 {
                     //dropRow
 
-                    ScriptItem? nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
+                   
+                    ScriptItem? nextItem = null;
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+                    {
+                        nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
+                        if (nextItem != null)
+                        {
+                            index += 1;
+                        }
+                    }
+
+
+
                     string value = item.Item.GetItemText(this.PVF, nextItem);
                     if (value == "[/list]")
                     {

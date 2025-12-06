@@ -81,6 +81,7 @@ namespace PvfCode
         tlk,
         lua,
         xui,
+        cos,
         未知
     }
 }

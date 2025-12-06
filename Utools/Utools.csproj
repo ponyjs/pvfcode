@@ -9,10 +9,6 @@
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net6.0|AnyCPU'">
     <DebugType>portable</DebugType>
   </PropertyGroup>
-  <PropertyGroup>
-    <ReactorLocation>"C:\Program Files (x86)\Eziriz\.NET Reactor\dotNET_Reactor.Console.exe"</ReactorLocation>
-    <ReactorProject>""</ReactorProject>
-  </PropertyGroup>
   <ItemGroup>
     <Folder Include="二维码\" />
     <Folder Include="配置\" />
@@ -27,7 +23,5 @@
     <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
     <PackageReference Include="System.Management" Version="6.0.0" />
   </ItemGroup>
-  <ProjectExtensions>
-    <VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Release" Reactor_Deploy="0" Reactor_Enabled="1" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio>
-  </ProjectExtensions>
+  <Import Project="Utools.dotnet_reactor.targets" Condition="Exists('Utools.dotnet_reactor.targets')" />
 </Project>

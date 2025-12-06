@@ -1487,6 +1487,9 @@
     <sys:String x:Key="FileExplorer_Rarity3_Name">神器：</sys:String>
     <sys:String x:Key="FileExplorer_Rarity4_Name">史诗：</sys:String>
     <sys:String x:Key="FileExplorer_Rarity5_Name">勇者：</sys:String>
+    <sys:String x:Key="FileExplorer_Rarity6_Name">传说：</sys:String>
+    <sys:String x:Key="FileExplorer_Rarity7_Name">神话：</sys:String>
+    <sys:String x:Key="FileExplorer_Rarity8_Name">太初：</sys:String>
     <sys:String x:Key="ViewGlobalOptions_ItemNameColor">物品名称自定义着色</sys:String>
     <sys:String x:Key="ViewGlobalOptions_checkBox_ItemNameColorByRarity">按品级给物品名称着色</sys:String>
     <sys:String x:Key="ViewGlobalOptions_checkBox_ItemNameColorByRarity_Tip">该选项同时适用于文档组的标题</sys:String>

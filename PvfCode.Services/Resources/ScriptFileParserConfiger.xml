@@ -322,4 +322,34 @@
   <File FileName="etc/globaltutorialinfo/thief.etc">
     <Section SectionName="[dialog]" Description="dialog" GroupLength="3" />
   </File>
+  <File FileName="etc/independentdrop/0_job_mapping_table.etc">
+    <Section SectionName="[chronicle drop job mapping table]" Description="异界掉落职业映射表" GroupLength="3" />
+  </File>
+  <File FileName="etc/cerashop.etc">
+    <Section SectionName="[avatar]" Description="时装" GroupLength="12" />
+    <Section SectionName="[coin]" Description="时装" GroupLength="9" />
+    <Section SectionName="[item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[premium]" Description="时装" GroupLength="9" />
+    <Section SectionName="[creature]" Description="时装" GroupLength="9" />
+    <Section SectionName="[package]" Description="时装" GroupLength="11" />
+    <Section SectionName="[mileage item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[avatar coin]" Description="时装" GroupLength="9" />
+    <Section SectionName="[category event tag]" Description="时装" GroupLength="1" />
+    <Section SectionName="[not stackable buy]" Description="时装" GroupLength="1" />
+    <Section SectionName="[max gift count]" Description="时装" GroupLength="1" />
+    <Section SectionName="[gift only]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cerapoint disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[gift disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[cart disallowance]" Description="时装" GroupLength="1" />
+    <Section SectionName="[npc info]" Description="时装" GroupLength="2" />
+    <Section SectionName="[material]" Description="时装" GroupLength="9" />
+    <Section SectionName="[recoveryitem]" Description="时装" GroupLength="9" />
+    <Section SectionName="[selectable character premium]" Description="时装" GroupLength="9" />
+    <Section SectionName="[visual]" Description="时装" GroupLength="8" />
+    <Section SectionName="[community package]" Description="时装" GroupLength="11" />
+    <Section SectionName="[community item]" Description="时装" GroupLength="9" />
+    <Section SectionName="[regular package]" Description="时装" GroupLength="11" />
+    <Section SectionName="[charac premium package]" Description="时装" GroupLength="9" />
+
+  </File>
 </root>

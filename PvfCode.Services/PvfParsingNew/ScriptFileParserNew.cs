@@ -292,10 +292,10 @@ namespace PvfCode.Services.PvfParsingNew
             string fileName = this.File.FileName;
             var dic = PraserInfoProviderConfiger.GetDic(fileName);
             var notSectionFormat = PraserInfoProviderConfiger.GetNotSectionFormatConfig(fileName, this.File.FilePathHeader);
+
             for (var i = 0; i < Sections.Count; i++)
             {
                 var item = Sections[i];
-
                 if (item is PvfSection)
                 {
                     var config = PraserInfoProviderConfiger.GetConfig(dic, this.File, this._pack, item.GetSectionName(), null);
@@ -308,7 +308,12 @@ namespace PvfCode.Services.PvfParsingNew
                     if (notSectionFormat == null)
                     {
                         sb.Append(Environment.NewLine);
-                        sb.Append(item.Item.GetItemText(this._pack, item.Item.Type == ScriptType.StringLinkIndex ? Sections[i + 1].Item : null));
+                        sb.Append(item.Item.GetItemText(
+                                this._pack,
+                                item.Item.Type == ScriptType.StringLinkIndex && i + 1 < Sections.Count
+                                    ? Sections[i + 1].Item
+                                    : null
+                            ));
                     }
                     else
                     {
@@ -377,10 +382,14 @@ namespace PvfCode.Services.PvfParsingNew
                 }
                 else
                 {
-                    ScriptItem? nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
-                    if (nextItem != null)
+                    ScriptItem? nextItem = null;
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
                     {
-                        index += 1;
+                        nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
+                        if (nextItem != null)
+                        {
+                            index += 1;
+                        }
                     }
 
                     string value = item.Item.GetItemText(this._pack, nextItem);

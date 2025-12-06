@@ -1,10 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
-
   <PropertyGroup>
     <TargetFrameworks>net6.0-windows;</TargetFrameworks>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
-
   <ItemGroup>
     <None Remove="Resources\Icons\Copy.ico" />
     <None Remove="Resources\Icons\Copy_16x.svg" />
@@ -21,7 +19,6 @@
     <None Remove="Resources\Icons\Undo.ico" />
     <None Remove="Resources\Icons\Undo_16x.svg" />
   </ItemGroup>
-
   <ItemGroup>
     <Content Include="Resources\Icons\Copy_16x.svg" />
     <Content Include="Resources\Icons\Cut_16x.svg" />
@@ -31,13 +28,11 @@
     <Content Include="Resources\Icons\Redo_16x.svg" />
     <Content Include="Resources\Icons\Undo_16x.svg" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\ICSharpCode.AvalonEdit\ICSharpCode.AvalonEdit.csproj" />
     <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
     <ProjectReference Include="..\UnitComboLib\UnitComboLib.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Resource Include="Resources\Icons\Copy.ico" />
     <Resource Include="Resources\Icons\Cut.ico" />
@@ -47,14 +42,12 @@
     <Resource Include="Resources\Icons\Redo.ico" />
     <Resource Include="Resources\Icons\Undo.ico" />
   </ItemGroup>
-
   <ItemGroup>
     <Compile Update="TextEdit.xaml.cs">
       <SubType>Code</SubType>
       <DependentUpon>TextEdit.xaml</DependentUpon>
     </Compile>
   </ItemGroup>
-
   <ItemGroup>
     <Page Update="Themes\DarkBrushs.xaml">
       <SubType>Designer</SubType>
@@ -69,7 +62,5 @@
       <SubType>Designer</SubType>
     </Page>
   </ItemGroup>
-
-  <ProjectExtensions><VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Debug" Reactor_Deploy="0" Reactor_Enabled="0" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio></ProjectExtensions>
-
+  <Import Project="TextEditLib.dotnet_reactor.targets" Condition="Exists('TextEditLib.dotnet_reactor.targets')" />
 </Project>

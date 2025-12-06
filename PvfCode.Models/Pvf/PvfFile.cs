@@ -106,7 +106,9 @@ namespace PvfCode
         /// <summary>
         /// 物品代码
         /// </summary>
-        public int? ItemCode { get; set; }
+        public int? ItemCode { get; 
+
+            set; }
 
         public byte[] FileNameBytes { get; set; }
         public int FileNameLen => FileNameBytes.Length;
@@ -263,7 +265,7 @@ namespace PvfCode
         /// </summary>
         public bool IsBinaryAniFile => !IsScriptFile && FileName.EndsWith(".ani");
  
-        public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui");
+        public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos");
         /// <summary>
         /// 扩展名
         /// </summary>
@@ -396,7 +398,14 @@ namespace PvfCode
         /// </summary>
         public bool IsSkillLst()
         {
-            return this.FileType == PvfFileType.lst && this.FilePathHeader == "skill";
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                return this.FileType == PvfFileType.lst && this.FilePathHeader == "skill";
+            }
+            else {
+                return this.FileType == PvfFileType.lst && this.FilePathHeader == "skill";
+            }
+                
         }
 
         /// <summary>
@@ -2076,12 +2085,42 @@ namespace PvfCode
                 if (this.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
                 //if (this.Data[i] != 5 || !(BitConverter.ToInt32(this.Data, i + 1) == nameId))
                     continue;
-                if (i < this.DataLen - 14 && this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && this.Data[i + 10] == 10)
-                //if (i < this.DataLen - 14 && this.Data[i + 5] == 9 && this.Data[i + 10] == 10)
-                {
-                    name = pvf.Strview.GetStrText(this.Data[i + 6], pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 11)), true);
-                    return true;
+                if (i < this.DataLen - 14 && this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex) {
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85) {
+                        if (this.Data[i + 10] == 10)
+                        {
+                            name = pvf.Strview.GetStrText(this.Data[i + 6], pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 11)), true);
+                            return true;
+                        }
+                    }
+                    else
+                    //if (i < this.DataLen - 14 && this.Data[i + 5] == 9 && this.Data[i + 10] == 10)
+                    {
+                        var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 6));
+                        int tableId = -1;
+                        string key = null;
+                        // 必须是 <xxx::yyy> 格式
+                        if (!string.IsNullOrEmpty(strname) &&
+                            strname.StartsWith("<") &&
+                            strname.EndsWith(">"))
+                        {
+                            string inner = strname[1..^1];  // 去掉两侧 <>
+                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+
+                            if (pos > 0)
+                            {
+                                string idPart = inner.Substring(0, pos);
+                                string keyPart = inner.Substring(pos + 2);
+                                int.TryParse(idPart, out tableId);
+                                key = keyPart;
+                            }
+                        }
+                        name =  pvf.Strview.GetStrText(tableId, key);
+                        //name = pvf.Strview.GetStrText(this.Data[i + 6], pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 10)), true);
+                        return true;
+                    }
                 }
+                
                 if (this.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
                 //if (this.Data[i + 5] == 7)
                 {
@@ -2134,7 +2173,7 @@ namespace PvfCode
                             }
                             else
                             {
-                                if (i < this.DataLen && Data[i] == 2)
+                                if (i < this.DataLen && Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeInt)
                                 {
                                     items.Add(BitConverter.ToInt32(Data, i + 1));
                                 }
@@ -2200,7 +2239,7 @@ namespace PvfCode
                             }
                             else
                             {
-                                if (i < this.DataLen && Data[i] == 7)
+                                if (i < this.DataLen && Data[i] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
                                 {
                                     items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1)));
                                 }
@@ -2266,18 +2305,52 @@ namespace PvfCode
                             else
                             {
                                 var type2 = Data[i];
-                                if (i < this.DataLen && type2 == 7)
+                                if (i < this.DataLen && type2 == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
                                 {
                                     items.Add(pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1), true));
                                 }
-                                else if (i < this.DataLen && type2 == 10)
+                                else if (i < this.DataLen)
                                 {
-                                    var strlistnum = BitConverter.ToInt32(Data, i - 4);
-                                    var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
-                                    items.Add(pvf.Strview.GetStrText(strlistnum, strname, true).Replace("\\n", "\r\n"));
+                                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+                                    {
+                                        if (type2 == 10)
+                                        {
+                                            var strlistnum = BitConverter.ToInt32(Data, i - 4);
+                                            var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i + 1));
+                                            items.Add(pvf.Strview.GetStrText(strlistnum, strname, true).Replace("\\n", "\r\n"));
 
-                                    //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
-                                    //i += 5;
+                                            //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
+                                            //i += 5;
+                                        }
+
+                                    }
+                                    else {
+                                        var strname = pvf.Strtable.GetStringItem(BitConverter.ToInt32(Data, i - 4));
+                                        int tableId = -1;
+                                        string key = null;
+                                        // 必须是 <xxx::yyy> 格式
+                                        if (!string.IsNullOrEmpty(strname) &&
+                                            strname.StartsWith("<") &&
+                                            strname.EndsWith(">"))
+                                        {
+                                            string inner = strname[1..^1];  // 去掉两侧 <>
+                                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+
+                                            if (pos > 0)
+                                            {
+                                                string idPart = inner.Substring(0, pos);
+                                                string keyPart = inner.Substring(pos + 2);
+                                                int.TryParse(idPart, out tableId);
+                                                key = keyPart;
+                                            }
+                                        }
+                                        
+                                        items.Add(pvf.Strview.GetStrText(tableId, key, true).Replace("\\n", "\r\n"));
+
+                                        //items.Add(pvf.Strview.GetStrText(BitConverter.ToInt32(this.Data, i + 6), pvf.Strtable.GetStringItem(BitConverter.ToInt32(this.Data, i + 1)), true));
+                                        //i += 5;
+                                    }
+
                                 }
                             }
                         }

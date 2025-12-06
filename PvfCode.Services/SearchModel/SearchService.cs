@@ -171,12 +171,25 @@ namespace PvfCode.Services.SearchModel
                 }
                 else
                 {
-                    Parallel.ForEach(sourceFiles, (item, parallelLoopState) =>
+                    //Parallel.ForEach(sourceFiles, (item, parallelLoopState) =>
+                    //{
+                    //    if (CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
+                    //        act(item);
+                    //});
+                    Parallel.ForEach(sourceFiles, (item, state) =>
                     {
-                        if (CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
-                            act(item);
+                        try
+                        {
+                            if (CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
+                                act(item);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error($"[Parallel Error] item={item?.FileName}");
+                            Logger.Error(ex.ToString());
+                            throw; // 让 Parallel 聚合抛出
+                        }
                     });
-
                     foreach (var item in listBag)
                         AddSearchResult(item);
                     listBag = null;

@@ -49,7 +49,9 @@ namespace PvfCode.Services.PvfParsingNew
                 return "";
             }
             else {
-                switch (this.Type)
+                try
+                {
+                    switch (this.Type)
                 {
                     case ScriptType.Int:
                         return this.Data.ToString();
@@ -65,14 +67,38 @@ namespace PvfCode.Services.PvfParsingNew
                     case ScriptType.String:
                         return $"`{GetStringItem(pvf, this.Data)}`";
                     case ScriptType.StringLinkIndex:
-                        var strname = GetStringItem(pvf,nextItem.Data);
+                        var strname = GetStringItem(pvf,this.Data);
+                        int tableId = -1;
+                        string key = null;
+                        // 必须是 <xxx::yyy> 格式
+                        if (!string.IsNullOrEmpty(strname) &&
+                            strname.StartsWith("<") &&
+                            strname.EndsWith(">"))
+                        {
+                            string inner = strname[1..^1];  // 去掉两侧 <>
+                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+                            if (pos > 0)
+                            {
+                                string idPart = inner.Substring(0, pos);
+                                string keyPart = inner.Substring(pos + 2);
+                                int.TryParse(idPart, out tableId);
+                                key = keyPart;
+                            }
+                        }
                         if (AppSetting.Instance.PvfConfig.AutoConvertStringLink)
-                            return $"`{pvf.Strview.GetStrText(this.Data, strname).Replace("\\n", "\r\n")}`";
-                        return $"<{this.Data}::{strname}`{pvf.Strview.GetStrText(this.Data, strname)}`>";
+                            return $"`{pvf.Strview.GetStrText(tableId, key).Replace("\\n", "\r\n")}`";
+                        return $"<{tableId}::{key}`{pvf.Strview.GetStrText(tableId, key)}`>";
                     //case ScriptType.StringLink:
                     //    break;
                     default:
                         throw new ArgumentOutOfRangeException();
+                }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Error] Type = {this.Type}");
+                    Console.WriteLine(ex.ToString());
+                    throw; // 保持 Parallel.ForEach 行为一致：让它聚合异常
                 }
 
                 return "";
@@ -137,10 +163,27 @@ namespace PvfCode.Services.PvfParsingNew
                     case ScriptType.CommandSeparator:
                         return GetStringItem(pvf, this.Data);
                     case ScriptType.StringLinkIndex:
-                        var strname = GetStringItem(pvf, nextItem.Data);
+                        var strname = GetStringItem(pvf, this.Data);
+                        int tableId = -1;
+                        string key = null;
+                        // 必须是 <xxx::yyy> 格式
+                        if (!string.IsNullOrEmpty(strname) &&
+                            strname.StartsWith("<") &&
+                            strname.EndsWith(">"))
+                        {
+                            string inner = strname[1..^1];  // 去掉两侧 <>
+                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+                            if (pos > 0)
+                            {
+                                string idPart = inner.Substring(0, pos);
+                                string keyPart = inner.Substring(pos + 2);
+                                int.TryParse(idPart, out tableId);
+                                key = keyPart;
+                            }
+                        }
                         if (AppSetting.Instance.PvfConfig.AutoConvertStringLink)
-                            return $"`{pvf.Strview.GetStrText(this.Data, strname).Replace("\\n", "\r\n")}`";
-                        return $"<{this.Data}::{strname}`{pvf.Strview.GetStrText(this.Data, strname)}`>";
+                            return $"`{pvf.Strview.GetStrText(tableId, key).Replace("\\n", "\r\n")}`";
+                        return $"<{tableId}::{key}`{pvf.Strview.GetStrText(tableId, key)}`>";
                     //case ScriptType.StringLink:
                     //    break;
                     default:

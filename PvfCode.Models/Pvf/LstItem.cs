@@ -20,7 +20,12 @@
                 {
                     rightPath = rightPath.Remove(0, 1);
                 }
-                return (Header + "/" + rightPath).ToLower().Replace("\\", "/");
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == Enums.PvfVersionType.V110_NOW && Header !="skill") {
+                    return (rightPath).ToLower().Replace("\\", "/");
+                }
+                else {
+                    return (Header + "/" + rightPath).ToLower().Replace("\\", "/");
+                }
             }
         }
 

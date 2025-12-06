@@ -1,6 +1,7 @@
 ﻿using DevExpress.Mvvm.Native;
 using PvfCode.Dot;
 using PvfCode.Models.Pvf;
+using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services.PvfParsingNew;
 using PvfCode.Services.SearchModel;
 using WinCopies.Collections;
@@ -530,6 +531,13 @@ namespace PvfCode.Services.PvfRelease
         {
             string equLstFilePath = "equipment/equipment.lst";
             string stackableLstFilePath = "stackable/stackable.lst";
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                equLstFilePath = "list/equipment.lst";
+                stackableLstFilePath = "list/stackable.lst";
+            }
+            
+            
             //先拿到equ的lst数据
             var lstTabResult = Pvf.GetLstDicTable(equLstFilePath);
 
@@ -649,6 +657,12 @@ namespace PvfCode.Services.PvfRelease
         {
             string equLstFilePath = "equipment/equipment.lst";
             string stackableLstFilePath = "stackable/stackable.lst";
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                equLstFilePath = "list/equipment.lst";
+                stackableLstFilePath = "list/stackable.lst";
+            }
+            
             //先拿到equ的lst数据
             var lstTabResult = Pvf.GetLstDicTable(equLstFilePath);
             if (lstTabResult.IsError)

@@ -718,6 +718,9 @@
                                                 <RowDefinition Height="auto" />
                                                 <RowDefinition Height="auto" />
                                                 <RowDefinition Height="auto" />
+                                                <RowDefinition Height="auto" />
+                                                <RowDefinition Height="auto" />
+                                                <RowDefinition Height="auto" />
                                             </Grid.RowDefinitions>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="auto" />
@@ -753,14 +756,17 @@
                                                 Grid.Row="5"
                                                 Grid.Column="1"
                                                 Color="{Binding NowTreeColorConfig.RarityColor5, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Label Grid.Row="6" Content="{DynamicResource FileExplorer_Rarity6_Name}" />
                                             <dxe:PopupColorEdit
                                                 Grid.Row="6"
                                                 Grid.Column="1"
                                                 Color="{Binding NowTreeColorConfig.RarityColor6, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Label Grid.Row="7" Content="{DynamicResource FileExplorer_Rarity7_Name}" />
                                             <dxe:PopupColorEdit
                                                 Grid.Row="7"
                                                 Grid.Column="1"
                                                 Color="{Binding NowTreeColorConfig.RarityColor7, Converter={StaticResource TreeColorConverter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Label Grid.Row="8" Content="{DynamicResource FileExplorer_Rarity8_Name}" />
                                             <dxe:PopupColorEdit
                                                 Grid.Row="8"
                                                 Grid.Column="1"

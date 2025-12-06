@@ -886,7 +886,7 @@ namespace PvfCode.Services
             if (next < line.Length)
             {
                 char ch = line[next];
-                if (ch == '\t' || ch == '\r' || ch == '\n' || ch == '}')
+                if (ch == '\t' || ch == '\r' || ch == '\n' || ch == '}' || ch == '>')
                     return line;
             }
 
@@ -1449,19 +1449,44 @@ namespace PvfCode.Services
         /// <param name="isReadonly"></param>
         private void CompileType10Item(string item, Stream stream, bool isReadonly)
         {
-            var strid = DataHelper.GetDataFromFormat(item, "<", "::"); //取得id
-            uint.TryParse(strid, out var num);
-            var strname = DataHelper.GetDataFromFormat(item, "::", "`"); //取得名称
-            stream.WriteByte(9);
-            stream.Write(BitConverter.GetBytes(num), 0, 4);
-            stream.WriteByte(10);
-            var strcode = _pack.Strtable.GetStringTableId(strname); //获取StringTable项目
-            if (strcode != -1)
-                stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
-            else if (!isReadonly)
-                stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(strname)), 0, 4); //添加项目
-            else
-                stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+            {
+                var strid = DataHelper.GetDataFromFormat(item, "<", "::"); //取得id
+                uint.TryParse(strid, out var num);
+                var strname = DataHelper.GetDataFromFormat(item, "::", "`"); //取得名称
+                stream.WriteByte(9);
+                stream.Write(BitConverter.GetBytes(num), 0, 4);
+                stream.WriteByte(10);
+                var strcode = _pack.Strtable.GetStringTableId(strname); //获取StringTable项目
+                if (strcode != -1)
+                    stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
+                else if (!isReadonly)
+                    stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(strname)), 0, 4); //添加项目
+                else
+                    stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            }
+            else {
+                //var strid = DataHelper.GetDataFromFormat(item, "<", "::"); //取得id
+                //uint.TryParse(strid, out var num);
+                //var strname = DataHelper.GetDataFromFormat(item, "::", "`"); //取得名称
+                stream.WriteByte(8);
+                if (item.EndsWith("``>"))
+                {
+                    item = item.Substring(0, item.Length - 3) + ">";
+                    // -3 删除“``>”，再补一个 “>”
+                }
+                //stream.Write(BitConverter.GetBytes(num), 0, 4);
+                //stream.WriteByte(10);
+                var strcode = _pack.Strtable.GetStringTableId(item); //获取StringTable项目
+                if (strcode != -1)
+                    stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
+                else if (!isReadonly)
+                    stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(item)), 0, 4); //添加项目
+                else
+                    stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            }
+
+            
         }
 
         /// <summary>
@@ -1472,19 +1497,39 @@ namespace PvfCode.Services
         /// <param name="isReadonly"></param>
         private void CompileType10ChinaItem(string item, Stream stream, bool isReadonly)
         {
-            var strid = DataHelper.GetDataFromFormat(item, "<", "::"); //取得id
-            uint.TryParse(strid, out var num);
-            var strname = DataHelper.GetDataFromFormat(item, "::", ">"); //取得名称
-            stream.WriteByte(9);
-            stream.Write(BitConverter.GetBytes(num), 0, 4);
-            stream.WriteByte(10);
-            var strcode = _pack.Strtable.GetStringTableId(strname); //获取StringTable项目
-            if (strcode != -1)
-                stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
-            else if (!isReadonly)
-                stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(strname)), 0, 4); //添加项目
-            else
-                stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
+            {
+                var strid = DataHelper.GetDataFromFormat(item, "<", "::"); //取得id
+                uint.TryParse(strid, out var num);
+                var strname = DataHelper.GetDataFromFormat(item, "::", ">"); //取得名称
+                stream.WriteByte(9);
+                stream.Write(BitConverter.GetBytes(num), 0, 4);
+                stream.WriteByte(10);
+                var strcode = _pack.Strtable.GetStringTableId(strname); //获取StringTable项目
+                if (strcode != -1)
+                    stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
+                else if (!isReadonly)
+                    stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(strname)), 0, 4); //添加项目
+                else
+                    stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            }
+            else {
+                stream.WriteByte(8);
+                if (item.EndsWith("``>"))
+                {
+                    item = item.Substring(0, item.Length - 3) + ">";
+                    // -3 删除“``>”，再补一个 “>”
+                }
+                var strcode = _pack.Strtable.GetStringTableId(item); //获取StringTable项目
+                if (strcode != -1)
+                    stream.Write(BitConverter.GetBytes((uint)strcode), 0, 4);
+                else if (!isReadonly)
+                    stream.Write(BitConverter.GetBytes((uint)_pack.Strtable.AddStringItem(item)), 0, 4); //添加项目
+                else
+                    stream.Write(BitConverter.GetBytes(0u), 0, 4);
+            }
+            
+
         }
 
         #endregion 编译单个项目

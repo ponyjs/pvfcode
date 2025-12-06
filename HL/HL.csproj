@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
-
   <PropertyGroup>
     <TargetFrameworks>net6.0-windows;</TargetFrameworks>
     <UseWPF>true</UseWPF>
@@ -10,23 +9,19 @@
     <Product>Dirkster.HL</Product>
     <Copyright>2019-2020</Copyright>
     <Description>This assembly implements a docking layout system for WPF.</Description>
-
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageProjectUrl>https://github.com/Dirkster99/HL</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Dirkster99/HL</RepositoryUrl>
     <PackageId>Dirkster.HL</PackageId>
     <Authors>https://github.com/Dirkster99/HL</Authors>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>avalonedit dark-theme light-theme theming highlighting</PackageTags>
     <PackageReleaseNotes>Mutlitargetting NetCore3 and Net 4.0</PackageReleaseNotes>
   </PropertyGroup>
-
   <ItemGroup>
     <None Include="images/icon.png" Pack="true" PackagePath="" />
   </ItemGroup>
-
   <ItemGroup>
     <None Remove="Modes\ModeV1.xsd" />
     <None Remove="Modes\ModeV2.xsd" />
@@ -71,7 +66,6 @@
     <None Remove="Resources\Themes\TrueBlue.xshtd" />
     <None Remove="Resources\Themes\VS2019_Dark.xshtd" />
   </ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="Modes\ModeV1.xsd">
       <SubType>Designer</SubType>
@@ -122,7 +116,6 @@
     <EmbeddedResource Include="Resources\Themes\TrueBlue.xshtd" />
     <EmbeddedResource Include="Resources\Themes\VS2019_Dark.xshtd" />
   </ItemGroup>
-
   <!-- NuGet Packaging -->
   <ItemGroup>
     <None Include="LICENSE" Pack="true" PackagePath="" />
@@ -138,6 +131,5 @@
   <ItemGroup>
     <Folder Include="Enums\" />
   </ItemGroup>
-  <ProjectExtensions><VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Debug" Reactor_Deploy="0" Reactor_Enabled="0" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio></ProjectExtensions>
-
+  <Import Project="HL.dotnet_reactor.targets" Condition="Exists('HL.dotnet_reactor.targets')" />
 </Project>

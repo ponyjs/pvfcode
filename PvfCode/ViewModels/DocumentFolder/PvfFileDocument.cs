@@ -257,8 +257,15 @@ namespace PvfCode.ViewModels.DocumentFolder
                 {
                     this.NowEncoding = AppSetting.Instance.EditConfig.NutDefaultEncodingType;
                 }
-                else if (file.FileType == PvfFileType.xui || file.FileType == PvfFileType.lua) { 
-                    NowEncoding = EncodingType.Unicode;
+                else if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85) {
+                    if (file.FileType == PvfFileType.xui || file.FileType == PvfFileType.lua || file.FileType == PvfFileType.str)
+                    {
+                        NowEncoding = EncodingType.Unicode;
+                    }
+                    else
+                    {
+                        NowEncoding = AppSetting.Instance.PvfConfig.DefaultEncoding;
+                    }
                 }
                 else
                 {
@@ -326,9 +333,12 @@ namespace PvfCode.ViewModels.DocumentFolder
                     {
                         await pvf.Strtable?.LoadQuote(pvf);
                     }
-                    else if (this.FullPath.Contains("kor.str"))
+                    else if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
                     {
-                        await pvf.Strview?.InitStringViewQuote(pvf, this.FullPath);
+                        if (this.FullPath.Contains("kor.str"))
+                        {
+                            await pvf.Strview?.InitStringViewQuote(pvf, this.FullPath);
+                        }
                     }
                     await App.Current.Dispatcher.BeginInvoke(() =>
                     {
@@ -558,8 +568,10 @@ namespace PvfCode.ViewModels.DocumentFolder
                         break;
 
                     case PvfFileType.str:
-                        //Kor引用
-                        this.Editor.TextArea.TextView.ElementGenerators.Add(new KorFileElementGenerator(this.Editor.GetDocumentHighlighter, this.File));
+                        if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85) {
+                            //Kor引用
+                            this.Editor.TextArea.TextView.ElementGenerators.Add(new KorFileElementGenerator(this.Editor.GetDocumentHighlighter, this.File));
+                        }
                         break;
                 }
                 //绘制stringTable引用

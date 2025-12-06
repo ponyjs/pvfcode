@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net6.0-windows</TargetFramework>
@@ -7,15 +6,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
     <ProjectReference Include="..\PvfCode.Services\PvfCode.Services.csproj" />
     <ProjectReference Include="..\pvfUtility.WebApi.Dto\pvfUtility.WebApi.Dto.csproj" />
   </ItemGroup>
-
+  <Import Project="pvfUtility.WebApi.Client.dotnet_reactor.targets" Condition="Exists('pvfUtility.WebApi.Client.dotnet_reactor.targets')" />
 </Project>

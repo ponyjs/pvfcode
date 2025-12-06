@@ -1,17 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="DevExpress.Mvvm" Version="24.1.5" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Utools\Utools.csproj" />
   </ItemGroup>
-
+  <Import Project="GMTool.SqlModel.dotnet_reactor.targets" Condition="Exists('GMTool.SqlModel.dotnet_reactor.targets')" />
 </Project>

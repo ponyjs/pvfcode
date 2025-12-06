@@ -33,7 +33,7 @@ namespace PvfCode
             {
                 filePath = $"event/bluemarble/{rightPath}";
             }
-            else if (lstPath == "n_string.lst")
+            else if (lstPath == AppSetting.Instance.PvfConfig.StringLstFileName)
             {
                 filePath = rightPath;
             }
@@ -69,7 +69,23 @@ namespace PvfCode
             }
             else
             {
-                filePath = lstFile.LstItemPathToFilePath(rightPath).ToLower();
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+                {
+                    if (lstPath != null && lstPath.StartsWith("list/"))
+                    {
+                        // 直接跳过，不处理
+                        filePath = rightPath;
+                    }
+                    else
+                    {
+                        filePath = lstFile.LstItemPathToFilePath(rightPath).ToLower();
+                    }
+                }
+                else {
+                    filePath = lstFile.LstItemPathToFilePath(rightPath).ToLower();
+                }
+
+
                 var any = pvf.FileAny(filePath);
                 if (!any)
                 {

@@ -1,13 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\PvfUtility.Extension.Base\PvfUtility.Extension.Base.csproj" />
   </ItemGroup>
-
+  <Import Project="pvfUtility.Extension.dotnet_reactor.targets" Condition="Exists('pvfUtility.Extension.dotnet_reactor.targets')" />
 </Project>

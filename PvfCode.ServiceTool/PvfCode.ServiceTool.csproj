@@ -1,19 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net6.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="DevExpress.Mvvm" Version="24.1.5" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\PvfCodeApi.Models\PvfCodeApi.Models.csproj" />
     <ProjectReference Include="..\PvfCodeApi.Services\PvfCodeApi.Services.csproj" />
   </ItemGroup>
-
+  <Import Project="PvfCode.ServiceTool.dotnet_reactor.targets" Condition="Exists('PvfCode.ServiceTool.dotnet_reactor.targets')" />
 </Project>

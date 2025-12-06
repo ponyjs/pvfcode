@@ -21,4 +21,5 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Windows.Compatibility" Version="7.0.0" />
   </ItemGroup>
+  <Import Project="ZoomAndPan.dotnet_reactor.targets" Condition="Exists('ZoomAndPan.dotnet_reactor.targets')" />
 </Project>

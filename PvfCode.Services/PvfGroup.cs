@@ -543,7 +543,8 @@ namespace PvfCode
         }
         private byte[] PackGroupData()
         {
-
+            if(FileList == null)
+                return null;
             using (var new_Data = new MemoryStream())
             using (var group_index_data = new MemoryStream())
             {
@@ -825,6 +826,8 @@ namespace PvfCode
                 {
                     if (VersionType != PvfVersionType.V70_85)
                     {
+                        if (FileList == null)
+                            return re;
                         NewPvfDatas = new byte[0];
                         new_groups = new List<RDARGroup>();
                         int startTickCount = Environment.TickCount;
@@ -1602,10 +1605,37 @@ namespace PvfCode
                 if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
                 //if (file.Data[i] != 5 || BitConverter.ToInt32(file.Data, i + 1) != nameLable)
                     continue;
-                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex )
                 //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
-                    return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+                    {
+                        if (file.Data[i + 10] == 10) {
+                            return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
+                        } 
+                    }
+                    else {
+                        var strname = Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 6));
+                        int tableId = -1;
+                        string key = null;
+                        // 必须是 <xxx::yyy> 格式
+                        if (!string.IsNullOrEmpty(strname) &&
+                            strname.StartsWith("<") &&
+                            strname.EndsWith(">"))
+                        {
+                            string inner = strname[1..^1];  // 去掉两侧 <>
+                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+
+                            if (pos > 0)
+                            {
+                                string idPart = inner.Substring(0, pos);
+                                string keyPart = inner.Substring(pos + 2);
+                                int.TryParse(idPart, out tableId);
+                                key = keyPart;
+                            }
+                        }
+                        return Strview.GetStrText(tableId, key);
+                    }
                 }
                 if (file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
                 //if (file.Data[i + 5] == 7)
@@ -1624,10 +1654,37 @@ namespace PvfCode
                 //if (file.Data[i] != 5 || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                 if (file.Data[i] != AppSetting.Instance.PvfConfig.G_ScriptTypeSection || !nameLables.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                     continue;
-                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex && file.Data[i + 10] == 10)
+                if (i < file.DataLen - 14 && file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex)
                 //if (i < file.DataLen - 14 && file.Data[i + 5] == 9 && file.Data[i + 10] == 10)
                 {
-                    return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+                    {
+                        if(file.Data[i + 10] == 10) {
+                            return Strview.GetStrText(file.Data[i + 6], Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 11)));
+                        }
+                    }
+                    else {
+                        var strname = Strtable.GetStringItem(BitConverter.ToInt32(file.Data, i + 6));
+                        int tableId = -1;
+                        string key = null;
+                        // 必须是 <xxx::yyy> 格式
+                        if (!string.IsNullOrEmpty(strname) &&
+                            strname.StartsWith("<") &&
+                            strname.EndsWith(">"))
+                        {
+                            string inner = strname[1..^1];  // 去掉两侧 <>
+                            int pos = inner.IndexOf("::", StringComparison.Ordinal);
+
+                            if (pos > 0)
+                            {
+                                string idPart = inner.Substring(0, pos);
+                                string keyPart = inner.Substring(pos + 2);
+                                int.TryParse(idPart, out tableId);
+                                key = keyPart;
+                            }
+                        }
+                        return Strview.GetStrText(tableId, key);
+                    }
                 }
                 if (file.Data[i + 5] == AppSetting.Instance.PvfConfig.G_ScriptTypeString)
                 //if (file.Data[i + 5] == 7)
@@ -1943,7 +2000,7 @@ namespace PvfCode
                 if (file.FileType == PvfFileType.lst)
                 {
                     //nstring.lst有更改时应刷新
-                    if (file.FileName == "n_string.lst")
+                    if (file.FileName == AppSetting.Instance.PvfConfig.StringLstFileName)
                     {
                         this.Strview.InitStringData(file, this, this.OverAllEncodingType);
                         return true;
@@ -2519,8 +2576,17 @@ namespace PvfCode
         {
             var equFiles = this.GetFileObjs("equipment");
             HashSet<string> notDelFiles = new();//保留的文件
-            notDelFiles.Add("equipment/equipment.lst");
-            notDelFiles.Add("equipment/equipment.kor.str");
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                notDelFiles.Add("list/equipment.lst");
+                notDelFiles.Add("string/equipment.kor.str");
+            }
+            else
+            {
+                notDelFiles.Add("equipment/equipment.lst");
+                notDelFiles.Add("equipment/equipment.kor.str");
+            }
+         
             foreach (var item in equFiles)
             {
                 var itemCode = item.ItemCode;
@@ -2530,8 +2596,16 @@ namespace PvfCode
                 }
             }
             var stkFiles = this.GetFileObjs("stackable");
-            notDelFiles.Add("stackable/stackable.kor.str");
-            notDelFiles.Add("stackable/stackable.lst");
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                notDelFiles.Add("string/stackable.kor.str");
+                notDelFiles.Add("list/stackable.lst");
+            }
+            else {
+                notDelFiles.Add("stackable/stackable.kor.str");
+                notDelFiles.Add("stackable/stackable.lst");
+            }
+               
             foreach (var item in stkFiles)
             {
                 var itemCode = item.ItemCode;
@@ -2550,7 +2624,7 @@ namespace PvfCode
                     notDelFiles.Add(item.FileName);
                 }
             }
-            notDelFiles.Add("n_string.lst");
+            notDelFiles.Add(AppSetting.Instance.PvfConfig.StringLstFileName);
             notDelFiles.Add("stringtable.bin");
             notDelFiles.Add("etc/equipmentpartset.etc");
             foreach (var item in this.FileList.ToArray())

@@ -84,6 +84,15 @@ namespace PvfCode.ViewModels.independent_drop.DropList
             get { return _DropWeight; }
             set { _DropWeight = value; this.RaisePropertiesChanged(nameof(DropWeight)); }
         }
+        private int _mapping_table;
+        /// <summary>
+        /// 0_job_mapping_table.etc
+        /// </summary>
+        public int mapping_table
+        {
+            get { return _mapping_table; }
+            set { _mapping_table = value; }
+        }
     }
 
     public class ListItemSelect : ListItem

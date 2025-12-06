@@ -1,5 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>.net6</TargetFrameworks>
     <Authors>vulild</Authors>
@@ -10,5 +9,5 @@
     <Version>2020.0520.1621</Version>
     <PackageId>Vulild.Ionic.Zlib</PackageId>
   </PropertyGroup>
-
+  <Import Project="Vulild.Ionic.Zlib.dotnet_reactor.targets" Condition="Exists('Vulild.Ionic.Zlib.dotnet_reactor.targets')" />
 </Project>

@@ -62,10 +62,19 @@
                 var section = this.Children[i];
                 if (!(section is PvfSection))
                 {
-                    ScriptItem? nextItem = section.Item.Type == ScriptType.StringLinkIndex ? Children[i + 1].Item : null;
-                    if (nextItem != null)
+                    //ScriptItem? nextItem = section.Item.Type == ScriptType.StringLinkIndex ? Children[i + 1].Item : null;
+                    //if (nextItem != null)
+                    //{
+                    //    i += 1;
+                    //} 
+                    ScriptItem? nextItem = null;
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
                     {
-                        i += 1;
+                        nextItem = section.Item.Type == ScriptType.StringLinkIndex ? section.Children[i + 1].Item : null;
+                        if (nextItem != null)
+                        {
+                            i += 1;
+                        }
                     }
                     count++;
                 }
@@ -82,10 +91,15 @@
                 var section = this.Children[i];
                 if (!(section is PvfSection))
                 {
-                    ScriptItem? nextItem = section.Item.Type == ScriptType.StringLinkIndex ? Children[i + 1].Item : null;
-                    if (nextItem != null)
+                    
+                    ScriptItem? nextItem = null;
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
                     {
-                        i += 1;
+                        nextItem = section.Item.Type == ScriptType.StringLinkIndex ? section.Children[i + 1].Item : null;
+                        if (nextItem != null)
+                        {
+                            i += 1;
+                        }
                     }
                     strings.Add(section.Item.GetItemText(pvf, nextItem));
                 }

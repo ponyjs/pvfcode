@@ -47,34 +47,42 @@ namespace PvfCode.Services.PvfParsingNew
 
             //若文件不存在则重新写出
 
-            //if (!System.IO.File.Exists(ConfigFilePath))
-            //{
-            //    File.WriteAllText(ConfigFilePath, Resource1.ScriptFileParserConfiger);
-            //}
-            //已经内置配置文件 故此还需要删除
-            if (File.Exists(ConfigFilePath))
+            if (!System.IO.File.Exists(ConfigFilePath))
             {
-                try
-                {
-                    File.Delete(ConfigFilePath);
-                }
-                catch (Exception)
-                {
-                }
+                File.WriteAllText(ConfigFilePath, Resource1.ScriptFileParserConfiger);
             }
+            //已经内置配置文件 故此还需要删除
+            //if (File.Exists(ConfigFilePath))
+            //{
+            //    try
+            //    {
+            //        File.Delete(ConfigFilePath);
+            //    }
+            //    catch (Exception)
+            //    {
+            //    }
+            //}
             try
             {
-                //if (!System.IO.File.Exists(ConfigFilePath))
-                //{
-                //    logger?.Error($"解析器读取失败 文件不存在：{ConfigFilePath}");
-                //    return false;
-                //}
+              
 
                 XmlReaderSettings settings = new XmlReaderSettings();
                 settings.IgnoreComments = true;
                 XmlDocument xmlDocument = new XmlDocument();
                 var stream = Utools.BytesHelper.StringToStream(lang.PraseInfo);
-                XmlReader reader = XmlReader.Create(stream, settings);
+                XmlReader reader;
+                if (!System.IO.File.Exists(ConfigFilePath))
+                {
+                    logger?.Error($"解析器读取失败 文件不存在：{ConfigFilePath}");
+                    reader = XmlReader.Create(stream, settings);
+                    //return false;
+                }
+                else
+                {
+                    // 否则读文件
+                    reader = XmlReader.Create(ConfigFilePath, settings);
+                }
+                
                 XmlDocument xml = new XmlDocument();
 
                 xml.Load(reader);
@@ -1443,14 +1451,33 @@ namespace PvfCode.Services.PvfParsingNew
                     return new Dictionary<string, List<CustomSectionFormatBase>>();
                 }
             }
+            // -------- 第一轮：先匹配精准规则（不包含 *） --------
             foreach (var item in Config)
             {
-                if (LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
+                if (!item.Key.Contains("*") &&
+                    LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
                 {
                     return item.Value;
                 }
-                //if (!LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary)) continue;
             }
+
+            // -------- 第二轮：再匹配通配符规则（包含 *） --------
+            foreach (var item in Config)
+            {
+                if (item.Key.Contains("*") &&
+                    LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
+                {
+                    return item.Value;
+                }
+            }
+            //foreach (var item in Config)
+            //{
+            //    if (LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
+            //    {
+            //        return item.Value;
+            //    }
+            //    //if (!LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary)) continue;
+            //}
 
             return new();
         }

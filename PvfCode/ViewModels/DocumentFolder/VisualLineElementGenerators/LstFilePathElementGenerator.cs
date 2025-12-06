@@ -58,7 +58,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
                         if (!string.IsNullOrEmpty(lstRightPath))
                         {
-                            if (this.LstFilePath != "n_string.lst")
+                            if (this.LstFilePath != AppSetting.Instance.PvfConfig.StringLstFileName)
                             {
                                 lstRightPath = lstRightPath.ToLower();
                             }

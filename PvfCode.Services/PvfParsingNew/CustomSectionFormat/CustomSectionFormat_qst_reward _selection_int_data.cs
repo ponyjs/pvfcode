@@ -33,12 +33,16 @@ namespace PvfCode.Services.PvfParsingNew.CustomSectionFormat
                 }
                 else
                 {
-                    ScriptItem? nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
-                    string value = item.Item.GetItemText(pvf, nextItem);
-                    if (nextItem != null)
+                    ScriptItem? nextItem = null;
+                    if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
                     {
-                        index += 1;
+                        nextItem = item.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
+                        if (nextItem != null)
+                        {
+                            index += 1;
+                        }
                     }
+                    string value = item.Item.GetItemText(pvf, nextItem);
                     nowLenght++;
                     sb.Append(value);
 

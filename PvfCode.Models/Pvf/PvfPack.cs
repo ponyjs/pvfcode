@@ -242,7 +242,7 @@ namespace PvfCode.Models.Pvf
                 if (Strtable.IsStringTableUpdated) //update string table if updated
                     GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
                 Strtable?.Loadstringtable(GetFile("stringtable.bin").Data, value, this);
-                Strview?.InitStringData(GetFile("n_string.lst"), this, value);
+                Strview?.InitStringData(GetFile(AppSetting.Instance.PvfConfig.StringLstFileName), this, value);
             }
         }
         public void ChangeVersion(string encoding)
@@ -424,12 +424,12 @@ namespace PvfCode.Models.Pvf
             }
             else
             {
-                if (file_name_map.ContainsKey(_file.FileName))
-                    _file.FileEntity.NameOffset = (int)file_name_map[_file.FileName];
+                if (file_name_map.ContainsKey(_file.ShortName))
+                    _file.FileEntity.NameOffset = (int)file_name_map[_file.ShortName];
                 else
                 {
-                    _file.FileEntity.NameOffset = (int)AddStringToPackString(_file.FileName); ;
-                    file_name_map.Add(_file.FileName, (uint)_file.FileEntity.NameOffset);
+                    _file.FileEntity.NameOffset = (int)AddStringToPackString(_file.ShortName); ;
+                    file_name_map.Add(_file.ShortName, (uint)_file.FileEntity.NameOffset);
                 }
 
                 if (_file.DirectoryName == "")
@@ -447,13 +447,13 @@ namespace PvfCode.Models.Pvf
                     }
                 }
 
-                if (!hash_unused_map.ContainsKey(_file.FileName))
+                if (!hash_unused_map.ContainsKey(_file.ShortName))
                 {
                     RDARHash_unused new_unsed_hash = new RDARHash_unused
                     {
                         PathOffset = _file.FileEntity.NameOffset
                     };
-                    hash_unused_map.Add(_file.FileName, new_unsed_hash);
+                    hash_unused_map.Add(_file.ShortName, new_unsed_hash);
                 }
                 if (!hash_unused_map.ContainsKey(_file.DirectoryName) && _file.FileEntity.PathOffset != -1)
                 {

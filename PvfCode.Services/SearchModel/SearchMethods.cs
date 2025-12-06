@@ -1,6 +1,7 @@
 ﻿using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
 using PvfCode.Models.Pvf;
+using PvfCode.Models.Pvf.Enums;
 using System.Text.RegularExpressions;
 
 namespace PvfCode.Services.SearchModel
@@ -16,7 +17,14 @@ namespace PvfCode.Services.SearchModel
                 //if (file.Data[i] == 5 || file.Data[i] == 7 || file.Data[i] == 10)
                     if (listint.Contains(BitConverter.ToInt32(file.Data, i + 1)))
                         return true;
-                if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex) continue;
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+                {
+                    if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex) continue;
+                }
+                else {
+                    if (i <= 4 || file.Data[i - 5] != AppSetting.Instance.PvfConfig.G_ScriptTypeStringLinkIndex) continue;
+                }
+                   
                 //if (i <= 4 || file.Data[i] != 10 || file.Data[i - 5] != 9) continue;
                 var item = file.Data[i - 4] * 0x1000000 + BitConverter.ToInt32(file.Data, i + 1);
                 if (listint.Contains(item))

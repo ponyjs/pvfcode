@@ -1,13 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-	
   </PropertyGroup>
-
   <ItemGroup>
     <Compile Remove="Data\**" />
     <Compile Remove="Models\**" />
@@ -18,14 +15,12 @@
     <None Remove="Data\**" />
     <None Remove="Models\**" />
   </ItemGroup>
-	<ItemGroup>
+  <ItemGroup>
     <Content Remove="wwwroot\images\ContributeInfo\NickPhotoTest.jpg" />
-		<!--<Content Remove="appsettings.json" />
+    <!--<Content Remove="appsettings.json" />
 		<Content Remove="appsettings.Development.json" />
 		<Content Remove="wwwroot\AutoUpdater.json" />-->
-
-	</ItemGroup>
-
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="8.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.5" />
@@ -34,18 +29,15 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.10" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.3.1" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\PvfCodeApi.Services\PvfCodeApi.Services.csproj" />
     <ProjectReference Include="..\Utools\Utools.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Folder Include="wwwroot\DefaultAvatar\" />
   </ItemGroup>
-
   <ItemGroup>
     <Resource Include="wwwroot\images\ContributeInfo\NickPhotoTest.jpg" />
   </ItemGroup>
-
+  <Import Project="PvfCodeApi.dotnet_reactor.targets" Condition="Exists('PvfCodeApi.dotnet_reactor.targets')" />
 </Project>

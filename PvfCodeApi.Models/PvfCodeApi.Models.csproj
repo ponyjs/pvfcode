@@ -1,18 +1,15 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\PvfCode.Dot\PvfCode.Dot.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Folder Include="Enums\" />
     <Folder Include="Admin\" />
   </ItemGroup>
-
+  <Import Project="PvfCodeApi.Models.dotnet_reactor.targets" Condition="Exists('PvfCodeApi.Models.dotnet_reactor.targets')" />
 </Project>

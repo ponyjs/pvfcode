@@ -502,16 +502,16 @@ namespace PvfCode
                     switch (this.ThemeTypeChina)
                     {
                         case ThemeType.VS2019Blue:
-                            _RarityColor6 = ToColor("#D2691E");
+                            _RarityColor6 = ToColor("#E18030");
 
                             break;
 
                         case ThemeType.VS2019Dark:
-                            _RarityColor6 = ToColor("#D2691E");
+                            _RarityColor6 = ToColor("#E18030");
                             break;
 
                         case ThemeType.VS2019Light:
-                            _RarityColor6 = ToColor("#D2691E");
+                            _RarityColor6 = ToColor("#E18030");
 
                             break;
                     }
@@ -537,16 +537,16 @@ namespace PvfCode
                     switch (this.ThemeTypeChina)
                     {
                         case ThemeType.VS2019Blue:
-                            _RarityColor7 = ToColor("#A52A2A");
+                            _RarityColor7 = ToColor("#FA0505");
 
                             break;
 
                         case ThemeType.VS2019Dark:
-                            _RarityColor7 = ToColor("#A52A2A");
+                            _RarityColor7 = ToColor("#FA0505");
                             break;
 
                         case ThemeType.VS2019Light:
-                            _RarityColor7 = ToColor("#A52A2A");
+                            _RarityColor7 = ToColor("#FA0505");
 
                             break;
                     }

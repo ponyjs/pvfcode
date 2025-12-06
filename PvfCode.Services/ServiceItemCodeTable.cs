@@ -1,4 +1,5 @@
 ﻿using PvfCode.Models.Pvf;
+using PvfCode.Models.Pvf.Enums;
 using System.Text;
 
 namespace PvfCode.Services
@@ -12,19 +13,39 @@ namespace PvfCode.Services
         {
             pvf.ListFileTable.CodeDic = new Dictionary<string, Dictionary<int, LstItem>>();
             pvf.ListFileTable.LstCountCode = new Dictionary<string, int>();
-            List<PvfFile> fileList = (from item in pvf.FileList
-                                      where
-           item.Key == Utools.PathsHelper.PathFix(item.Value.DirectoryName) + item.Value.DirectoryName + ".lst"
-                                      select item.Value).ToList();
+            List<PvfFile> fileList;
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+            {
+                var targetKeys = new HashSet<string>(ListPathHeaders.Keys.Select(k => k.ToLower()));
 
-            if (pvf.FileAny("n_quest/quest.lst"))
-            {
-                fileList.Add(pvf.GetFile("n_quest/quest.lst"));
+                fileList = pvf.FileList
+                    .Where(kv => targetKeys.Contains(kv.Key.ToLower()))
+                    .Select(kv => kv.Value)
+                    .ToList();
+                if (pvf.FileAny("list/quest.lst"))
+                {
+                    fileList.Add(pvf.GetFile("list/quest.lst"));
+                }
+                if (pvf.FileAny("list/mission.lst"))
+                {
+                    fileList.Add(pvf.GetFile("list/mission.lst"));
+                }
             }
-            if (pvf.FileAny("pvp_mission/mission.lst"))
-            {
-                fileList.Add(pvf.GetFile("pvp_mission/mission.lst"));
+            else {
+                fileList = (from item in pvf.FileList
+                    where
+item.Key == Utools.PathsHelper.PathFix(item.Value.DirectoryName) + item.Value.DirectoryName + ".lst"
+                    select item.Value).ToList();
+                if (pvf.FileAny("n_quest/quest.lst"))
+                {
+                    fileList.Add(pvf.GetFile("n_quest/quest.lst"));
+                }
+                if (pvf.FileAny("pvp_mission/mission.lst"))
+                {
+                    fileList.Add(pvf.GetFile("pvp_mission/mission.lst"));
+                }
             }
+            
             if (pvf.FileAny("etc/independentdrop.lst"))
             {
                 fileList.Add(pvf.GetFile("etc/independentdrop.lst"));
@@ -42,7 +63,39 @@ namespace PvfCode.Services
                 LoadLstFileItemCodes(file, pvf);
             }
         }
+        private static readonly Dictionary<string, string> ListPathHeaders = new()
+{
+    { "list/town.lst", "town" },
+    { "list/aura.lst", "aura" },
+    { "list/region.lst", "region" },
+    { "stagemap/stagemap.lst", "stagemap" },
+    { "list/worldmap.lst", "worldmap" },
+    { "list/appendage.lst", "appendage" },
+    { "list/character.lst", "character" },
+    { "list/equipment.lst", "equipment" },
+    { "list/pet.lst", "pet" },
+    { "list/stackable.lst", "stackable" },
+    { "list/aicharacter.lst", "aicharacter" },
+    { "list/dungeon.lst", "dungeon" },
+    { "list/chatemoticon.lst", "chatemoticon" },
+    { "list/monster.lst", "monster" },
+    { "list/creature.lst", "creature" },
+    { "list/map.lst", "map" },
+    { "list/npc.lst", "npc" },
+    { "list/itemshop.lst", "itemshop" },
+    { "list/passiveobject.lst", "passiveobject" },
+    { "list/quest.lst", "quest" },
+    { "list/mission.lst", "mission" },
+};
+        public static string GetPathHeader(string fileName)
+        {
+            fileName = fileName.ToLower();
 
+            if (ListPathHeaders.TryGetValue(fileName, out var header))
+                return header;
+
+            return null;
+        }
         /// <summary>
         /// 初始化指定lst文件的代码表
         /// 在保存代码表文件时  导入文件时都应调用此方法更新代码表
@@ -70,6 +123,12 @@ namespace PvfCode.Services
             {
                 pathHeader = "independentdrop";
             }
+            string tpathHeader = GetPathHeader(lstPvfFile.FileName);
+
+            if (tpathHeader != null)
+            {
+                pathHeader = tpathHeader;
+            }
             if (string.IsNullOrWhiteSpace(pathHeader) || !lstPvfFile.FileName.Contains(basePath)) return;
 
             if (pvf.ListFileTable.CodeDic.ContainsKey(pathHeader))
@@ -96,7 +155,7 @@ namespace PvfCode.Services
             if (!lstPvfFile.IsScriptFile || length < 12)
                 return;
             string basePathCon = Utools.PathsHelper.PathFix(basePath);//避免每次都去计算
-            
+
             for (var i = AppSetting.Instance.PvfConfig.DefaultcodeOffset; i < length - 5; i += 10)
             {
                 var code = BitConverter.ToInt32(lstPvfFile.Data, i + 1);
@@ -110,8 +169,12 @@ namespace PvfCode.Services
                 {
                     dic.Add(code, new LstItem(basePath, itemPath, code));
                 }
-
                 var filePath = (basePathCon + itemPath.Replace('\\', '/').ToLower());
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW && basePathCon != "skill/")
+                {
+                    filePath = (itemPath.Replace('\\', '/').ToLower());
+                }
+                   
                 if (pvf.FileList != null)
                 {
                     pvf.FileList.TryGetValue(filePath, out PvfFile? file);
@@ -145,7 +208,18 @@ namespace PvfCode.Services
             return pathHeader;
         }
 
-        private const string SkillLstFile = "skill/skilllist.lst";
+        private static string SkillLstFile {
+            get {
+                if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V110_NOW)
+                {
+                    return "skill/skilllist.lst";
+                }
+                else { 
+                    return "skill/skilllist.lst";
+                }
+            }
+        }
+
 
         private static List<PvfFile> GetSkillListFile(PvfGroup pvf)
         {

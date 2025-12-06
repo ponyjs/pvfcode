@@ -23,7 +23,17 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
                 return AppCore.ViewModelBase.PVF;
             }
         }
+        //    public KorFileElementGenerator(DocumentHighlighter hig, PvfFile file)
+        //    {
+        //        this.Index = this.Pvf.Strview.Get_pvfstrlist()
+        //.ToList()
+        //.FindIndex(it =>
+        //    it != null &&
+        //    it.StrFileName != null &&
+        //    it.StrFileName.Equals(file.FileName, StringComparison.OrdinalIgnoreCase)
+        //);
 
+        //    }
         public KorFileElementGenerator(DocumentHighlighter hig, PvfFile file)
         {
             this.File = file;
@@ -59,30 +69,63 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
 
             return null;
         }
-
         public override int GetFirstInterestedOffset(int startOffset)
         {
-            if (!AppSetting.Instance.EditConfig.OpenKorStrQuote) return -1;
+            if (!AppSetting.Instance.EditConfig.OpenKorStrQuote)
+                return -1;
 
             if (this.Index == -1)
-            {
                 return -1;
-            }
+
+            // ---- 防止 CurrentContext 为 null ----
+            if (CurrentContext == null || CurrentContext.VisualLine == null)
+                return -1;
+
             DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
-            if (endLine.Length > 0)
-            {
-                var higLine = this.Hig.HighlightLine(endLine.LineNumber);
-                if (higLine == null || higLine.Sections == null || higLine.Sections.Count == 0)
-                {
-                    return -1;
-                }
-                if (higLine.Sections[0].Color.Name == "KorStrIndex")
-                {
-                    return endLine.Offset + endLine.Length;
-                }
-            }
+
+            if (endLine == null || endLine.Length <= 0)
+                return -1;
+
+            // ---- 防止 Hig 为 null ----
+            if (Hig == null)
+                return -1;
+
+            var higLine = Hig.HighlightLine(endLine.LineNumber);
+
+            if (higLine?.Sections == null || higLine.Sections.Count == 0)
+                return -1;
+
+            var firstSection = higLine.Sections[0];
+
+            if (firstSection?.Color?.Name == "KorStrIndex")
+                return endLine.Offset + endLine.Length;
+
             return -1;
         }
+
+        //public override int GetFirstInterestedOffset(int startOffset)
+        //{
+        //    if (!AppSetting.Instance.EditConfig.OpenKorStrQuote) return -1;
+
+        //    if (this.Index == -1)
+        //    {
+        //        return -1;
+        //    }
+        //    DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
+        //    if (endLine.Length > 0)
+        //    {
+        //        var higLine = this.Hig.HighlightLine(endLine.LineNumber);
+        //        if (higLine == null || higLine.Sections == null || higLine.Sections.Count == 0)
+        //        {
+        //            return -1;
+        //        }
+        //        if (higLine.Sections[0].Color.Name == "KorStrIndex")
+        //        {
+        //            return endLine.Offset + endLine.Length;
+        //        }
+        //    }
+        //    return -1;
+        //}
 
         public void Dispose()
         {

@@ -215,32 +215,65 @@ namespace PvfCode
         {
             get
             {
+                if (_LstExtensions != null)
+                {
+                    _LstExtensions.Clear();
+                }
                 if (_LstExtensions == null)
                 {
                     _LstExtensions = new Dictionary<string, PvfFileType>();
-
-                    _LstExtensions.Add("town/town.lst", PvfFileType.twn);
-                    _LstExtensions.Add("aura/aura.lst", PvfFileType.ora);
-                    _LstExtensions.Add("region/region.lst", PvfFileType.rgn);
-                    _LstExtensions.Add("stagemap/stagemap.lst", PvfFileType.stm);
-                    _LstExtensions.Add("worldmap/worldmap.lst", PvfFileType.wdm);
-                    _LstExtensions.Add("appendage/appendage.lst", PvfFileType.apd);
-                    _LstExtensions.Add("character/character.lst", PvfFileType.chr);
-                    _LstExtensions.Add("equipment/equipment.lst", PvfFileType.equ);
-                    _LstExtensions.Add("pet/pet.lst", PvfFileType.pet);
-                    _LstExtensions.Add("stackable/stackable.lst", PvfFileType.stk);
-                    _LstExtensions.Add("aicharacter/aicharacter.lst", PvfFileType.aic);
-                    _LstExtensions.Add("dungeon/dungeon.lst", PvfFileType.dgn);
-                    _LstExtensions.Add("chatemoticon/chatemoticon.lst", PvfFileType.emo);
-                    _LstExtensions.Add("monster/monster.lst", PvfFileType.mob);
-                    _LstExtensions.Add("creature/creature.lst", PvfFileType.cre);
-                    _LstExtensions.Add("cashshop/cashshop.lst", PvfFileType.shp);
-                    _LstExtensions.Add("map/map.lst", PvfFileType.map);
-                    _LstExtensions.Add("npc/npc.lst", PvfFileType.npc);
-                    _LstExtensions.Add("itemshop/itemshop.lst", PvfFileType.shp);
-                    _LstExtensions.Add("passiveobject/passiveobject.lst", PvfFileType.obj);
-                    _LstExtensions.Add("n_quest/quest.lst", PvfFileType.qst);
-                    _LstExtensions.Add("pvp_mission/mission.lst", PvfFileType.msn);
+                }
+                if (_LstExtensions.Count == 0) { 
+                    if (_DefaultVersionType == PvfVersionType.V110_NOW)
+                    {
+                        _LstExtensions.Add("list/town.lst", PvfFileType.twn);
+                        _LstExtensions.Add("list/aura.lst", PvfFileType.ora);
+                        _LstExtensions.Add("list/region.lst", PvfFileType.rgn);
+                        _LstExtensions.Add("stagemap/stagemap.lst", PvfFileType.stm);
+                        _LstExtensions.Add("list/worldmap.lst", PvfFileType.wdm);
+                        _LstExtensions.Add("list/appendage.lst", PvfFileType.apd);
+                        _LstExtensions.Add("list/character.lst", PvfFileType.chr);
+                        _LstExtensions.Add("list/equipment.lst", PvfFileType.equ);
+                        _LstExtensions.Add("list/pet.lst", PvfFileType.pet);
+                        _LstExtensions.Add("list/stackable.lst", PvfFileType.stk);
+                        _LstExtensions.Add("list/aicharacter.lst", PvfFileType.aic);
+                        _LstExtensions.Add("list/dungeon.lst", PvfFileType.dgn);
+                        _LstExtensions.Add("list/chatemoticon.lst", PvfFileType.emo);
+                        _LstExtensions.Add("list/monster.lst", PvfFileType.mob);
+                        _LstExtensions.Add("list/creature.lst", PvfFileType.cre);
+                        //_LstExtensions.Add("cashshop/cashshop.lst", PvfFileType.shp);
+                        _LstExtensions.Add("list/map.lst", PvfFileType.map);
+                        _LstExtensions.Add("list/npc.lst", PvfFileType.npc);
+                        _LstExtensions.Add("list/itemshop.lst", PvfFileType.shp);
+                        _LstExtensions.Add("list/passiveobject.lst", PvfFileType.obj);
+                        _LstExtensions.Add("list/quest.lst", PvfFileType.qst);
+                        _LstExtensions.Add("list/mission.lst", PvfFileType.msn);
+                    }
+                    else {
+                        _LstExtensions.Add("town/town.lst", PvfFileType.twn);
+                        _LstExtensions.Add("aura/aura.lst", PvfFileType.ora);
+                        _LstExtensions.Add("region/region.lst", PvfFileType.rgn);
+                        _LstExtensions.Add("stagemap/stagemap.lst", PvfFileType.stm);
+                        _LstExtensions.Add("worldmap/worldmap.lst", PvfFileType.wdm);
+                        _LstExtensions.Add("appendage/appendage.lst", PvfFileType.apd);
+                        _LstExtensions.Add("character/character.lst", PvfFileType.chr);
+                        _LstExtensions.Add("equipment/equipment.lst", PvfFileType.equ);
+                        _LstExtensions.Add("pet/pet.lst", PvfFileType.pet);
+                        _LstExtensions.Add("stackable/stackable.lst", PvfFileType.stk);
+                        _LstExtensions.Add("aicharacter/aicharacter.lst", PvfFileType.aic);
+                        _LstExtensions.Add("dungeon/dungeon.lst", PvfFileType.dgn);
+                        _LstExtensions.Add("chatemoticon/chatemoticon.lst", PvfFileType.emo);
+                        _LstExtensions.Add("monster/monster.lst", PvfFileType.mob);
+                        _LstExtensions.Add("creature/creature.lst", PvfFileType.cre);
+                        _LstExtensions.Add("cashshop/cashshop.lst", PvfFileType.shp);
+                        _LstExtensions.Add("map/map.lst", PvfFileType.map);
+                        _LstExtensions.Add("npc/npc.lst", PvfFileType.npc);
+                        _LstExtensions.Add("itemshop/itemshop.lst", PvfFileType.shp);
+                        _LstExtensions.Add("passiveobject/passiveobject.lst", PvfFileType.obj);
+                        _LstExtensions.Add("n_quest/quest.lst", PvfFileType.qst);
+                        _LstExtensions.Add("pvp_mission/mission.lst", PvfFileType.msn);
+                    }
+                        
                     _LstExtensions.Add("etc/independentdrop.lst", PvfFileType.etc);
                     _LstExtensions.Add("skill/swordmanskill.lst", PvfFileType.skl);
                     _LstExtensions.Add("skill/fighterskill.lst", PvfFileType.skl);
@@ -278,8 +311,24 @@ namespace PvfCode
                 _AutoTheBackupPvfConfig = value;
             }
         }
-
-        public readonly string StringLstFileName = "n_string.lst";
+        private string? _DefaultStringLstFileName;
+        public string StringLstFileName {
+            get
+            {
+                if (_DefaultVersionType == null)
+                {
+                    _DefaultVersionType = PvfVersionType.V70_85;
+                }
+                if (_DefaultVersionType == PvfVersionType.V110_NOW)
+                {
+                    return "list/n_string.lst";
+                }
+                else
+                {
+                    return "n_string.lst";
+                }
+            }
+        }
 
         private EncodingType? _DefaultEncoding;
 

@@ -13,10 +13,14 @@ namespace PvfCode.Services.PvfParsingNew.CustomNotSectionFormat
 
         public override void Format(StringBuilder bui, List<SectionBase> sections, SectionBase section, PvfGroup pvf, int index, out int i)
         {
-            ScriptItem? nextItem = section.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
-            if (nextItem != null)
+            ScriptItem? nextItem = null;
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
             {
-                index += 1;
+                nextItem = section.Item.Type == ScriptType.StringLinkIndex ? section.Children[index + 1].Item : null;
+                if (nextItem != null)
+                {
+                    index += 1;
+                }
             }
             string value = section.Item.GetItemText(pvf, nextItem);
             bui.Append(value);
