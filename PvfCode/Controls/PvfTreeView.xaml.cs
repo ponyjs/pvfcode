@@ -45,13 +45,6 @@ namespace PvfCode.Controls
 
         #region 字母索引快速定位
 
-        /// <summary>
-        /// 记录上次输入的字符和时间，用于连续输入
-        /// </summary>
-        private string _lastInputText = string.Empty;
-        private DateTime _lastInputTime = DateTime.MinValue;
-        private const int InputResetTimeMs = 1000; // 超过1秒重置输入
-
         private void treeListView_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             // 保留原有逻辑，用于其他键盘处理
@@ -59,51 +52,18 @@ namespace PvfCode.Controls
 
         /// <summary>
         /// 字母索引快速定位 - 在当前层级中查找以输入字符开头的项目
-        /// 支持连续输入不同字符进行更精确的匹配
-        /// 重复按同一字母则循环跳转到下一个匹配项
+        /// 单字母匹配，重复按同一字母循环跳转到下一个匹配项
         /// </summary>
         /// <param name="inputText">输入的字符</param>
         /// <param name="focusedNode">当前焦点节点</param>
         private void LettersNavigation(string inputText, TreeListNode focusedNode)
         {
-            if (string.IsNullOrEmpty(inputText) || focusedNode == null)
+            if (string.IsNullOrWhiteSpace(inputText) || focusedNode == null)
             {
                 return;
             }
 
-            var now = DateTime.Now;
-            var inputLower = inputText.ToLower();
-            bool isRepeatSameChar = false;
-
-            // 判断是否在规定时间内重复按同一个字符
-            if ((now - _lastInputTime).TotalMilliseconds < InputResetTimeMs)
-            {
-                // 检查是否是重复按同一个字符（用于循环查找）
-                if (_lastInputText.Length == 1 && _lastInputText == inputLower)
-                {
-                    // 重复按同一字母，进行循环查找，不累加
-                    isRepeatSameChar = true;
-                }
-                else if (_lastInputText.Length > 0 && _lastInputText[_lastInputText.Length - 1].ToString() == inputLower
-                    && _lastInputText.All(c => c.ToString() == inputLower))
-                {
-                    // 连续多次按同一字母，进行循环查找
-                    isRepeatSameChar = true;
-                }
-                else
-                {
-                    // 输入不同字符，累加进行精确匹配
-                    _lastInputText += inputLower;
-                }
-            }
-            else
-            {
-                // 超时重置
-                _lastInputText = inputLower;
-            }
-            _lastInputTime = now;
-
-            var searchKey = isRepeatSameChar ? inputLower : _lastInputText;
+            var searchKey = inputText.Substring(0, 1).ToLower();
 
             // 获取当前层级的节点集合
             var siblingNodes = GetSiblingNodes(focusedNode);
@@ -136,8 +96,8 @@ namespace PvfCode.Controls
                 {
                     if (IsNodeMatch(nodesList[i], searchKey))
                     {
-                        // 如果只有一个字符且找到的是当前节点，跳过（避免卡在原地）
-                        if (searchKey.Length == 1 && i == currentIndex)
+                        // 如果找到的是当前节点，跳过（避免卡在原地）
+                        if (i == currentIndex)
                         {
                             continue;
                         }
