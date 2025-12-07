@@ -105,8 +105,8 @@ namespace PvfCode.Controls
 
             var searchKey = isRepeatSameChar ? inputLower : _lastInputText;
 
-            // 获取搜索的节点集合（如果是展开的文件夹则搜索子节点）
-            var (searchNodes, currentIndex) = GetSearchNodes(focusedNode);
+            // 获取搜索的节点集合（如果是展开的文件夹则优先搜索子节点）
+            var (searchNodes, currentIndex, isChildSearch) = GetSearchNodes(focusedNode);
             if (searchNodes == null || !searchNodes.Any())
             {
                 return;
@@ -128,7 +128,7 @@ namespace PvfCode.Controls
                 }
             }
 
-            // 第二轮：如果没找到，从头开始搜索到当前节点（包含当前节点，用于单字符重复按键切换）
+            // 第二轮：如果没找到，从头开始搜索到当前节点
             if (foundNode == null)
             {
                 for (int i = 0; i <= currentIndex; i++)
@@ -146,6 +146,37 @@ namespace PvfCode.Controls
                 }
             }
 
+            // 第三轮：如果是在子节点中搜索但没找到，回到父层级的同级节点继续搜索
+            if (foundNode == null && isChildSearch)
+            {
+                var (parentSiblings, parentIndex, _) = GetParentSiblingNodes(focusedNode);
+                if (parentSiblings != null && parentSiblings.Any())
+                {
+                    var parentList = parentSiblings.ToList();
+                    // 从父节点的下一个开始搜索
+                    for (int i = parentIndex + 1; i < parentList.Count; i++)
+                    {
+                        if (IsNodeMatch(parentList[i], searchKey))
+                        {
+                            foundNode = parentList[i];
+                            break;
+                        }
+                    }
+                    // 如果还没找到，从头开始搜索
+                    if (foundNode == null)
+                    {
+                        for (int i = 0; i <= parentIndex; i++)
+                        {
+                            if (IsNodeMatch(parentList[i], searchKey))
+                            {
+                                foundNode = parentList[i];
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
             // 定位到找到的节点
             if (foundNode != null)
             {
@@ -159,11 +190,12 @@ namespace PvfCode.Controls
         /// 如果当前节点是已展开的文件夹，则返回子节点集合
         /// 否则返回同级节点集合
         /// </summary>
-        private (IEnumerable<TreeListNode> nodes, int startIndex) GetSearchNodes(TreeListNode node)
+        /// <returns>(节点集合, 当前索引, 是否是子节点搜索)</returns>
+        private (IEnumerable<TreeListNode> nodes, int startIndex, bool isChildSearch) GetSearchNodes(TreeListNode node)
         {
             if (node == null)
             {
-                return (null, -1);
+                return (null, -1, false);
             }
 
             // 判断当前节点是否是已展开的文件夹
@@ -171,7 +203,7 @@ namespace PvfCode.Controls
             if (!content.Value.IsFile && node.IsExpanded && node.Nodes != null && node.Nodes.Any())
             {
                 // 是已展开的文件夹，在子节点中搜索，从第一个开始（索引-1表示从头开始）
-                return (node.Nodes, -1);
+                return (node.Nodes, -1, true);
             }
 
             // 否则返回同级节点集合
@@ -187,7 +219,33 @@ namespace PvfCode.Controls
 
             var nodesList = siblingNodes.ToList();
             var currentIndex = nodesList.IndexOf(node);
-            return (siblingNodes, currentIndex);
+            return (siblingNodes, currentIndex, false);
+        }
+
+        /// <summary>
+        /// 获取父层级的同级节点集合
+        /// </summary>
+        private (IEnumerable<TreeListNode> nodes, int parentIndex, bool found) GetParentSiblingNodes(TreeListNode node)
+        {
+            if (node == null)
+            {
+                return (null, -1, false);
+            }
+
+            // 获取父节点的同级节点
+            IEnumerable<TreeListNode> siblingNodes;
+            if (node.ParentNode != null)
+            {
+                siblingNodes = node.ParentNode.Nodes;
+            }
+            else
+            {
+                siblingNodes = this.View.Nodes;
+            }
+
+            var nodesList = siblingNodes.ToList();
+            var currentIndex = nodesList.IndexOf(node);
+            return (siblingNodes, currentIndex, true);
         }
 
         /// <summary>
