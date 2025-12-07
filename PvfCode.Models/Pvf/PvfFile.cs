@@ -889,10 +889,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
 
                     int currentIndex = index + 1;
@@ -1015,11 +1014,9 @@ namespace PvfCode
                 {
                     var type = Data[index];
                     //var data = BitConverter.ToInt32(Data, index + 1);
-                    HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
+                    //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
- };
-
-                    if (accepted.Contains(type))
+                    if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                     {
                         int currentIndex = index + 1;
                         if (BitConverter.ToInt32(Data, currentIndex) == aniSectionStrId && index + 5 < this.DataLen)
@@ -1068,9 +1065,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
                     int sectionId = BitConverter.ToInt32(Data, currentIndex);
@@ -1084,9 +1081,9 @@ namespace PvfCode
                                 for (var subIndex = AppSetting.Instance.PvfConfig.DefaultcodeOffset; subIndex < DataLen - 4; subIndex += 5)
                                 {
                                     var subType = Data[subIndex];
-                                    HashSet<byte> accepted1 = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
+                                    //HashSet<byte> accepted1 = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                                    if (accepted1.Contains(type))
+                                    if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                                     {
                                         int subCurrentIndex = subIndex + 1;
                                         int subSectionId = BitConverter.ToInt32(Data, subCurrentIndex);
@@ -1668,9 +1665,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
                     if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
@@ -1740,10 +1737,10 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
+ //};
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
 
@@ -2108,10 +2105,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
-                };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,                };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
 
@@ -2173,10 +2169,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
 
                     int currentIndex = index + 1;
@@ -2240,9 +2235,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
 
@@ -2364,10 +2359,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type1 = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection,
- };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type1))
+                if (type1 == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     if (BitConverter.ToInt32(Data, index + 1) == sectionId)
                     {

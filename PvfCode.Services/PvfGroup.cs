@@ -1434,9 +1434,9 @@ namespace PvfCode
             for (var index = AppSetting.Instance.PvfConfig.DefaultcodeOffset; index < DataLen - 4; index += 5)
             {
                 var type = Data[index];
-                HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
+                //HashSet<byte> accepted = new() { (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection, };
 
-                if (accepted.Contains(type))
+                if (type == (byte)AppSetting.Instance.PvfConfig.G_ScriptTypeSection)
                 {
                     int currentIndex = index + 1;
                     if (BitConverter.ToInt32(Data, currentIndex) == sectionId)
