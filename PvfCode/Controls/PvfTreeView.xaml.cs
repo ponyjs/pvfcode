@@ -105,16 +105,15 @@ namespace PvfCode.Controls
 
             var searchKey = isRepeatSameChar ? inputLower : _lastInputText;
 
-            // 获取当前层级的节点集合
-            var siblingNodes = GetSiblingNodes(focusedNode);
-            if (siblingNodes == null || !siblingNodes.Any())
+            // 获取搜索的节点集合（如果是展开的文件夹则搜索子节点）
+            var (searchNodes, currentIndex) = GetSearchNodes(focusedNode);
+            if (searchNodes == null || !searchNodes.Any())
             {
                 return;
             }
 
             var vm = this.GetVm();
-            var nodesList = siblingNodes.ToList();
-            var currentIndex = nodesList.IndexOf(focusedNode);
+            var nodesList = searchNodes.ToList();
 
             // 从当前节点的下一个开始搜索（循环搜索）
             TreeListNode foundNode = null;
@@ -156,23 +155,39 @@ namespace PvfCode.Controls
         }
 
         /// <summary>
-        /// 获取同级节点集合
+        /// 获取搜索的节点集合
+        /// 如果当前节点是已展开的文件夹，则返回子节点集合
+        /// 否则返回同级节点集合
         /// </summary>
-        private IEnumerable<TreeListNode> GetSiblingNodes(TreeListNode node)
+        private (IEnumerable<TreeListNode> nodes, int startIndex) GetSearchNodes(TreeListNode node)
         {
             if (node == null)
             {
-                return null;
+                return (null, -1);
             }
 
-            // 如果有父节点，返回父节点的子节点集合
+            // 判断当前节点是否是已展开的文件夹
+            var content = ToRow(node.Content);
+            if (!content.Value.IsFile && node.IsExpanded && node.Nodes != null && node.Nodes.Any())
+            {
+                // 是已展开的文件夹，在子节点中搜索，从第一个开始（索引-1表示从头开始）
+                return (node.Nodes, -1);
+            }
+
+            // 否则返回同级节点集合
+            IEnumerable<TreeListNode> siblingNodes;
             if (node.ParentNode != null)
             {
-                return node.ParentNode.Nodes;
+                siblingNodes = node.ParentNode.Nodes;
+            }
+            else
+            {
+                siblingNodes = this.View.Nodes;
             }
 
-            // 否则返回根节点集合
-            return this.View.Nodes;
+            var nodesList = siblingNodes.ToList();
+            var currentIndex = nodesList.IndexOf(node);
+            return (siblingNodes, currentIndex);
         }
 
         /// <summary>
