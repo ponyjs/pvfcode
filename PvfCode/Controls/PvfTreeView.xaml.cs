@@ -105,79 +105,12 @@ namespace PvfCode.Controls
 
             var searchKey = isRepeatSameChar ? inputLower : _lastInputText;
 
-            // 获取搜索的节点集合（如果是展开的文件夹则优先搜索子节点）
-            var (searchNodes, currentIndex, isChildSearch) = GetSearchNodes(focusedNode);
-            if (searchNodes == null || !searchNodes.Any())
-            {
-                return;
-            }
-
+            // 深度优先按显示顺序循环搜索，可覆盖兄弟及其子节点
+            var rootNodes = ResolveRootNodes(focusedNode);
             var vm = this.GetVm();
-            var nodesList = searchNodes.ToList();
 
-            // 从当前节点的下一个开始搜索（循环搜索）
-            TreeListNode foundNode = null;
+            var foundNode = DepthFirstFindNext(focusedNode, rootNodes, searchKey);
 
-            // 第一轮：从当前节点之后开始搜索
-            for (int i = currentIndex + 1; i < nodesList.Count; i++)
-            {
-                if (IsNodeMatch(nodesList[i], searchKey))
-                {
-                    foundNode = nodesList[i];
-                    break;
-                }
-            }
-
-            // 第二轮：如果没找到，从头开始搜索到当前节点
-            if (foundNode == null)
-            {
-                for (int i = 0; i <= currentIndex; i++)
-                {
-                    if (IsNodeMatch(nodesList[i], searchKey))
-                    {
-                        // 如果只有一个字符且找到的是当前节点，跳过（避免卡在原地）
-                        if (searchKey.Length == 1 && i == currentIndex)
-                        {
-                            continue;
-                        }
-                        foundNode = nodesList[i];
-                        break;
-                    }
-                }
-            }
-
-            // 第三轮：如果是在子节点中搜索但没找到，回到父层级的同级节点继续搜索
-            if (foundNode == null && isChildSearch)
-            {
-                var (parentSiblings, parentIndex, _) = GetParentSiblingNodes(focusedNode);
-                if (parentSiblings != null && parentSiblings.Any())
-                {
-                    var parentList = parentSiblings.ToList();
-                    // 从父节点的下一个开始搜索
-                    for (int i = parentIndex + 1; i < parentList.Count; i++)
-                    {
-                        if (IsNodeMatch(parentList[i], searchKey))
-                        {
-                            foundNode = parentList[i];
-                            break;
-                        }
-                    }
-                    // 如果还没找到，从头开始搜索
-                    if (foundNode == null)
-                    {
-                        for (int i = 0; i <= parentIndex; i++)
-                        {
-                            if (IsNodeMatch(parentList[i], searchKey))
-                            {
-                                foundNode = parentList[i];
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 定位到找到的节点
             if (foundNode != null)
             {
                 var content = ToRow(foundNode.Content);
@@ -186,66 +119,99 @@ namespace PvfCode.Controls
         }
 
         /// <summary>
-        /// 获取搜索的节点集合
-        /// 如果当前节点是已展开的文件夹，则返回子节点集合
-        /// 否则返回同级节点集合
+        /// 深度优先查找下一个匹配节点，按显示顺序循环
         /// </summary>
-        /// <returns>(节点集合, 当前索引, 是否是子节点搜索)</returns>
-        private (IEnumerable<TreeListNode> nodes, int startIndex, bool isChildSearch) GetSearchNodes(TreeListNode node)
+        private TreeListNode DepthFirstFindNext(TreeListNode startNode, List<TreeListNode> rootNodes, string searchKey)
         {
-            if (node == null)
+            if (startNode == null || rootNodes == null || rootNodes.Count == 0)
             {
-                return (null, -1, false);
+                return null;
             }
 
-            // 判断当前节点是否是已展开的文件夹
-            var content = ToRow(node.Content);
-            if (!content.Value.IsFile && node.IsExpanded && node.Nodes != null && node.Nodes.Any())
+            var start = startNode;
+            var next = GetNextNode(startNode, rootNodes);
+
+            while (next != null && next != start)
             {
-                // 是已展开的文件夹，在子节点中搜索，从第一个开始（索引-1表示从头开始）
-                return (node.Nodes, -1, true);
+                if (IsNodeMatch(next, searchKey))
+                {
+                    return next;
+                }
+                next = GetNextNode(next, rootNodes);
             }
 
-            // 否则返回同级节点集合
-            IEnumerable<TreeListNode> siblingNodes;
-            if (node.ParentNode != null)
-            {
-                siblingNodes = node.ParentNode.Nodes;
-            }
-            else
-            {
-                siblingNodes = this.View.Nodes;
-            }
-
-            var nodesList = siblingNodes.ToList();
-            var currentIndex = nodesList.IndexOf(node);
-            return (siblingNodes, currentIndex, false);
+            return null;
         }
 
-        /// <summary>
-        /// 获取父层级的同级节点集合
-        /// </summary>
-        private (IEnumerable<TreeListNode> nodes, int parentIndex, bool found) GetParentSiblingNodes(TreeListNode node)
+        private TreeListNode GetNextNode(TreeListNode node, List<TreeListNode> rootNodes)
         {
             if (node == null)
             {
-                return (null, -1, false);
+                return null;
             }
 
-            // 获取父节点的同级节点
-            IEnumerable<TreeListNode> siblingNodes;
-            if (node.ParentNode != null)
+            // 下钻子节点
+            if (node.Nodes != null && node.Nodes.Count > 0)
             {
-                siblingNodes = node.ParentNode.Nodes;
-            }
-            else
-            {
-                siblingNodes = this.View.Nodes;
+                return node.Nodes[0];
             }
 
-            var nodesList = siblingNodes.ToList();
-            var currentIndex = nodesList.IndexOf(node);
-            return (siblingNodes, currentIndex, true);
+            // 找到下一个兄弟，或者向上回溯找父节点的兄弟
+            var current = node;
+            while (current != null)
+            {
+                var nextSibling = GetNextSibling(current, rootNodes);
+                if (nextSibling != null)
+                {
+                    return nextSibling;
+                }
+                current = current.ParentNode;
+            }
+
+            // 回绕到根层第一个
+            return rootNodes.FirstOrDefault();
+        }
+
+        private TreeListNode GetNextSibling(TreeListNode node, List<TreeListNode> rootNodes)
+        {
+            // 统一为 List 以避免 TreeListNodeCollection 与 List 的条件表达式类型不一致
+            var siblings = node.ParentNode != null
+                ? node.ParentNode.Nodes.Cast<TreeListNode>().ToList()
+                : rootNodes;
+            if (siblings == null || siblings.Count == 0)
+            {
+                return null;
+            }
+
+            var index = siblings.IndexOf(node);
+            if (index >= 0 && index < siblings.Count - 1)
+            {
+                return siblings[index + 1];
+            }
+
+            return null;
+        }
+
+        private List<TreeListNode> ResolveRootNodes(TreeListNode node)
+        {
+            if (node == null)
+            {
+                return new List<TreeListNode>();
+            }
+
+            var root = node;
+            while (root.ParentNode != null)
+            {
+                root = root.ParentNode;
+            }
+
+            var siblingsAtRoot = root.ParentNode?.Nodes;
+            if (siblingsAtRoot != null && siblingsAtRoot.Count > 0)
+            {
+                return siblingsAtRoot.Cast<TreeListNode>().ToList();
+            }
+
+            return this.View.Nodes?.Cast<TreeListNode>().ToList() ?? new List<TreeListNode>();
         }
 
         /// <summary>
