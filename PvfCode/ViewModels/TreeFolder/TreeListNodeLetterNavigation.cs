@@ -10,15 +10,18 @@ namespace PvfCode.ViewModels.TreeFolder
     /// </summary>
     internal class TreeListNodeLetterNavigation
     {
+        private readonly IDictionary<string, PvfTreeFileBase> Trees;
+        private KeyValuePair<string, PvfTreeFileBase> CurrentItem;
         private readonly TreeListNode CurrentNode;
         private readonly List<TreeListNode> RootNodes;
         private readonly char InputText;
 
-        public TreeListNodeLetterNavigation(IDictionary<string, PvfTreeFileBase> trees, char inputText, TreeListNode currentNode, List<TreeListNode> rootNodes = null)
+        public TreeListNodeLetterNavigation(IDictionary<string, PvfTreeFileBase> trees, char inputText, TreeListNode currentNode)
         {
-            InputText = char.ToUpperInvariant(inputText);
-            CurrentNode = currentNode;
-            RootNodes = rootNodes ?? ResolveRootNodes(currentNode);
+            Trees = trees;
+
+            InputText = inputText;
+            this.CurrentNode = currentNode;
         }
 
         /// <summary>
@@ -26,83 +29,91 @@ namespace PvfCode.ViewModels.TreeFolder
         /// </summary>
         public TreeListNode Navigation()
         {
-            if (CurrentNode == null || !RootNodes.Any())
-            {
-                return null;
-            }
+            var currentRow = ToRow(this.CurrentNode.Content);
 
-            var start = CurrentNode;
-            var next = GetNextNode(CurrentNode);
-
-            while (next != null && next != start)
+            if (NodeIsFile(CurrentNode))
             {
-                if (NodeMatches(next))
+                var nodes = GetCurrentLevelNodes(CurrentNode);
+                var index = nodes.Key.IndexOf(CurrentNode);
+
+                if (index == nodes.Key.Count - 1)//该Node=最后一行 证明无搜索结果 跳转到父节点继续查找
                 {
-                    return next;
+                    if (CurrentNode.ParentNode == null)
+                    {
+                        //没有父节点从起始节点开始查找 直到回到当前节点
+                    }
                 }
-                next = GetNextNode(next);
+                else
+                {
+                    var findIndex = FindNext(nodes, index);
+                    if (findIndex != -1)
+                    {
+                        return nodes.Key[findIndex];
+                    }
+                    //当前级查找不到 返回到父节点
+                    var ParentNode = FindParentSource(CurrentNode);
+                    if (ParentNode == null)
+                    {
+                        return null;
+                    }
+                    else
+                    {
+                        nodes = GetCurrentLevelNodes(ParentNode);
+                        findIndex = FindNext(nodes);
+                    }
+                }
             }
-
+            else
+            {
+            }
             return null;
         }
 
         /// <summary>
-        /// 按树的显示顺序获取下一个节点（深度优先，子优先，子节点耗尽后回到父节点的兄弟）
+        /// 向下查找
         /// </summary>
-        private TreeListNode GetNextNode(TreeListNode node)
+        /// <param name="source"></param>
+        /// <param name="startIndex"></param>
+        /// <returns></returns>
+        private int FindNext(KeyValuePair<List<TreeListNode>, IDictionary<string, PvfTreeFileBase>> source, int startIndex = 0)
         {
-            if (node == null)
+            var result = source.Value.ToList().FindIndex(startIndex, it => it.Key[0] == this.InputText);
+            return result;
+        }
+
+        /// <summary>
+        /// 从当前节点返回到父节点开始向下获取可以查找的节点
+        /// </summary>
+        /// <returns></returns>
+        private TreeListNode FindParentSource(TreeListNode node)
+        {
+            if (node.ParentNode == null)
             {
                 return null;
             }
+            var temp = node;
 
-            // 先尝试下钻
-            if (node.Nodes != null && node.Nodes.Count > 0)
+            while (true)
             {
-                return node.Nodes[0];
-            }
+                var nodeTemp = temp.ParentNode;
 
-            // 没有子节点，寻找下一个兄弟；如果兄弟也没有，逐层向上找父的下一个兄弟
-            var current = node;
-            while (current != null)
-            {
-                var nextSibling = GetNextSibling(current);
-                if (nextSibling != null)
+                var nextNode = nodeTemp.NextNode(RootNodes);
+                if (nextNode == null)
                 {
-                    return nextSibling;
+                    return FindParentSource(nodeTemp);
+                    //再次查找上级节点
                 }
-                current = current.ParentNode;
+                else
+                {
+                    return nextNode;
+                }
             }
-
-            // 回到根，从头开始（避免死循环由调用方控制）
-            return RootNodes.FirstOrDefault();
         }
 
-        private TreeListNode GetNextSibling(TreeListNode node)
+        private KeyValuePair<List<TreeListNode>, IDictionary<string, PvfTreeFileBase>> GetCurrentLevelNodes(TreeListNode node)
         {
-            var siblings = GetSiblings(node);
-            if (siblings == null || siblings.Count == 0)
-            {
-                return null;
-            }
-
-            var index = siblings.IndexOf(node);
-            if (index >= 0 && index < siblings.Count - 1)
-            {
-                return siblings[index + 1];
-            }
-
-            return null;
-        }
-
-        private IList<TreeListNode> GetSiblings(TreeListNode node)
-        {
-            if (node?.ParentNode != null)
-            {
-                return node.ParentNode.Nodes;
-            }
-
-            return RootNodes;
+            return new KeyValuePair<List<TreeListNode>, IDictionary<string, PvfTreeFileBase>>(node.ParentNode.Nodes.ToList(), ToRow(node.Content).Value.Children);
+            //return node.ParentNode.Nodes.ToList();
         }
 
         private KeyValuePair<string, PvfTreeFileBase> ToRow(object boj)
@@ -110,33 +121,40 @@ namespace PvfCode.ViewModels.TreeFolder
             return (KeyValuePair<string, PvfTreeFileBase>)boj;
         }
 
-        private bool NodeMatches(TreeListNode node)
+        private bool NodeIsFile(TreeListNode node)
         {
-            var row = ToRow(node.Content);
-            if (string.IsNullOrEmpty(row.Key))
-            {
-                return false;
-            }
-
-            return char.ToUpperInvariant(row.Key[0]) == InputText;
+            return ToRow(node.Content).Value.IsFile;
         }
+    }
 
-        private List<TreeListNode> ResolveRootNodes(TreeListNode node)
+    internal static class NodeHelper
+    {
+        public static TreeListNode NextNode(this TreeListNode node, List<TreeListNode> rootNodes)
         {
-            var root = node;
-            while (root != null && root.ParentNode != null)
+            if (node.ParentNode == null)
             {
-                root = root.ParentNode;
+                int index = rootNodes.IndexOf(node);
+                if (index == rootNodes.Count - 1)
+                {
+                    return null;
+                }
+                else
+                {
+                    return rootNodes[index + 1];
+                }
             }
-
-            // 尝试获取根节点所在层的所有节点，避免只能在单个根下导航
-            var siblingsAtRoot = root?.ParentNode?.Nodes;
-            if (siblingsAtRoot != null && siblingsAtRoot.Count > 0)
+            else
             {
-                return siblingsAtRoot.ToList();
+                int index = node.ParentNode.Nodes.IndexOf(node);
+                if (index == node.ParentNode.Nodes.Count - 1)
+                {
+                    return null;
+                }
+                else
+                {
+                    return rootNodes[index + 1];
+                }
             }
-
-            return root == null ? new List<TreeListNode>() : new List<TreeListNode> { root };
         }
     }
 }
