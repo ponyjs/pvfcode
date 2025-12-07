@@ -43,194 +43,155 @@ namespace PvfCode.Controls
             }
         }
 
-        #region 字母导航 待完善
+        #region 字母索引快速定位
+
+        /// <summary>
+        /// 记录上次输入的字符和时间，用于连续输入
+        /// </summary>
+        private string _lastInputText = string.Empty;
+        private DateTime _lastInputTime = DateTime.MinValue;
+        private const int InputResetTimeMs = 1000; // 超过1秒重置输入
 
         private void treeListView_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
-            bool isCtrl = ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control);
-            if (!isCtrl)
-            {
-                var focuNode = this.View.FocusedNode;
-            }
+            // 保留原有逻辑，用于其他键盘处理
         }
 
         /// <summary>
-        /// 字母导航
+        /// 字母索引快速定位 - 在当前层级中查找以输入字符开头的项目
+        /// 支持连续输入不同字符进行更精确的匹配
+        /// 重复按同一字母则循环跳转到下一个匹配项
         /// </summary>
-        /// <param name="key">关键字</param>
-        /// <param name="focusedNode">开始节点</param>
-        private void LettersNavigation(string key, TreeListNode focusedNode)
+        /// <param name="inputText">输入的字符</param>
+        /// <param name="focusedNode">当前焦点节点</param>
+        private void LettersNavigation(string inputText, TreeListNode focusedNode)
         {
-            //在未实现之前禁用
-            return;
-            var trees = GetTrees();
-            if (trees == null)
+            if (string.IsNullOrEmpty(inputText) || focusedNode == null)
             {
                 return;
             }
-            var focusedContent = (KeyValuePair<string, PvfTreeFileBase>)focusedNode.Content;
-            //this.View.FocusedNode
-            bool findStart = false;//是否找到开始
-            bool findSuccess = false;//是否搜索到
-            var vm = this.GetVm();
-            //获取当前节点所在集合
-            if (focusedContent.Value.IsFile)
+
+            var now = DateTime.Now;
+            var inputLower = inputText.ToLower();
+            bool isRepeatSameChar = false;
+
+            // 判断是否在规定时间内重复按同一个字符
+            if ((now - _lastInputTime).TotalMilliseconds < InputResetTimeMs)
             {
-                //如果是文件 且没有父节点则直接搜索根目录
-                if (focusedNode.ParentNode == null)
+                // 检查是否是重复按同一个字符（用于循环查找）
+                if (_lastInputText.Length == 1 && _lastInputText == inputLower)
                 {
-                    foreach (var item in this.View.Nodes)
-                    {
-                        if (findStart)
-                        {
-                            var content = ToRow(item.Content);
-                            if (content.Key[0].ToString() == key)
-                            {
-                                vm.GoToNode(content.Value.FullPath);
-                                //var node = item;
-                                //this.UnselectAll();
-                                //this.View.FocusedNode = node;
-                                //node.IsChecked = true;
-                                //this.SelectedItem = content;
-                                findSuccess = true;
-                                break;
-                            }
-                        }
-
-                        if (item == focusedNode)
-                        {
-                            findStart = true;
-                        }
-                    }
-                    if (!findSuccess)
-                    {
-                        //如果没有查找到则再查找一次
-                        foreach (var item in this.View.Nodes)
-                        {
-                            var content = ToRow(item.Content);
-                            if (content.Key[0].ToString() == key)
-                            {
-                                vm.GoToNode(content.Value.FullPath);
-
-                                break;
-                            }
-                        }
-                    }
+                    // 重复按同一字母，进行循环查找，不累加
+                    isRepeatSameChar = true;
+                }
+                else if (_lastInputText.Length > 0 && _lastInputText[_lastInputText.Length - 1].ToString() == inputLower
+                    && _lastInputText.All(c => c.ToString() == inputLower))
+                {
+                    // 连续多次按同一字母，进行循环查找
+                    isRepeatSameChar = true;
                 }
                 else
                 {
-                    //获取父节点的子路径集合
-
-                    var nodes = focusedNode.ParentNode.Nodes;
-                    var parNode = focusedNode.ParentNode;
-                    var startNode = focusedNode;
-                    bool end = false;
-                    TreeListNode tempParNode = null;
-
-                    bool rootFind = false;
-                    bool stop = false;
-                    while (!end)
-                    {
-                        end = FindNode(key, startNode, nodes);
-                        if (parNode != null)
-                        {
-                            parNode = parNode.ParentNode;
-                        }
-
-                        if (parNode != null)
-                        {
-                            startNode = parNode.Nodes[0];
-                            nodes = parNode.Nodes;
-                            tempParNode = parNode;
-                        }
-                        else
-                        {
-                            if (rootFind)
-                            {
-                                if (stop)
-                                {
-                                    //不找了 退出
-                                    break;
-                                }
-                                else
-                                {
-                                    nodes = this.View.Nodes;
-                                    startNode = nodes[0];
-                                    //再找不到就强制退出
-                                    stop = true;
-                                }
-                            }
-                            else
-                            {
-                                nodes = this.View.Nodes;
-                                startNode = tempParNode;
-                                //下一次搜索则要强制退出了
-                                rootFind = true;
-                            }
-                        }
-                    }
+                    // 输入不同字符，累加进行精确匹配
+                    _lastInputText += inputLower;
                 }
             }
             else
             {
-                //是文件夹 判断当前文件夹是否展开 如果展开了就从当前内部子节点的第一个开始搜索 如果没有搜索到则从当前节点的下一个开始
+                // 超时重置
+                _lastInputText = inputLower;
+            }
+            _lastInputTime = now;
 
-                if (focusedNode.IsExpanded)
+            var searchKey = isRepeatSameChar ? inputLower : _lastInputText;
+
+            // 获取当前层级的节点集合
+            var siblingNodes = GetSiblingNodes(focusedNode);
+            if (siblingNodes == null || !siblingNodes.Any())
+            {
+                return;
+            }
+
+            var vm = this.GetVm();
+            var nodesList = siblingNodes.ToList();
+            var currentIndex = nodesList.IndexOf(focusedNode);
+
+            // 从当前节点的下一个开始搜索（循环搜索）
+            TreeListNode foundNode = null;
+
+            // 第一轮：从当前节点之后开始搜索
+            for (int i = currentIndex + 1; i < nodesList.Count; i++)
+            {
+                if (IsNodeMatch(nodesList[i], searchKey))
                 {
-                }
-                else
-                {
-                    //如果没有展开 从当前节点的父目录开始搜索
+                    foundNode = nodesList[i];
+                    break;
                 }
             }
-        }
 
-        private bool FindNode(string key, TreeListNode focusedNode, IEnumerable<TreeListNode> nodes)
-        {
-            var vm = this.GetVm();
-            bool findStart = false;
-            bool findSuccess = false;
-            foreach (var item in nodes)
+            // 第二轮：如果没找到，从头开始搜索到当前节点（包含当前节点，用于单字符重复按键切换）
+            if (foundNode == null)
             {
-                if (findStart)
+                for (int i = 0; i <= currentIndex; i++)
                 {
-                    var content = ToRow(item.Content);
-                    if (content.Key[0].ToString() == key)
+                    if (IsNodeMatch(nodesList[i], searchKey))
                     {
-                        vm.GoToNode(content.Value.FullPath);
-                        //var node = item;
-                        //this.UnselectAll();
-                        //this.View.FocusedNode = node;
-                        //node.IsChecked = true;
-                        //this.SelectedItem = content;
-                        findSuccess = true;
+                        // 如果只有一个字符且找到的是当前节点，跳过（避免卡在原地）
+                        if (searchKey.Length == 1 && i == currentIndex)
+                        {
+                            continue;
+                        }
+                        foundNode = nodesList[i];
                         break;
                     }
                 }
-
-                if (item == focusedNode)
-                {
-                    findStart = true;
-                }
             }
-            //if (!findSuccess)
-            //{
-            //    //如果没有查找到则再查找一次
-            //    foreach (var item in nodes)
-            //    {
-            //        var content = ToRow(item.Content);
-            //        if (content.Key[0].ToString() == key)
-            //        {
-            //            vm.GoToNode(content.Value.FullPath);
 
-            //            break;
-            //        }
-            //    }
-            //}
-            return findSuccess;
+            // 定位到找到的节点
+            if (foundNode != null)
+            {
+                var content = ToRow(foundNode.Content);
+                vm.GoToNode(content.Value.FullPath);
+            }
         }
 
-        #endregion 字母导航 待完善
+        /// <summary>
+        /// 获取同级节点集合
+        /// </summary>
+        private IEnumerable<TreeListNode> GetSiblingNodes(TreeListNode node)
+        {
+            if (node == null)
+            {
+                return null;
+            }
+
+            // 如果有父节点，返回父节点的子节点集合
+            if (node.ParentNode != null)
+            {
+                return node.ParentNode.Nodes;
+            }
+
+            // 否则返回根节点集合
+            return this.View.Nodes;
+        }
+
+        /// <summary>
+        /// 检查节点是否匹配搜索关键字
+        /// </summary>
+        private bool IsNodeMatch(TreeListNode node, string searchKey)
+        {
+            if (node?.Content == null)
+            {
+                return false;
+            }
+
+            var content = ToRow(node.Content);
+            var key = content.Key?.ToLower() ?? string.Empty;
+
+            return key.StartsWith(searchKey);
+        }
+
+        #endregion 字母索引快速定位
 
         private IDictionary<string, PvfTreeFileBase> GetTrees()
         {
