@@ -649,6 +649,244 @@ namespace PvfCode
             }
 
         }
+        public byte[] PackStringStream(ref int nValue, int nMaxValue, IProgress<double> progress)
+        {
+            using (var buf = new MemoryStream())
+            {
+                // ---------- stringA ----------
+                var strA = new MemoryStream();
+                foreach (var str in stringA)
+                {
+                    strA.Write(str, 0, str.Length);
+
+                    // 每处理一个字符串就加进度
+                    nValue++;
+                    if ((nValue & 0xFF) == 0) // 每 256 次报一次，避免卡 UI
+                        progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                }
+
+                byte[] strABytes = strA.ToArray();
+                byte[] dest = new byte[strABytes.Length + 100];
+                int destLen = dest.Length;
+
+                int result = compress(dest, ref destLen, strABytes, strABytes.Length);
+                if (result != 0)
+                {
+                    Console.WriteLine("压缩文件失败....");
+                    Console.WriteLine("按任意键继续...");
+                    Environment.Exit(0);
+                }
+                byte[] compressedData = new byte[destLen];
+                Array.Copy(dest, compressedData, destLen);
+
+                PvfAlgorithmHelper.pvfDecrypt2(compressedData, AppSetting.Instance.pvfPackKey.StringAKey);
+
+                uint compSizeA = (uint)compressedData.Length;
+                uint decSizeA = (uint)strABytes.Length;
+
+                WriteUInt32(buf, compSizeA ^ AppSetting.Instance.pvfPackKey.StringValue2);
+                WriteUInt32(buf, decSizeA ^ compSizeA);
+                WriteUInt32(buf, compSizeA ^ AppSetting.Instance.pvfPackKey.StringValue2);
+                WriteUInt32(buf, decSizeA ^ compSizeA);
+                buf.Write(compressedData, 0, compressedData.Length);
+
+                // ---------- stringW ----------
+                using (var buffer = new MemoryStream())
+                {
+                    foreach (var value1 in stringW)
+                    {
+                        foreach (var value in value1)
+                        {
+                            WriteUInt16(buffer, value);
+                        }
+
+                        // 每处理一组 stringW，当成一个单位
+                        nValue++;
+                        if ((nValue & 0xFF) == 0)
+                            progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                    }
+
+                    byte[] bufW = buffer.ToArray();
+                    byte[] destW = new byte[bufW.Length + 100];
+                    int destLenW = destW.Length;
+
+                    int resultW = compress(destW, ref destLenW, bufW, bufW.Length);
+                    if (resultW != 0)
+                    {
+                        Console.WriteLine("压缩文件失败....");
+                        Console.WriteLine("按任意键继续...");
+                        Environment.Exit(0);
+                    }
+
+                    byte[] compressedDataW = new byte[destLenW];
+                    Array.Copy(destW, compressedDataW, destLenW);
+
+                    PvfAlgorithmHelper.pvfDecrypt2(compressedDataW, AppSetting.Instance.pvfPackKey.StringWKey);
+
+                    uint compSizeW = (uint)compressedDataW.Length;
+                    uint decSizeW = (uint)bufW.Length;
+
+                    WriteUInt32(buf, compSizeW ^ AppSetting.Instance.pvfPackKey.StringValue1);
+                    WriteUInt32(buf, decSizeW ^ compSizeW);
+                    buf.Write(compressedDataW, 0, compressedDataW.Length);
+                }
+
+                // 最后再报一次，保证不落后
+                progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+
+                return buf.ToArray();
+            }
+        }
+        private byte[] PackHashStream(ref int nValue, int nMaxValue, IProgress<double> progress)
+        {
+            using (var buf = new MemoryStream())
+            {
+                // 写 hashs 长度
+                WriteUInt32(buf, (uint)hash_map.Count);
+
+                foreach (var kv in hash_map)
+                {
+                    WriteInt32(buf, kv.Value.NameOffset);
+                    WriteInt32(buf, kv.Value.PathOffset);
+
+                    nValue++;
+                    if ((nValue & 0x3F) == 0) // 每 64 个报一次
+                        progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                }
+
+                var sortedList = hash_unused_map.ToList();
+                sortedList.Sort((x, y) => string.Compare(x.Key, y.Key, StringComparison.Ordinal));
+
+                WriteUInt32(buf, (uint)sortedList.Count);
+
+                foreach (var kv in sortedList)
+                {
+                    WriteUInt32(buf, (uint)kv.Value.PathOffset);
+
+                    nValue++;
+                    if ((nValue & 0x3F) == 0)
+                        progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                }
+
+                byte[] byteStrA = buf.ToArray();
+                PvfAlgorithmHelper.PvfDecrypt(byteStrA, AppSetting.Instance.pvfPackKey.HashKey);
+
+                progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                return byteStrA;
+            }
+        }
+
+        private byte[] PackGroupData(ref int nValue, int nMaxValue, IProgress<double> progress)
+        {
+            if (FileList == null)
+                return null;
+
+            using (var new_Data = new MemoryStream())
+            using (var group_index_data = new MemoryStream())
+            {
+                foreach (var kv in FileList)
+                {
+                    var file = kv.Value;
+
+                    file.FileEntity.Size = (uint)file.FileEntity.FileDataInGroup.Length;
+                    file.FileEntity.GroupIndex = (uint)new_groups.Count;
+                    file.FileEntity.InnerOffset = (uint)group_index_data.Length;
+
+                    group_index_data.Write(file.FileEntity.FileDataInGroup, 0, (int)file.FileEntity.Size);
+
+                    // 每处理一个文件，加进度
+                    nValue++;
+                    if ((nValue & 0x1FF) == 0) // 每 512 个报一次
+                        progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+
+                    if (group_index_data.Length > 100000)
+                    {
+                        byte[] source = group_index_data.ToArray();
+                        int sourceLen = source.Length;
+
+                        byte[] dest = new byte[sourceLen + 100];
+                        int destLen = dest.Length;
+
+                        int result = compress(dest, ref destLen, source, sourceLen);
+                        if (result != 0)
+                        {
+                            Console.WriteLine("压缩文件失败....");
+                            Console.WriteLine("按任意键继续...");
+                            Environment.Exit(0);
+                        }
+
+                        byte[] compressedData = new byte[destLen];
+                        Array.Copy(dest, compressedData, destLen);
+
+                        PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
+
+                        new_Data.Write(compressedData, 0, compressedData.Length);
+
+                        RDARGroup new_group = new RDARGroup
+                        {
+                            ChunkOffset = (uint)new_Data.Length,
+                            DecSize = (uint)group_index_data.Length
+                        };
+                        new_groups.Add(new_group);
+
+                        group_index_data.SetLength(0);
+                    }
+                }
+
+                if (group_index_data.Length > 0)
+                {
+                    byte[] source = group_index_data.ToArray();
+                    int sourceLen = source.Length;
+
+                    byte[] dest = new byte[sourceLen + 100];
+                    int destLen = dest.Length;
+
+                    int result = compress(dest, ref destLen, source, sourceLen);
+                    if (result != 0)
+                    {
+                        Logger.Error("PackGroup 压缩失败");
+                        // 不直接退出，返回空
+                        return new byte[0];
+                    }
+
+                    byte[] compressedData = new byte[destLen];
+                    Array.Copy(dest, compressedData, destLen);
+
+                    PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
+
+                    new_Data.Write(compressedData, 0, compressedData.Length);
+
+                    if (group_index_data.Length > new_Data.Length)
+                    {
+                        Logger.Error("PackGroup 出错");
+                        return new byte[0];
+                    }
+
+                    RDARGroup new_group = new RDARGroup
+                    {
+                        ChunkOffset = (uint)new_Data.Length,
+                        DecSize = (uint)group_index_data.Length
+                    };
+                    new_groups.Add(new_group);
+                    group_index_data.SetLength(0);
+                }
+
+                NewPvfDatas = new_Data.ToArray();
+
+                using (var group_buffer = new MemoryStream())
+                {
+                    foreach (var group in new_groups)
+                    {
+                        WriteUInt32(group_buffer, group.ChunkOffset);
+                        WriteUInt32(group_buffer, group.DecSize);
+                    }
+
+                    progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                    return group_buffer.ToArray();
+                }
+            }
+        }
+
         public void Clear()
         {
             if (this.FileList != null)
@@ -828,21 +1066,40 @@ namespace PvfCode
                     {
                         if (FileList == null)
                             return re;
+
                         NewPvfDatas = new byte[0];
                         new_groups = new List<RDARGroup>();
                         int startTickCount = Environment.TickCount;
+
+                        // ========= 计算总进度上限 =========
+                        int nMaxValue = 0;
+                        if (stringA != null) nMaxValue += stringA.Count;
+                        if (stringW != null) nMaxValue += stringW.Count;
+                        if (hash_map != null) nMaxValue += hash_map.Count;
+                        if (hash_unused_map != null) nMaxValue += hash_unused_map.Count;
+                        if (FileList != null) nMaxValue += FileList.Count;
+                        if (nMaxValue <= 0) nMaxValue = 1; // 防止除零
+
+                        int nValue = 0; // 当前进度计数
+
                         using (FileStream fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
                         {
                             PackHeadCN head = new PackHeadCN();
 
-                            byte[] strings_bin = PackStringStream();
-                            byte[] hash_bin = PackHashStream();
-                            byte[] group_data = PackGroupData();
-                            if (group_data.Length == 0)
+                            // 这三个函数里会递增 nValue 并汇报进度
+                            byte[] strings_bin = PackStringStream(ref nValue, nMaxValue, progress);
+                            byte[] hash_bin = PackHashStream(ref nValue, nMaxValue, progress);
+                            byte[] group_data = PackGroupData(ref nValue, nMaxValue, progress);
+
+                            if (group_data == null || group_data.Length == 0)
                             {
                                 re.Msg = "group_data length is zero";
                                 return re;
                             }
+
+                            // 到这里大概率 nValue 已经接近 nMaxValue
+                            progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+
                             byte[] entrys_bin = PackEntrys();
 
                             head.StrSize = (uint)strings_bin.Length;
@@ -857,7 +1114,6 @@ namespace PvfCode
                             byte[] head_bin = PackHead(head);
                             PvfAlgorithmHelper.PvfDecrypt(head_bin, AppSetting.Instance.pvfPackKey.HeadKey);
 
-
                             fileStream.Write(head_bin, 0, head_bin.Length);
                             fileStream.Write(entrys_bin, 0, entrys_bin.Length);
                             fileStream.Write(hash_bin, 0, hash_bin.Length);
@@ -866,6 +1122,9 @@ namespace PvfCode
                             PvfAlgorithmHelper.PvfDecrypt(group_data, AppSetting.Instance.pvfPackKey.GroupWKey);
                             fileStream.Write(group_data, 0, group_data.Length);
                             fileStream.Write(NewPvfDatas, 0, NewPvfDatas.Length);
+
+                            // 直接拉满
+                            progress?.Report(100);
                         }
                         return re;
                     }
@@ -1188,7 +1447,8 @@ namespace PvfCode
                                         }
                                     }
                                 }
-
+                                if (index % 512 == 0)
+                                    progress.Report(Utools.ProgressHelper.GetProgressNum(index, PvfEntities.Count));
                             }
 
                             //if (Strtable.all_string_info.ContainsKey("[name]"))
@@ -1231,7 +1491,7 @@ namespace PvfCode
                             //    //ListFileTable.Init(this);
                             //});
                         }
-
+                        progress.Report(100);
                     }
 
                     Task.Run(() =>

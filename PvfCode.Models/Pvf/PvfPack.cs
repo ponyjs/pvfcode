@@ -284,35 +284,55 @@ namespace PvfCode.Models.Pvf
 
             }
         }
-        private void InitPvfKeysInfile()
+        private async Task InitPvfKeysInfile()
         {
-            string jsonFilePath = "config\\pvfkeys.json";
-            string jsonData = File.ReadAllText(jsonFilePath);
+            string url = "http://114.132.122.223:9797/pvfkeys.json";
 
-            // 反序列化为对象列表
-            AppSetting.Instance.pvfPackKeyList = JsonConvert.DeserializeObject<List<RDAREncodeKey>>(jsonData);
-
-            if (AppSetting.Instance.pvfPackKeyList.Count > 0)
+            using (HttpClient client = new HttpClient())
             {
-                AppSetting.Instance.pvfPackKey = AppSetting.Instance.pvfPackKeyList[0];
+                string jsonData = await client.GetStringAsync(url);
+                // 后续处理 jsonData
+                // 反序列化为对象列表
+                AppSetting.Instance.pvfPackKeyList = JsonConvert.DeserializeObject<List<RDAREncodeKey>>(jsonData);
 
+                if (AppSetting.Instance.pvfPackKeyList.Count > 0)
+                {
+                    AppSetting.Instance.pvfPackKey = AppSetting.Instance.pvfPackKeyList[0];
+
+                }
+                AppSetting.Instance.pvfkeysload = true;
             }
-            AppSetting.Instance.pvfkeysload = true;
-            //jsonFilePath = "config\\TextEditor.json";
-            //jsonData = File.ReadAllText(jsonFilePath);
-            //Config.Instance.TextEditorTypeBySelf = JsonConvert.DeserializeObject<List<TextEditorTypeBySelf>>(jsonData);
-
-            //jsonFilePath = "config\\LableShowName.json";
-            //jsonData = File.ReadAllText(jsonFilePath);
-            //var lists = JsonConvert.DeserializeObject<List<LabeledTextEditor>>(jsonData);
-            //foreach (var List in lists)
-            //{
-            //    if (!Config.Instance.PvfLableShowName.ContainsKey(List.lable))
-            //    {
-            //        Config.Instance.PvfLableShowName.Add(List.lable, List.name);
-            //    }
-            //}
         }
+
+        //private void InitPvfKeysInfile()
+        //{
+        //    string jsonFilePath = "config\\pvfkeys.json";
+        //    string jsonData = File.ReadAllText(jsonFilePath);
+
+        //    // 反序列化为对象列表
+        //    AppSetting.Instance.pvfPackKeyList = JsonConvert.DeserializeObject<List<RDAREncodeKey>>(jsonData);
+
+        //    if (AppSetting.Instance.pvfPackKeyList.Count > 0)
+        //    {
+        //        AppSetting.Instance.pvfPackKey = AppSetting.Instance.pvfPackKeyList[0];
+
+        //    }
+        //    AppSetting.Instance.pvfkeysload = true;
+        //    //jsonFilePath = "config\\TextEditor.json";
+        //    //jsonData = File.ReadAllText(jsonFilePath);
+        //    //Config.Instance.TextEditorTypeBySelf = JsonConvert.DeserializeObject<List<TextEditorTypeBySelf>>(jsonData);
+
+        //    //jsonFilePath = "config\\LableShowName.json";
+        //    //jsonData = File.ReadAllText(jsonFilePath);
+        //    //var lists = JsonConvert.DeserializeObject<List<LabeledTextEditor>>(jsonData);
+        //    //foreach (var List in lists)
+        //    //{
+        //    //    if (!Config.Instance.PvfLableShowName.ContainsKey(List.lable))
+        //    //    {
+        //    //        Config.Instance.PvfLableShowName.Add(List.lable, List.name);
+        //    //    }
+        //    //}
+        //}
 
         public bool IsAscii(string input)
         {
