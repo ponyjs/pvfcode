@@ -15,6 +15,11 @@ namespace PvfCode
     public abstract class PvfTreeFileBase : ModelBase
     {
         /// <summary>
+        /// ANI预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Ani _aniPreviewDataCache;
+
+        /// <summary>
         /// 构造函数
         /// </summary>
         /// <param name="fullPath"></param>
@@ -228,6 +233,15 @@ namespace PvfCode
                 }
                 if (this.IsFile && this.File != null && this.Pvf != null)
                 {
+                    // ANI文件使用专用的预览类，并缓存实例
+                    if (this.File.FileType == PvfFileType.ani)
+                    {
+                        if (_aniPreviewDataCache == null)
+                        {
+                            _aniPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image);
+                        }
+                        return _aniPreviewDataCache;
+                    }
                     return FilePreviewDataBase.Create(this.Pvf, this.File, this.Image);
                 }
                 return null;
@@ -252,6 +266,9 @@ namespace PvfCode
 
                         case PvfFileType.shp:
                             return this.File.IsScriptFile;
+
+                        case PvfFileType.ani:
+                            return true;
 
                         default:
                             break;

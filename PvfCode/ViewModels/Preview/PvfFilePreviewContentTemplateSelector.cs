@@ -19,12 +19,17 @@ namespace PvfCode.ViewModels.Preview
         public DataTemplate Stkable_设计图 { get; set; }
         public DataTemplate Stackable_附魔卡片 { get; set; }
         public DataTemplate NpcShop { get; set; }
+        public DataTemplate AniPreview { get; set; }
 
         public override DataTemplate SelectTemplate(object item, DependencyObject container)
         {
             if (item == null) return null;
 
-            if (item is FilePreviewData_Equ)
+            if (item is FilePreviewData_Ani)
+            {
+                return AniPreview;
+            }
+            else if (item is FilePreviewData_Equ)
             {
                 return Equipment;
             }

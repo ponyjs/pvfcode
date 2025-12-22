@@ -2405,8 +2405,79 @@
         </ContentControl>
     </DataTemplate>
     <!--#endregion NPC商店-->
+
+    <!--#region ANI动画预览-->
+    <DataTemplate x:Key="AniPreviewTemplate">
+        <Border
+            Width="300"
+            Height="300"
+            Background="#E6222222"
+            BorderBrush="#FF666666"
+            BorderThickness="1"
+            CornerRadius="4">
+            <dxmvvm:Interaction.Behaviors>
+                <dxmvvm:EventToCommand Command="{Binding LoadDataCommand}" Event="Loaded" />
+                <dxmvvm:EventToCommand Command="{Binding StopPlayCommand}" Event="Unloaded" />
+            </dxmvvm:Interaction.Behaviors>
+            <Grid>
+                <!-- 动画显示区域 -->
+                <Grid Background="Transparent">
+                    <!-- 加载中提示 -->
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}">
+                        <ProgressBar
+                            Width="100"
+                            Height="4"
+                            IsIndeterminate="True" />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Foreground="#FFAAAAAA"
+                            Text="加载中..." />
+                    </StackPanel>
+
+                    <!-- 提示信息 -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="#FFFF6666"
+                        Text="{Binding Message}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Message}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Message}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- 动画帧显示 -->
+                    <Canvas
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}}">
+                        <Image
+                            Canvas.Left="{Binding CurrentFrame.ActualX}"
+                            Canvas.Top="{Binding CurrentFrame.ActualY}"
+                            Source="{Binding CurrentFrame.ImageSource}" />
+                    </Canvas>
+                </Grid>
+            </Grid>
+        </Border>
+    </DataTemplate>
+    <!--#endregion ANI动画预览-->
+
     <preview:PvfFilePreviewContentTemplateSelector
         x:Key="PvfFilePreviewContentTemplateSelector"
+        AniPreview="{StaticResource AniPreviewTemplate}"
         Equipment="{StaticResource Preview_DataTemplate_EQU_armor}"
         NpcShop="{StaticResource NpcShopPreviewPanel}"
         StackableDefaultTemplate="{StaticResource StkablePreviewDefault}"
