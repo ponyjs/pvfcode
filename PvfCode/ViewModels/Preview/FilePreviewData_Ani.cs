@@ -4,6 +4,7 @@ using Nito.AsyncEx;
 using PvfCode.Services.PreviewPvfFileFolder;
 using PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -84,11 +85,61 @@ namespace PvfCode.ViewModels.Preview
             set { SetProperty(() => CurrentFrameIndex, value); }
         }
 
+        /// <summary>
+        /// 预览框宽度
+        /// </summary>
+        public double PreviewWidth
+        {
+            get { return GetProperty(() => PreviewWidth); }
+            set { SetProperty(() => PreviewWidth, value); }
+        }
+
+        /// <summary>
+        /// 预览框高度
+        /// </summary>
+        public double PreviewHeight
+        {
+            get { return GetProperty(() => PreviewHeight); }
+            set { SetProperty(() => PreviewHeight, value); }
+        }
+
+        /// <summary>
+        /// Canvas X偏移量（用于居中显示）
+        /// </summary>
+        public double CanvasOffsetX
+        {
+            get { return GetProperty(() => CanvasOffsetX); }
+            set { SetProperty(() => CanvasOffsetX, value); }
+        }
+
+        /// <summary>
+        /// Canvas Y偏移量（用于居中显示）
+        /// </summary>
+        public double CanvasOffsetY
+        {
+            get { return GetProperty(() => CanvasOffsetY); }
+            set { SetProperty(() => CanvasOffsetY, value); }
+        }
+
+        /// <summary>
+        /// 帧信息显示文本
+        /// </summary>
+        public string FrameInfo
+        {
+            get { return GetProperty(() => FrameInfo); }
+            set { SetProperty(() => FrameInfo, value); }
+        }
+
         public FilePreviewData_Ani(PvfGroup pvf, PvfFile file, ImageSource imageSource = null)
             : base(pvf, file, imageSource)
         {
             _tokenSource = new CancellationTokenSource();
             Message = "";
+            PreviewWidth = 200;  // 默认值
+            PreviewHeight = 200;
+            CanvasOffsetX = 0;
+            CanvasOffsetY = 0;
+            FrameInfo = "";
         }
 
         /// <summary>
@@ -138,6 +189,15 @@ namespace PvfCode.ViewModels.Preview
                 }
 
                 FrameCount = _aniData.AniFileData.Items.Count;
+
+                // 计算所有帧的最大宽高，如果没有有效图片则不显示预览
+                if (!CalculatePreviewSize())
+                {
+                    Message = "无图片数据";
+                    IsLoading = false;
+                    return;
+                }
+
                 IsLoaded = true;
                 IsLoading = false;
 
@@ -149,6 +209,63 @@ namespace PvfCode.ViewModels.Preview
                 Message = $"加载错误: {ex.Message}";
                 IsLoading = false;
             }
+        }
+
+        /// <summary>
+        /// 计算预览框大小和Canvas偏移量
+        /// </summary>
+        /// <returns>如果找到有效图片数据返回true，否则返回false</returns>
+        private bool CalculatePreviewSize()
+        {
+            if (_aniData?.AniFileData?.Items == null || _aniData.AniFileData.Items.Count == 0)
+                return false;
+
+            // 计算所有帧的边界框
+            double minX = double.MaxValue;
+            double minY = double.MaxValue;
+            double maxX = double.MinValue;
+            double maxY = double.MinValue;
+
+            foreach (var frame in _aniData.AniFileData.Items)
+            {
+                if (frame.Image?.ImgFile != null)
+                {
+                    // 帧的左上角坐标
+                    double left = frame.ActualX;
+                    double top = frame.ActualY;
+                    // 帧的右下角坐标
+                    double right = left + frame.Image.ImgFile.Size.Width;
+                    double bottom = top + frame.Image.ImgFile.Size.Height;
+
+                    if (left < minX) minX = left;
+                    if (top < minY) minY = top;
+                    if (right > maxX) maxX = right;
+                    if (bottom > maxY) maxY = bottom;
+                }
+            }
+
+            // 没有找到有效的图片数据
+            if (minX == double.MaxValue)
+                return false;
+
+            // 计算内容的总宽高
+            double contentWidth = maxX - minX;
+            double contentHeight = maxY - minY;
+
+            // 设置最小和最大尺寸限制
+            const double minSize = 100;
+            const double maxSize = 500;
+            const double padding = 20;  // 边距
+
+            // 设置预览框尺寸
+            PreviewWidth = Math.Max(minSize, Math.Min(maxSize, contentWidth + padding));
+            PreviewHeight = Math.Max(minSize, Math.Min(maxSize, contentHeight + padding));
+
+            // 计算Canvas偏移量，使内容居中
+            CanvasOffsetX = (PreviewWidth / 2) - (minX + contentWidth / 2);
+            CanvasOffsetY = (PreviewHeight / 2) - (minY + contentHeight / 2);
+
+            return true;
         }
 
         /// <summary>
@@ -213,6 +330,7 @@ namespace PvfCode.ViewModels.Preview
                             {
                                 CurrentFrame = frame;
                                 CurrentFrameIndex = i + 1;
+                                FrameInfo = $"{i + 1}/{frameCount}";
                             }
                         });
 

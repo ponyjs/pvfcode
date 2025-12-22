@@ -2409,8 +2409,8 @@
     <!--#region ANI动画预览-->
     <DataTemplate x:Key="AniPreviewTemplate">
         <Border
-            Width="300"
-            Height="300"
+            Width="{Binding PreviewWidth}"
+            Height="{Binding PreviewHeight}"
             Background="#E6222222"
             BorderBrush="#FF666666"
             BorderThickness="1"
@@ -2461,14 +2461,27 @@
 
                     <!-- 动画帧显示 -->
                     <Canvas
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
                         Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}}">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="{Binding CanvasOffsetX}" Y="{Binding CanvasOffsetY}" />
+                        </Canvas.RenderTransform>
                         <Image
                             Canvas.Left="{Binding CurrentFrame.ActualX}"
                             Canvas.Top="{Binding CurrentFrame.ActualY}"
                             Source="{Binding CurrentFrame.ImageSource}" />
                     </Canvas>
+
+                    <!-- 帧信息显示 -->
+                    <TextBlock
+                        Margin="5"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        FontSize="11"
+                        Foreground="#FFCCCCCC"
+                        Text="{Binding FrameInfo}"
+                        Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}}" />
                 </Grid>
             </Grid>
         </Border>
