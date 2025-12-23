@@ -461,8 +461,9 @@ namespace PvfCode.ViewModels.Preview
                     var frame = compositeFrame.ParentFrame;
                     double left = frame.ActualX;
                     double top = frame.ActualY;
-                    double right = left + frame.Image.ImgFile.Size.Width;
-                    double bottom = top + frame.Image.ImgFile.Size.Height;
+                    // 使用CompositeWidth/Height以支持FLIP_TYPE
+                    double right = left + frame.CompositeWidth;
+                    double bottom = top + frame.CompositeHeight;
 
                     if (left < minX) minX = left;
                     if (top < minY) minY = top;
@@ -478,8 +479,9 @@ namespace PvfCode.ViewModels.Preview
                         var frame = layerInfo.Frame;
                         double left = frame.ActualX;
                         double top = frame.ActualY;
-                        double right = left + frame.Image.ImgFile.Size.Width;
-                        double bottom = top + frame.Image.ImgFile.Size.Height;
+                        // 使用CompositeWidth/Height以支持FLIP_TYPE
+                        double right = left + frame.CompositeWidth;
+                        double bottom = top + frame.CompositeHeight;
 
                         if (left < minX) minX = left;
                         if (top < minY) minY = top;
@@ -581,9 +583,9 @@ namespace PvfCode.ViewModels.Preview
                     // 帧的左上角坐标
                     double left = frame.ActualX;
                     double top = frame.ActualY;
-                    // 帧的右下角坐标
-                    double right = left + frame.Image.ImgFile.Size.Width;
-                    double bottom = top + frame.Image.ImgFile.Size.Height;
+                    // 帧的右下角坐标 - 使用CompositeWidth/Height以支持FLIP_TYPE
+                    double right = left + frame.CompositeWidth;
+                    double bottom = top + frame.CompositeHeight;
 
                     if (left < minX) minX = left;
                     if (top < minY) minY = top;
