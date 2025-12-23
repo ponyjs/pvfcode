@@ -402,15 +402,30 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 创建支持透明的BitmapSource (使用Pbgra32预乘Alpha格式)
+        /// 创建支持透明的BitmapSource
         /// </summary>
         private static ImageSource CreateTransparentBitmapSource(byte[] bytes, int width, int height)
         {
-            // 使用Pbgra32 (预乘Alpha) 格式以确保透明度正确显示
+            // 将BGRA数据转换为预乘Alpha格式 (Pbgra32)
+            byte[] premultipliedBytes = new byte[bytes.Length];
+            for (int i = 0; i < bytes.Length; i += 4)
+            {
+                byte b = bytes[i];
+                byte g = bytes[i + 1];
+                byte r = bytes[i + 2];
+                byte a = bytes[i + 3];
+
+                // 预乘Alpha: color = color * alpha / 255
+                premultipliedBytes[i] = (byte)(b * a / 255);
+                premultipliedBytes[i + 1] = (byte)(g * a / 255);
+                premultipliedBytes[i + 2] = (byte)(r * a / 255);
+                premultipliedBytes[i + 3] = a;
+            }
+
             var pixelFormat = System.Windows.Media.PixelFormats.Pbgra32;
             int stride = width * 4;
             var bitmapSource = System.Windows.Media.Imaging.BitmapSource.Create(
-                width, height, 96, 96, pixelFormat, null, bytes, stride);
+                width, height, 96, 96, pixelFormat, null, premultipliedBytes, stride);
             bitmapSource.Freeze();
             return bitmapSource;
         }
