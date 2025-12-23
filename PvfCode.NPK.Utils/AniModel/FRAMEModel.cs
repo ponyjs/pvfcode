@@ -307,7 +307,7 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 创建水平翻转合成图像 (原图放右边 + 原图水平翻转后放左边，形成对称图像)
+        /// 创建水平翻转合成图像 (原图 + 水平翻转拼在右边)
         /// </summary>
         private ImageSource CreateHorizonComposite(byte[] originalBytes, int width, int height)
         {
@@ -319,15 +319,15 @@ namespace PvfCode
                 for (int x = 0; x < width; x++)
                 {
                     int srcIndex = (y * width + x) * 4;
-                    // 右边放原图
-                    int dstIndexRight = (y * newWidth + width + x) * 4;
-                    // 左边放水平翻转图 (原图x=0对应左边x=width-1, x=width-1对应左边x=0)
-                    int dstIndexLeft = (y * newWidth + (width - 1 - x)) * 4;
+                    // 左边放原图
+                    int dstIndexLeft = (y * newWidth + x) * 4;
+                    // 右边放水平翻转图 (镜像)
+                    int dstIndexRight = (y * newWidth + (newWidth - 1 - x)) * 4;
 
                     for (int c = 0; c < 4; c++)
                     {
-                        compositeBytes[dstIndexRight + c] = originalBytes[srcIndex + c];
                         compositeBytes[dstIndexLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexRight + c] = originalBytes[srcIndex + c];
                     }
                 }
             }
@@ -336,7 +336,7 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 创建垂直翻转合成图像 (原图放下边 + 原图垂直翻转后放上边，形成对称图像)
+        /// 创建垂直翻转合成图像 (原图 + 垂直翻转拼在下面)
         /// </summary>
         private ImageSource CreateVerticalComposite(byte[] originalBytes, int width, int height)
         {
@@ -348,15 +348,15 @@ namespace PvfCode
                 for (int x = 0; x < width; x++)
                 {
                     int srcIndex = (y * width + x) * 4;
-                    // 下边放原图
-                    int dstIndexBottom = ((height + y) * width + x) * 4;
-                    // 上边放垂直翻转图 (原图y=0对应上边y=height-1, y=height-1对应上边y=0)
-                    int dstIndexTop = ((height - 1 - y) * width + x) * 4;
+                    // 上边放原图
+                    int dstIndexTop = (y * width + x) * 4;
+                    // 下边放垂直翻转图 (镜像)
+                    int dstIndexBottom = ((newHeight - 1 - y) * width + x) * 4;
 
                     for (int c = 0; c < 4; c++)
                     {
-                        compositeBytes[dstIndexBottom + c] = originalBytes[srcIndex + c];
                         compositeBytes[dstIndexTop + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottom + c] = originalBytes[srcIndex + c];
                     }
                 }
             }
@@ -365,7 +365,7 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 创建四方翻转合成图像 (原图位于右下，其他三个象限为对应翻转，形成对称图像)
+        /// 创建四方翻转合成图像 (原图位于左上，水平翻转在右上，垂直翻转在左下，双翻转在右下)
         /// </summary>
         private ImageSource CreateAllComposite(byte[] originalBytes, int width, int height)
         {
@@ -379,21 +379,21 @@ namespace PvfCode
                 {
                     int srcIndex = (y * width + x) * 4;
 
-                    // 右下: 原图
-                    int dstIndexBottomRight = ((height + y) * newWidth + width + x) * 4;
-                    // 左下: 水平翻转
-                    int dstIndexBottomLeft = ((height + y) * newWidth + (width - 1 - x)) * 4;
-                    // 右上: 垂直翻转
-                    int dstIndexTopRight = ((height - 1 - y) * newWidth + width + x) * 4;
-                    // 左上: 水平+垂直翻转
-                    int dstIndexTopLeft = ((height - 1 - y) * newWidth + (width - 1 - x)) * 4;
+                    // 左上: 原图
+                    int dstIndexTopLeft = (y * newWidth + x) * 4;
+                    // 右上: 水平翻转
+                    int dstIndexTopRight = (y * newWidth + (newWidth - 1 - x)) * 4;
+                    // 左下: 垂直翻转
+                    int dstIndexBottomLeft = ((newHeight - 1 - y) * newWidth + x) * 4;
+                    // 右下: 水平+垂直翻转
+                    int dstIndexBottomRight = ((newHeight - 1 - y) * newWidth + (newWidth - 1 - x)) * 4;
 
                     for (int c = 0; c < 4; c++)
                     {
-                        compositeBytes[dstIndexBottomRight + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexBottomLeft + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexTopRight + c] = originalBytes[srcIndex + c];
                         compositeBytes[dstIndexTopLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexTopRight + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottomLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottomRight + c] = originalBytes[srcIndex + c];
                     }
                 }
             }
