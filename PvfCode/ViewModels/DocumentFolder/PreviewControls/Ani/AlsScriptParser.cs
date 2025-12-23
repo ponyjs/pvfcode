@@ -244,30 +244,47 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
         }
 
         /// <summary>
-        /// 解析 [add] 指令 (旧格式兼容)
+        /// 解析 [add] 指令
+        /// 格式:
+        /// [add]
+        ///     帧号  层号
+        ///     `唯一名称`
         /// </summary>
         private void ParseAddCommand(List<string> lines)
         {
+            if (lines.Count < 2)
+                return;
+
+            int frameIndex = 0;
+            int layerIndex = 0;
+            string uniqueName = null;
+
             foreach (var line in lines)
             {
-                // [add] 2 10 `b1` 或 单行格式
+                // 尝试解析帧号和层号
                 var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length >= 3)
+                if (parts.Length >= 2 && int.TryParse(parts[0], out int f) && int.TryParse(parts[1], out int l))
                 {
-                    if (int.TryParse(parts[0], out int frameIndex) && int.TryParse(parts[1], out int layerIndex))
-                    {
-                        var uniqueNameMatch = Regex.Match(parts[2], @"`([^`]*)`");
-                        if (uniqueNameMatch.Success)
-                        {
-                            AddCommands.Add(new AlsAddCommand
-                            {
-                                FrameIndex = frameIndex,
-                                LayerIndex = layerIndex,
-                                UniqueName = uniqueNameMatch.Groups[1].Value
-                            });
-                        }
-                    }
+                    frameIndex = f;
+                    layerIndex = l;
                 }
+
+                // 尝试解析唯一名称
+                var match = Regex.Match(line, @"`([^`]*)`");
+                if (match.Success)
+                {
+                    uniqueName = match.Groups[1].Value;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(uniqueName))
+            {
+                AddCommands.Add(new AlsAddCommand
+                {
+                    FrameIndex = frameIndex,
+                    LayerIndex = layerIndex,
+                    UniqueName = uniqueName
+                });
             }
         }
 
