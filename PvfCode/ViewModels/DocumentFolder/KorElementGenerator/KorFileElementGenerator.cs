@@ -16,6 +16,10 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
         private readonly PvfFile File;
         private int Index = -1;
 
+        // 缓存高亮结果，避免重复调用
+        private int _cachedLineNumber = -1;
+        private HighlightedLine _cachedHighlightLine = null;
+
         private PvfGroup Pvf
         {
             get
@@ -31,28 +35,34 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
             this.Index = this.Pvf.Strview.Get_pvfstrlist().ToList().FindIndex(it => it.StrFileName.ToLower() == file.FileName);
         }
 
+        /// <summary>
+        /// 获取高亮行，带缓存
+        /// </summary>
+        private HighlightedLine GetHighlightLine(int lineNumber)
+        {
+            if (_cachedLineNumber == lineNumber && _cachedHighlightLine != null)
+            {
+                return _cachedHighlightLine;
+            }
+
+            _cachedLineNumber = lineNumber;
+            _cachedHighlightLine = this.Hig.HighlightLine(lineNumber);
+            return _cachedHighlightLine;
+        }
+
         public override VisualLineElement ConstructElement(int offset)
         {
             var document = this.CurrentContext.Document;
             DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
             if (endLine.Length > 0)
             {
-                var higLine = this.Hig.HighlightLine(endLine.LineNumber);
+                var higLine = GetHighlightLine(endLine.LineNumber);
                 if (higLine == null || higLine.Sections == null || higLine.Sections.Count == 0)
                 {
                     return null;
                 }
                 if (higLine.Sections[0].Color.Name == "KorStrIndex")
                 {
-                    //var p = new VisualLineElementTextRunProperties(CurrentContext.GlobalTextRunProperties);
-                    //var textBrush = AppSetting.Instance.ToColor("Gray");
-                    //p.SetForegroundBrush(textBrush);
-
-                    //string title = "1 个引用";
-                    //var textFormatter = TextFormatterFactory.Create(CurrentContext.TextView);
-                    //var text = FormattedTextElement.PrepareText(textFormatter, title, p);
-                    //return new StringQuoteLineElement(text, (endLine.Offset + endLine.Length) - offset) { textBrush = textBrush };
-                    //上面的方法绘制效率更高
                     return new InlineObjectElement(0, new StringQuote(document.GetText(higLine.Sections[0]), this.Index, SourceType.StringView));
                 }
             }
@@ -71,7 +81,7 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
             DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
             if (endLine.Length > 0)
             {
-                var higLine = this.Hig.HighlightLine(endLine.LineNumber);
+                var higLine = GetHighlightLine(endLine.LineNumber);
                 if (higLine == null || higLine.Sections == null || higLine.Sections.Count == 0)
                 {
                     return -1;

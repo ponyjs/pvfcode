@@ -13,9 +13,28 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
         private const string SectionFlag = "Section";
         private const string StringFlag = "String";
 
+        // 缓存高亮结果，避免重复调用
+        private int _cachedLineNumber = -1;
+        private HighlightedLine _cachedHighlightLine = null;
+
         public StringTableElementGenerator(DocumentHighlighter hig)
         {
             Hig = hig;
+        }
+
+        /// <summary>
+        /// 获取高亮行，带缓存
+        /// </summary>
+        private HighlightedLine GetHighlightLine(int lineNumber)
+        {
+            if (_cachedLineNumber == lineNumber && _cachedHighlightLine != null)
+            {
+                return _cachedHighlightLine;
+            }
+
+            _cachedLineNumber = lineNumber;
+            _cachedHighlightLine = this.Hig.HighlightLine(lineNumber);
+            return _cachedHighlightLine;
         }
 
         public override VisualLineElement ConstructElement(int offset)
@@ -24,7 +43,7 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
             DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
             if (endLine.Length > 0)
             {
-                var higLine = this.Hig.HighlightLine(endLine.LineNumber);
+                var higLine = GetHighlightLine(endLine.LineNumber);
                 if (higLine == null || higLine.Sections == null || higLine.Sections.Count != 2)
                 {
                     return null;
@@ -50,7 +69,7 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
             DocumentLine endLine = CurrentContext.VisualLine.LastDocumentLine;
             if (endLine.Length > 0)
             {
-                var higLine = this.Hig.HighlightLine(endLine.LineNumber);
+                var higLine = GetHighlightLine(endLine.LineNumber);
                 if (higLine == null || higLine.Sections == null || higLine.Sections.Count != 2)
                 {
                     return -1;
