@@ -229,12 +229,20 @@ namespace PvfCode
         /// HORIZON: 原图 + 水平翻转 (左右拼接)
         /// VERTICAL: 原图 + 垂直翻转 (上下拼接)
         /// ALL: 原图 + 3个翻转版本 (四方拼接)
+        /// 无FLIP_TYPE时返回原始ImageSource
         /// </summary>
         public ImageSource CompositeImageSource
         {
             get
             {
                 if (this.Image == null || string.IsNullOrEmpty(Image.Img) || Image.ImgFile == null) return null;
+
+                // 如果没有FLIP_TYPE，直接返回原始ImageSource
+                if (FLIP_TYPE == null)
+                {
+                    return ImageSource;
+                }
+
                 if (_CompositeImageSource == null)
                 {
                     _CompositeImageSource = CreateCompositeImage();
@@ -272,7 +280,7 @@ namespace PvfCode
         }
 
         /// <summary>
-        /// 创建合成图像
+        /// 创建合成图像 (仅在有FLIP_TYPE时调用)
         /// </summary>
         private ImageSource CreateCompositeImage()
         {
@@ -284,12 +292,6 @@ namespace PvfCode
 
             int width = imgFile.Width;
             int height = imgFile.Height;
-
-            if (FLIP_TYPE == null)
-            {
-                // 无翻转，直接返回原图
-                return originalBytes.ByteArrayToBitmapSource2(width, height);
-            }
 
             switch (FLIP_TYPE.Value)
             {
