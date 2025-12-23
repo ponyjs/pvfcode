@@ -20,6 +20,11 @@ namespace PvfCode
         private ViewModels.Preview.FilePreviewData_Ani _aniPreviewDataCache;
 
         /// <summary>
+        /// ALS预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Ani _alsPreviewDataCache;
+
+        /// <summary>
         /// 构造函数
         /// </summary>
         /// <param name="fullPath"></param>
@@ -242,6 +247,15 @@ namespace PvfCode
                         }
                         return _aniPreviewDataCache;
                     }
+                    // ALS文件（动画层脚本）使用ANI预览类，支持合成动画
+                    if (this.File.FileType == PvfFileType.als)
+                    {
+                        if (_alsPreviewDataCache == null)
+                        {
+                            _alsPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image, isAlsFile: true);
+                        }
+                        return _alsPreviewDataCache;
+                    }
                     return FilePreviewDataBase.Create(this.Pvf, this.File, this.Image);
                 }
                 return null;
@@ -268,6 +282,9 @@ namespace PvfCode
                             return this.File.IsScriptFile;
 
                         case PvfFileType.ani:
+                            return true;
+
+                        case PvfFileType.als:
                             return true;
 
                         default:

@@ -2467,10 +2467,30 @@
                         <Canvas.RenderTransform>
                             <TranslateTransform X="{Binding CanvasOffsetX}" Y="{Binding CanvasOffsetY}" />
                         </Canvas.RenderTransform>
+                        <!-- 父动画帧 -->
                         <Image
                             Canvas.Left="{Binding CurrentFrame.ActualX}"
                             Canvas.Top="{Binding CurrentFrame.ActualY}"
                             Source="{Binding CurrentFrame.ImageSource}" />
+                        <!-- 图层动画帧 -->
+                        <ItemsControl ItemsSource="{Binding CurrentLayerFrames}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding ActualX}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding ActualY}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Image Source="{Binding ImageSource}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </Canvas>
 
                     <!-- 帧信息显示 -->
