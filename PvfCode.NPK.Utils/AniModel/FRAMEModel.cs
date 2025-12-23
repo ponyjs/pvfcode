@@ -312,6 +312,11 @@ namespace PvfCode
         private ImageSource CreateHorizonComposite(byte[] originalBytes, int width, int height)
         {
             int newWidth = width * 2;
+
+            // 使用WriteableBitmap确保透明度正确
+            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
+                newWidth, height, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
+
             byte[] compositeBytes = new byte[newWidth * height * 4];
 
             for (int y = 0; y < height; y++)
@@ -336,7 +341,12 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(newWidth, height);
+            writeableBitmap.WritePixels(
+                new System.Windows.Int32Rect(0, 0, newWidth, height),
+                compositeBytes, newWidth * 4, 0);
+
+            writeableBitmap.Freeze();
+            return writeableBitmap;
         }
 
         /// <summary>
@@ -345,6 +355,10 @@ namespace PvfCode
         private ImageSource CreateVerticalComposite(byte[] originalBytes, int width, int height)
         {
             int newHeight = height * 2;
+
+            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
+                width, newHeight, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
+
             byte[] compositeBytes = new byte[width * newHeight * 4];
 
             for (int y = 0; y < height; y++)
@@ -369,7 +383,12 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(width, newHeight);
+            writeableBitmap.WritePixels(
+                new System.Windows.Int32Rect(0, 0, width, newHeight),
+                compositeBytes, width * 4, 0);
+
+            writeableBitmap.Freeze();
+            return writeableBitmap;
         }
 
         /// <summary>
@@ -379,6 +398,10 @@ namespace PvfCode
         {
             int newWidth = width * 2;
             int newHeight = height * 2;
+
+            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
+                newWidth, newHeight, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
+
             byte[] compositeBytes = new byte[newWidth * newHeight * 4];
 
             for (int y = 0; y < height; y++)
@@ -423,7 +446,12 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(newWidth, newHeight);
+            writeableBitmap.WritePixels(
+                new System.Windows.Int32Rect(0, 0, newWidth, newHeight),
+                compositeBytes, newWidth * 4, 0);
+
+            writeableBitmap.Freeze();
+            return writeableBitmap;
         }
 
         /// <summary>
