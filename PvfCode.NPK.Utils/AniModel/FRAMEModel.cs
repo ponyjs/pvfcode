@@ -222,6 +222,183 @@ namespace PvfCode
             }
         }
 
+        private ImageSource _CompositeImageSource;
+
+        /// <summary>
+        /// 合成图像 - 根据FLIP_TYPE将原图与翻转版本合成
+        /// HORIZON: 原图 + 水平翻转 (左右拼接)
+        /// VERTICAL: 原图 + 垂直翻转 (上下拼接)
+        /// ALL: 原图 + 3个翻转版本 (四方拼接)
+        /// </summary>
+        public ImageSource CompositeImageSource
+        {
+            get
+            {
+                if (this.Image == null || string.IsNullOrEmpty(Image.Img) || Image.ImgFile == null) return null;
+                if (_CompositeImageSource == null)
+                {
+                    _CompositeImageSource = CreateCompositeImage();
+                }
+                return _CompositeImageSource;
+            }
+        }
+
+        /// <summary>
+        /// 合成图像的宽度
+        /// </summary>
+        public int CompositeWidth
+        {
+            get
+            {
+                if (this.Image == null || Image.ImgFile == null) return 0;
+                if (FLIP_TYPE == FLIP_TYPE_Item.HORIZON) return Image.ImgFile.Width * 2;
+                if (FLIP_TYPE == FLIP_TYPE_Item.ALL) return Image.ImgFile.Width * 2;
+                return Image.ImgFile.Width;
+            }
+        }
+
+        /// <summary>
+        /// 合成图像的高度
+        /// </summary>
+        public int CompositeHeight
+        {
+            get
+            {
+                if (this.Image == null || Image.ImgFile == null) return 0;
+                if (FLIP_TYPE == FLIP_TYPE_Item.VERTICAL) return Image.ImgFile.Height * 2;
+                if (FLIP_TYPE == FLIP_TYPE_Item.ALL) return Image.ImgFile.Height * 2;
+                return Image.ImgFile.Height;
+            }
+        }
+
+        /// <summary>
+        /// 创建合成图像
+        /// </summary>
+        private ImageSource CreateCompositeImage()
+        {
+            if (this.Image == null || Image.ImgFile == null) return null;
+
+            var imgFile = Image.ImgFile;
+            byte[] originalBytes = imgFile.GetImageBytes();
+            if (originalBytes == null) return null;
+
+            int width = imgFile.Width;
+            int height = imgFile.Height;
+
+            if (FLIP_TYPE == null)
+            {
+                // 无翻转，直接返回原图
+                return originalBytes.ByteArrayToBitmapSource2(width, height);
+            }
+
+            switch (FLIP_TYPE.Value)
+            {
+                case FLIP_TYPE_Item.HORIZON:
+                    return CreateHorizonComposite(originalBytes, width, height);
+                case FLIP_TYPE_Item.VERTICAL:
+                    return CreateVerticalComposite(originalBytes, width, height);
+                case FLIP_TYPE_Item.ALL:
+                    return CreateAllComposite(originalBytes, width, height);
+                default:
+                    return originalBytes.ByteArrayToBitmapSource2(width, height);
+            }
+        }
+
+        /// <summary>
+        /// 创建水平翻转合成图像 (原图 + 水平翻转拼在右边)
+        /// </summary>
+        private ImageSource CreateHorizonComposite(byte[] originalBytes, int width, int height)
+        {
+            int newWidth = width * 2;
+            byte[] compositeBytes = new byte[newWidth * height * 4];
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int srcIndex = (y * width + x) * 4;
+                    // 左边放原图
+                    int dstIndexLeft = (y * newWidth + x) * 4;
+                    // 右边放水平翻转图 (镜像)
+                    int dstIndexRight = (y * newWidth + (newWidth - 1 - x)) * 4;
+
+                    for (int c = 0; c < 4; c++)
+                    {
+                        compositeBytes[dstIndexLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexRight + c] = originalBytes[srcIndex + c];
+                    }
+                }
+            }
+
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, height);
+        }
+
+        /// <summary>
+        /// 创建垂直翻转合成图像 (原图 + 垂直翻转拼在下面)
+        /// </summary>
+        private ImageSource CreateVerticalComposite(byte[] originalBytes, int width, int height)
+        {
+            int newHeight = height * 2;
+            byte[] compositeBytes = new byte[width * newHeight * 4];
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int srcIndex = (y * width + x) * 4;
+                    // 上边放原图
+                    int dstIndexTop = (y * width + x) * 4;
+                    // 下边放垂直翻转图 (镜像)
+                    int dstIndexBottom = ((newHeight - 1 - y) * width + x) * 4;
+
+                    for (int c = 0; c < 4; c++)
+                    {
+                        compositeBytes[dstIndexTop + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottom + c] = originalBytes[srcIndex + c];
+                    }
+                }
+            }
+
+            return compositeBytes.ByteArrayToBitmapSource2(width, newHeight);
+        }
+
+        /// <summary>
+        /// 创建四方翻转合成图像 (原图位于左上，水平翻转在右上，垂直翻转在左下，双翻转在右下)
+        /// </summary>
+        private ImageSource CreateAllComposite(byte[] originalBytes, int width, int height)
+        {
+            int newWidth = width * 2;
+            int newHeight = height * 2;
+            byte[] compositeBytes = new byte[newWidth * newHeight * 4];
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int srcIndex = (y * width + x) * 4;
+
+                    // 左上: 原图
+                    int dstIndexTopLeft = (y * newWidth + x) * 4;
+                    // 右上: 水平翻转
+                    int dstIndexTopRight = (y * newWidth + (newWidth - 1 - x)) * 4;
+                    // 左下: 垂直翻转
+                    int dstIndexBottomLeft = ((newHeight - 1 - y) * newWidth + x) * 4;
+                    // 右下: 水平+垂直翻转
+                    int dstIndexBottomRight = ((newHeight - 1 - y) * newWidth + (newWidth - 1 - x)) * 4;
+
+                    for (int c = 0; c < 4; c++)
+                    {
+                        compositeBytes[dstIndexTopLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexTopRight + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottomLeft + c] = originalBytes[srcIndex + c];
+                        compositeBytes[dstIndexBottomRight + c] = originalBytes[srcIndex + c];
+                    }
+                }
+            }
+
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, newHeight);
+        }
+
         /// <summary>
         /// 实际坐标 X
         /// </summary>
