@@ -290,6 +290,14 @@ namespace PvfCode
             byte[] originalBytes = imgFile.GetImageBytes();
             if (originalBytes == null) return null;
 
+            // 在拼接之前，先应用图像效果处理（与SetImageSourceEffect相同的逻辑）
+            // 这样可以确保透明度正确
+            if (this.GRAPHIC_EFFECT.Type == Effect_Item.LINEARDODGE)
+            {
+                // 线性减淡 - 这会修正alpha通道
+                originalBytes.LinearBrun();
+            }
+
             int width = imgFile.Width;
             int height = imgFile.Height;
 
@@ -312,11 +320,6 @@ namespace PvfCode
         private ImageSource CreateHorizonComposite(byte[] originalBytes, int width, int height)
         {
             int newWidth = width * 2;
-
-            // 使用WriteableBitmap确保透明度正确
-            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
-                newWidth, height, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
-
             byte[] compositeBytes = new byte[newWidth * height * 4];
 
             for (int y = 0; y < height; y++)
@@ -341,12 +344,8 @@ namespace PvfCode
                 }
             }
 
-            writeableBitmap.WritePixels(
-                new System.Windows.Int32Rect(0, 0, newWidth, height),
-                compositeBytes, newWidth * 4, 0);
-
-            writeableBitmap.Freeze();
-            return writeableBitmap;
+            // 使用与原始ImageSource相同的方法创建BitmapSource
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, height);
         }
 
         /// <summary>
@@ -355,10 +354,6 @@ namespace PvfCode
         private ImageSource CreateVerticalComposite(byte[] originalBytes, int width, int height)
         {
             int newHeight = height * 2;
-
-            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
-                width, newHeight, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
-
             byte[] compositeBytes = new byte[width * newHeight * 4];
 
             for (int y = 0; y < height; y++)
@@ -383,12 +378,8 @@ namespace PvfCode
                 }
             }
 
-            writeableBitmap.WritePixels(
-                new System.Windows.Int32Rect(0, 0, width, newHeight),
-                compositeBytes, width * 4, 0);
-
-            writeableBitmap.Freeze();
-            return writeableBitmap;
+            // 使用与原始ImageSource相同的方法创建BitmapSource
+            return compositeBytes.ByteArrayToBitmapSource2(width, newHeight);
         }
 
         /// <summary>
@@ -398,10 +389,6 @@ namespace PvfCode
         {
             int newWidth = width * 2;
             int newHeight = height * 2;
-
-            var writeableBitmap = new System.Windows.Media.Imaging.WriteableBitmap(
-                newWidth, newHeight, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null);
-
             byte[] compositeBytes = new byte[newWidth * newHeight * 4];
 
             for (int y = 0; y < height; y++)
@@ -446,12 +433,8 @@ namespace PvfCode
                 }
             }
 
-            writeableBitmap.WritePixels(
-                new System.Windows.Int32Rect(0, 0, newWidth, newHeight),
-                compositeBytes, newWidth * 4, 0);
-
-            writeableBitmap.Freeze();
-            return writeableBitmap;
+            // 使用与原始ImageSource相同的方法创建BitmapSource
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, newHeight);
         }
 
         /// <summary>
