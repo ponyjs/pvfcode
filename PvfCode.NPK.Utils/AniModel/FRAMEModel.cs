@@ -324,15 +324,19 @@ namespace PvfCode
                     // 右边放水平翻转图 (镜像)
                     int dstIndexRight = (y * newWidth + (newWidth - 1 - x)) * 4;
 
-                    for (int c = 0; c < 4; c++)
-                    {
-                        compositeBytes[dstIndexLeft + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexRight + c] = originalBytes[srcIndex + c];
-                    }
+                    compositeBytes[dstIndexLeft] = originalBytes[srcIndex];
+                    compositeBytes[dstIndexLeft + 1] = originalBytes[srcIndex + 1];
+                    compositeBytes[dstIndexLeft + 2] = originalBytes[srcIndex + 2];
+                    compositeBytes[dstIndexLeft + 3] = originalBytes[srcIndex + 3];
+
+                    compositeBytes[dstIndexRight] = originalBytes[srcIndex];
+                    compositeBytes[dstIndexRight + 1] = originalBytes[srcIndex + 1];
+                    compositeBytes[dstIndexRight + 2] = originalBytes[srcIndex + 2];
+                    compositeBytes[dstIndexRight + 3] = originalBytes[srcIndex + 3];
                 }
             }
 
-            return CreateTransparentBitmapSource(compositeBytes, newWidth, height);
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, height);
         }
 
         /// <summary>
@@ -353,15 +357,19 @@ namespace PvfCode
                     // 下边放垂直翻转图 (镜像)
                     int dstIndexBottom = ((newHeight - 1 - y) * width + x) * 4;
 
-                    for (int c = 0; c < 4; c++)
-                    {
-                        compositeBytes[dstIndexTop + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexBottom + c] = originalBytes[srcIndex + c];
-                    }
+                    compositeBytes[dstIndexTop] = originalBytes[srcIndex];
+                    compositeBytes[dstIndexTop + 1] = originalBytes[srcIndex + 1];
+                    compositeBytes[dstIndexTop + 2] = originalBytes[srcIndex + 2];
+                    compositeBytes[dstIndexTop + 3] = originalBytes[srcIndex + 3];
+
+                    compositeBytes[dstIndexBottom] = originalBytes[srcIndex];
+                    compositeBytes[dstIndexBottom + 1] = originalBytes[srcIndex + 1];
+                    compositeBytes[dstIndexBottom + 2] = originalBytes[srcIndex + 2];
+                    compositeBytes[dstIndexBottom + 3] = originalBytes[srcIndex + 3];
                 }
             }
 
-            return CreateTransparentBitmapSource(compositeBytes, width, newHeight);
+            return compositeBytes.ByteArrayToBitmapSource2(width, newHeight);
         }
 
         /// <summary>
@@ -388,31 +396,34 @@ namespace PvfCode
                     // 右下: 水平+垂直翻转
                     int dstIndexBottomRight = ((newHeight - 1 - y) * newWidth + (newWidth - 1 - x)) * 4;
 
-                    for (int c = 0; c < 4; c++)
-                    {
-                        compositeBytes[dstIndexTopLeft + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexTopRight + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexBottomLeft + c] = originalBytes[srcIndex + c];
-                        compositeBytes[dstIndexBottomRight + c] = originalBytes[srcIndex + c];
-                    }
+                    byte b = originalBytes[srcIndex];
+                    byte g = originalBytes[srcIndex + 1];
+                    byte r = originalBytes[srcIndex + 2];
+                    byte a = originalBytes[srcIndex + 3];
+
+                    compositeBytes[dstIndexTopLeft] = b;
+                    compositeBytes[dstIndexTopLeft + 1] = g;
+                    compositeBytes[dstIndexTopLeft + 2] = r;
+                    compositeBytes[dstIndexTopLeft + 3] = a;
+
+                    compositeBytes[dstIndexTopRight] = b;
+                    compositeBytes[dstIndexTopRight + 1] = g;
+                    compositeBytes[dstIndexTopRight + 2] = r;
+                    compositeBytes[dstIndexTopRight + 3] = a;
+
+                    compositeBytes[dstIndexBottomLeft] = b;
+                    compositeBytes[dstIndexBottomLeft + 1] = g;
+                    compositeBytes[dstIndexBottomLeft + 2] = r;
+                    compositeBytes[dstIndexBottomLeft + 3] = a;
+
+                    compositeBytes[dstIndexBottomRight] = b;
+                    compositeBytes[dstIndexBottomRight + 1] = g;
+                    compositeBytes[dstIndexBottomRight + 2] = r;
+                    compositeBytes[dstIndexBottomRight + 3] = a;
                 }
             }
 
-            return CreateTransparentBitmapSource(compositeBytes, newWidth, newHeight);
-        }
-
-        /// <summary>
-        /// 创建支持透明的BitmapSource
-        /// </summary>
-        private static ImageSource CreateTransparentBitmapSource(byte[] bytes, int width, int height)
-        {
-            // 使用Bgra32格式，与原始ImageSource保持一致
-            var pixelFormat = System.Windows.Media.PixelFormats.Bgra32;
-            int stride = width * 4;
-            var bitmapSource = System.Windows.Media.Imaging.BitmapSource.Create(
-                width, height, 96, 96, pixelFormat, null, bytes, stride);
-            bitmapSource.Freeze();
-            return bitmapSource;
+            return compositeBytes.ByteArrayToBitmapSource2(newWidth, newHeight);
         }
 
         /// <summary>
