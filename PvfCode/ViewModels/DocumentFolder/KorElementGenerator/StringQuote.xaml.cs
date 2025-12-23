@@ -48,8 +48,18 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
 
         private readonly int Index;
         public string Key { get; set; }
-        public string Text { get; set; }
-        public int Count { get; set; }
+
+        public string Text
+        {
+            get { return GetProperty(() => Text); }
+            set { SetProperty(() => Text, value); }
+        }
+
+        public int Count
+        {
+            get { return GetProperty(() => Count); }
+            set { SetProperty(() => Count, value); }
+        }
 
         public bool IsLoading
         {
@@ -64,25 +74,51 @@ namespace PvfCode.ViewModels.DocumentFolder.KorElementGenerator
         }
 
         private readonly SourceType SourceType;
+        private bool _isInitialized = false;
 
         public StringQuoteViewModel(int index, string key, SourceType sourceType)
         {
             this.SourceType = sourceType;
-
             Index = index;
             Key = key;
 
-            if (SourceType == SourceType.StringView)
-            {
-                Count = AppCore.ViewModelBase.PVF.Strview.GetQuoteCount(index, key);
-            }
-            else
-            {
-                Count = AppCore.ViewModelBase.PVF.Strtable.GetQuoteCount(index);
-            }
-            //$"{Count}  个引用";
-            this.Text = string.Format(AppSetting.Instance.GetIlogger()?.GetStrNoReplace("StringQuote_ButtonTitle"), Count);
+            // 设置默认显示文本
+            this.Text = "...";
+            this.Count = 0;
             Root = new();
+        }
+
+        /// <summary>
+        /// 延迟初始化，在控件加载后调用
+        /// </summary>
+        [Command]
+        public async void Initialize()
+        {
+            if (_isInitialized) return;
+            _isInitialized = true;
+
+            try
+            {
+                // 在后台线程执行耗时操作
+                var count = await Task.Run(() =>
+                {
+                    if (SourceType == SourceType.StringView)
+                    {
+                        return AppCore.ViewModelBase.PVF.Strview.GetQuoteCount(Index, Key);
+                    }
+                    else
+                    {
+                        return AppCore.ViewModelBase.PVF.Strtable.GetQuoteCount(Index);
+                    }
+                });
+
+                this.Count = count;
+                this.Text = string.Format(AppSetting.Instance.GetIlogger()?.GetStrNoReplace("StringQuote_ButtonTitle"), Count);
+            }
+            catch (Exception)
+            {
+                this.Text = "?";
+            }
         }
 
         //提示框显示 加载被引用数据
