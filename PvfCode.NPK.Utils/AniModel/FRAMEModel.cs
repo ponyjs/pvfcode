@@ -332,7 +332,7 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(newWidth, height);
+            return CreateTransparentBitmapSource(compositeBytes, newWidth, height);
         }
 
         /// <summary>
@@ -361,7 +361,7 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(width, newHeight);
+            return CreateTransparentBitmapSource(compositeBytes, width, newHeight);
         }
 
         /// <summary>
@@ -398,7 +398,21 @@ namespace PvfCode
                 }
             }
 
-            return compositeBytes.ByteArrayToBitmapSource2(newWidth, newHeight);
+            return CreateTransparentBitmapSource(compositeBytes, newWidth, newHeight);
+        }
+
+        /// <summary>
+        /// 创建支持透明的BitmapSource (使用Pbgra32预乘Alpha格式)
+        /// </summary>
+        private static ImageSource CreateTransparentBitmapSource(byte[] bytes, int width, int height)
+        {
+            // 使用Pbgra32 (预乘Alpha) 格式以确保透明度正确显示
+            var pixelFormat = System.Windows.Media.PixelFormats.Pbgra32;
+            int stride = width * 4;
+            var bitmapSource = System.Windows.Media.Imaging.BitmapSource.Create(
+                width, height, 96, 96, pixelFormat, null, bytes, stride);
+            bitmapSource.Freeze();
+            return bitmapSource;
         }
 
         /// <summary>
