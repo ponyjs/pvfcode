@@ -47,33 +47,13 @@
                 ItemWidth="240">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 等级列表工具栏 -->
-                    <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
-                        <dxb:BarButtonItem
-                            Command="{Binding OnInsertLevelCommand}"
-                            CommandParameter="{Binding ElementName=win}"
-                            Content="{DynamicResource WorlddropTool_InsertLevel}"
-                            Glyph="{DynamicResource AddLayoutItem}" />
-                        <dxb:BarButtonItem
-                            Command="{Binding OnDeleteLevelCommand}"
-                            Content="{DynamicResource WorlddropTool_DeleteLevel}"
-                            Glyph="{DynamicResource Action_Delete}" />
-                        <dxb:BarItemSeparator />
-                        <dxb:BarButtonItem
-                            Command="{Binding OnCopyFromLevelCommand}"
-                            CommandParameter="{Binding ElementName=win}"
-                            Content="{DynamicResource WorlddropTool_CopyFromLevel}"
-                            Glyph="{DynamicResource CopyIcon}" />
-                    </dxb:ToolBarControl>
-
                     <!-- 等级列表 -->
                     <dxg:GridControl
-                        Grid.Row="1"
+                        Grid.Row="0"
                         ItemsSource="{Binding LevelList}"
                         SelectedItem="{Binding SelectedLevel, Mode=TwoWay}"
                         SelectionMode="Row">
@@ -104,24 +84,44 @@
                                 AllowEditing="True"
                                 EnableImmediatePosting="True"
                                 NavigationStyle="Row"
-                                ShowGroupPanel="False" />
+                                ShowGroupPanel="False">
+                                <dxb:BarManager.DXContextMenu>
+                                    <dxb:PopupMenu>
+                                        <dxb:PopupMenu.Items>
+                                            <dxb:BarButtonItem
+                                                Command="{Binding OnInsertLevelCommand}"
+                                                CommandParameter="{Binding ElementName=win}"
+                                                Content="{DynamicResource WorlddropTool_InsertLevel}"
+                                                Glyph="{DynamicResource AddLayoutItem}" />
+                                            <dxb:BarButtonItem
+                                                Command="{Binding OnDeleteLevelCommand}"
+                                                Content="{DynamicResource WorlddropTool_DeleteLevel}"
+                                                Glyph="{DynamicResource Action_Delete}" />
+                                            <dxb:BarItemSeparator />
+                                            <dxb:BarButtonItem
+                                                Command="{Binding OnCopyFromLevelCommand}"
+                                                CommandParameter="{Binding ElementName=win}"
+                                                Content="{DynamicResource WorlddropTool_CopyFromLevel}"
+                                                Glyph="{DynamicResource CopyIcon}" />
+                                        </dxb:PopupMenu.Items>
+                                    </dxb:PopupMenu>
+                                </dxb:BarManager.DXContextMenu>
+                            </dxg:TableView>
                         </dxg:GridControl.View>
                     </dxg:GridControl>
 
                     <!-- 等级统计 -->
                     <Border
-                        Grid.Row="2"
+                        Grid.Row="1"
                         Padding="8,6"
                         Background="{DynamicResource PanelBackground.Static}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock
                                 VerticalAlignment="Center"
-                                Foreground="{DynamicResource ForegroundBrush}"
                                 Text="{DynamicResource WorlddropTool_LevelCount}" />
                             <TextBlock
                                 VerticalAlignment="Center"
                                 FontWeight="SemiBold"
-                                Foreground="{DynamicResource AccentBrush}"
                                 Text="{Binding LevelCount}" />
                         </StackPanel>
                     </Border>
@@ -141,7 +141,6 @@
                         <TextBlock
                             VerticalAlignment="Center"
                             FontWeight="Bold"
-                            Foreground="{DynamicResource AccentBrush}"
                             Text="{Binding DataContext.SelectedLevel.Level, ElementName=win}" />
                     </StackPanel>
                 </dxdo:LayoutPanel.Caption>
@@ -154,22 +153,6 @@
 
                     <!-- 物品列表工具栏 -->
                     <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
-                        <dxb:BarButtonItem
-                            Command="{Binding OnAddItemCommand}"
-                            CommandParameter="{Binding ElementName=win}"
-                            Content="{DynamicResource WorlddropTool_AddItem}"
-                            Glyph="{DynamicResource AddLayoutItem}" />
-                        <dxb:BarButtonItem
-                            Command="{Binding OnBatchAddItemCommand}"
-                            CommandParameter="{Binding ElementName=win}"
-                            Content="{DynamicResource WorlddropTool_BatchAddItem}"
-                            Glyph="{DynamicResource CopyLayoutItem}" />
-                        <dxb:BarItemSeparator />
-                        <dxb:BarButtonItem
-                            Command="{Binding OnDeleteItemCommand}"
-                            Content="{DynamicResource WorlddropTool_DeleteItem}"
-                            Glyph="{DynamicResource Action_Delete}" />
-                        <dxb:BarItemSeparator />
                         <dxb:BarStaticItem Content="{DynamicResource WorlddropTool_BatchSetWeight}" />
                         <dxb:BarEditItem
                             EditValue="{Binding BatchWeightValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -245,6 +228,17 @@
                                     <dxb:PopupMenu>
                                         <dxb:PopupMenu.Items>
                                             <dxb:BarButtonItem
+                                                Command="{Binding OnAddItemCommand}"
+                                                CommandParameter="{Binding ElementName=win}"
+                                                Content="{DynamicResource WorlddropTool_AddItem}"
+                                                Glyph="{DynamicResource AddLayoutItem}" />
+                                            <dxb:BarButtonItem
+                                                Command="{Binding OnBatchAddItemCommand}"
+                                                CommandParameter="{Binding ElementName=win}"
+                                                Content="{DynamicResource WorlddropTool_BatchAddItem}"
+                                                Glyph="{DynamicResource CopyLayoutItem}" />
+                                            <dxb:BarItemSeparator />
+                                            <dxb:BarButtonItem
                                                 Command="{Binding OnDeleteItemCommand}"
                                                 Content="{DynamicResource WorlddropTool_DeleteItem}"
                                                 Glyph="{DynamicResource Action_Delete}"
@@ -264,12 +258,10 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock
                                 VerticalAlignment="Center"
-                                Foreground="{DynamicResource ForegroundBrush}"
                                 Text="{DynamicResource WorlddropTool_ItemCount}" />
                             <TextBlock
                                 VerticalAlignment="Center"
                                 FontWeight="SemiBold"
-                                Foreground="{DynamicResource AccentBrush}"
                                 Text="{Binding SelectedLevel.ItemCount}" />
                         </StackPanel>
                     </Border>
