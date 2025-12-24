@@ -385,6 +385,12 @@
                                             <dxb:PopupMenu.Items>
 
                                                 <dxb:BarButtonItem
+                                                    Command="{Binding OnBatchEditCommand}"
+                                                    CommandParameter="{Binding ElementName=win}"
+                                                    Content="{DynamicResource ViewIndependent_drop_GridData_ContextMenu_BatchEdit}"
+                                                    Glyph="{DynamicResource EditTableStyle}" />
+                                                <dxb:BarItemSeparator />
+                                                <dxb:BarButtonItem
                                                     Command="{Binding OnDeleteSelectedMonsterCommand}"
                                                     Content="{DynamicResource ViewIndependent_drop_GridData_ContextMenu_RemoveSelected}"
                                                     Glyph="{DynamicResource Action_Delete}"

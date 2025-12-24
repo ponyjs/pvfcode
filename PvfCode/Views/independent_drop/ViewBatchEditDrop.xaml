@@ -1,0 +1,353 @@
+<dx:ThemedWindow
+    x:Class="PvfCode.Views.independent_drop.ViewBatchEditDrop"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:enums="clr-namespace:PvfCode.ViewModels.independent_drop.Enums"
+    xmlns:system="clr-namespace:System;assembly=mscorlib"
+    Name="win"
+    Title="{DynamicResource ViewBatchEditDrop_Title}"
+    Width="420"
+    Height="520"
+    ResizeMode="NoResize"
+    WindowStartupLocation="CenterOwner">
+    <!-- 批量修改独立掉落 -->
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 选中数量提示 -->
+        <TextBlock Margin="0,0,0,10" FontSize="14">
+            <Run Text="{DynamicResource ViewBatchEditDrop_SelectedCount}" />
+            <Run Text="{Binding SelectedCount, Mode=OneWay}" />
+            <Run Text="{DynamicResource ViewBatchEditDrop_Records}" />
+        </TextBlock>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- 掉落类型 -->
+                <Grid Margin="0,5,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        Content="{DynamicResource ViewBatchEditDrop_DropType}"
+                        IsChecked="{Binding DropTypeEnabled, Mode=TwoWay}"
+                        IsEnabled="{Binding DropTypeCanEdit}"
+                        ToolTip="{DynamicResource ViewBatchEditDrop_DropType_DisabledTip}" />
+                    <dxe:ComboBoxEdit
+                        Grid.Column="2"
+                        EditValue="{Binding DropTypeValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        IsEnabled="{Binding DropTypeEnabled}"
+                        IsTextEditable="False"
+                        ItemsSource="{dxe:EnumItemsSource EnumType={x:Type enums:DropType}}" />
+                </Grid>
+
+                <!-- 职业限制 -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        Content="{DynamicResource ViewBatchEditDrop_CharacType}"
+                        IsChecked="{Binding CharacTypeEnabled, Mode=TwoWay}" />
+                    <dxe:ComboBoxEdit
+                        Grid.Column="2"
+                        DisplayMember="Value"
+                        EditValue="{Binding CharacTypeValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        IsEnabled="{Binding CharacTypeEnabled}"
+                        IsTextEditable="False"
+                        ItemsSource="{Binding CharacTypeDic, Mode=OneWay}"
+                        ValueMember="Key" />
+                </Grid>
+
+                <!-- 等级范围 -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        Content="{DynamicResource ViewBatchEditDrop_LevelRange}"
+                        IsChecked="{Binding LevelRangeEnabled, Mode=TwoWay}" />
+                    <dxe:TextEdit
+                        Grid.Column="2"
+                        HorizontalContentAlignment="Center"
+                        EditValue="{Binding LevelMinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        EditValueType="{x:Type system:Int32}"
+                        IsEnabled="{Binding LevelRangeEnabled}" />
+                    <TextBlock
+                        Grid.Column="3"
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        Text="—" />
+                    <dxe:TextEdit
+                        Grid.Column="4"
+                        HorizontalContentAlignment="Center"
+                        EditValue="{Binding LevelMaxValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        EditValueType="{x:Type system:Int32}"
+                        IsEnabled="{Binding LevelRangeEnabled}" />
+                </Grid>
+
+                <!-- 掉落概率分组 -->
+                <GroupBox Margin="0,10,0,0" Header="{DynamicResource ViewBatchEditDrop_DropRate}">
+                    <StackPanel>
+                        <!-- 普通 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropRate1}"
+                                IsChecked="{Binding DropRate1Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropRate1Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Single}"
+                                IsEnabled="{Binding DropRate1Enabled}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="%" />
+                        </Grid>
+                        <!-- 冒险 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropRate2}"
+                                IsChecked="{Binding DropRate2Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropRate2Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Single}"
+                                IsEnabled="{Binding DropRate2Enabled}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="%" />
+                        </Grid>
+                        <!-- 王者 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropRate3}"
+                                IsChecked="{Binding DropRate3Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropRate3Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Single}"
+                                IsEnabled="{Binding DropRate3Enabled}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="%" />
+                        </Grid>
+                        <!-- 地狱 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropRate4}"
+                                IsChecked="{Binding DropRate4Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropRate4Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Single}"
+                                IsEnabled="{Binding DropRate4Enabled}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="%" />
+                        </Grid>
+                        <!-- 英雄 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropRate5}"
+                                IsChecked="{Binding DropRate5Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropRate5Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Single}"
+                                IsEnabled="{Binding DropRate5Enabled}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="%" />
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- 掉落数量分组 -->
+                <GroupBox Margin="0,10,0,0" Header="{DynamicResource ViewBatchEditDrop_DropNumber}">
+                    <StackPanel>
+                        <!-- 数量1 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropNumber1}"
+                                IsChecked="{Binding DropNumber1Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropNumber1Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Int32}"
+                                IsEnabled="{Binding DropNumber1Enabled}" />
+                        </Grid>
+                        <!-- 数量2 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropNumber2}"
+                                IsChecked="{Binding DropNumber2Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropNumber2Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Int32}"
+                                IsEnabled="{Binding DropNumber2Enabled}" />
+                        </Grid>
+                        <!-- 数量3 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropNumber3}"
+                                IsChecked="{Binding DropNumber3Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropNumber3Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Int32}"
+                                IsEnabled="{Binding DropNumber3Enabled}" />
+                        </Grid>
+                        <!-- 数量4 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropNumber4}"
+                                IsChecked="{Binding DropNumber4Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropNumber4Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Int32}"
+                                IsEnabled="{Binding DropNumber4Enabled}" />
+                        </Grid>
+                        <!-- 数量5/最大 -->
+                        <Grid Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource ViewBatchEditDrop_DropNumber5}"
+                                IsChecked="{Binding DropNumber5Enabled, Mode=TwoWay}" />
+                            <dxe:TextEdit
+                                Grid.Column="2"
+                                HorizontalContentAlignment="Center"
+                                EditValue="{Binding DropNumber5Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                EditValueType="{x:Type system:Int32}"
+                                IsEnabled="{Binding DropNumber5Enabled}" />
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 底部按钮 -->
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,10,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                Width="80"
+                Height="28"
+                Command="{Binding OnApplyCommand}"
+                CommandParameter="{Binding ElementName=win}"
+                Content="{DynamicResource common_OK}"
+                Cursor="Hand" />
+            <Button
+                Width="80"
+                Height="28"
+                Margin="10,0,0,0"
+                Command="{Binding OnCancelCommand}"
+                CommandParameter="{Binding ElementName=win}"
+                Content="{DynamicResource common_Cancel}"
+                Cursor="Hand" />
+        </StackPanel>
+    </Grid>
+</dx:ThemedWindow>
