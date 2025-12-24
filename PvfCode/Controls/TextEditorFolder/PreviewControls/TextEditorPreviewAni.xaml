@@ -55,7 +55,7 @@
         </Grid>
         <Grid Grid.Row="1" Background="Gray">
 
-            <Canvas Grid.Row="1"
+            <Canvas
                 MaxWidth="100"
                 MaxHeight="100"
                 HorizontalAlignment="Left"
@@ -67,18 +67,15 @@
                     Stretch="Fill"
                     Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
             </Canvas>
-            <Canvas Grid.Row="1"
+            <Canvas
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
                 Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
                 <Image Source="{Binding TextEditorPreviewViewModelBase.Item.ImageSource, Mode=OneWay}"
                     Stretch="Fill"
                     Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
-                <!--<Canvas.Background>
-                <ImageBrush ImageSource="{Binding Item.Sprite.ImageSource, Mode=OneWay}" Stretch="Fill" />
-            </Canvas.Background>-->
             </Canvas>
-            <ProgressBar Grid.Row="1"
+            <ProgressBar
                 Height="24"
                 BorderBrush="{x:Null}"
                 BorderThickness="0"
@@ -86,6 +83,27 @@
                 IsIndeterminate="True"
                 Style="{StaticResource ProgressVs}"
                 Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+
+            <!-- 底部按钮栏 -->
+            <Border
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Stretch"
+                Background="{DynamicResource PreviewAniUiToolBarBackBrush}"
+                BorderBrush="{DynamicResource WindowBackColor}"
+                BorderThickness="0,1,0,0">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button Margin="4"
+                        Padding="8,4"
+                        Command="{Binding TextEditorPreviewViewModelBase.OnShowImagePathCommand}"
+                        Content="{DynamicResource TextEditorPreviewAni_ShowImagePath}" />
+                    <Button Margin="4"
+                        Padding="8,4"
+                        Command="{Binding TextEditorPreviewViewModelBase.OnExtractImageCommand}"
+                        Content="{DynamicResource TextEditorPreviewAni_ExtractImage}" />
+                </StackPanel>
+            </Border>
         </Grid>
 
         <Thumb Grid.RowSpan="2"

@@ -5,6 +5,9 @@ using System.Threading;
 using Nito.AsyncEx;
 using DevExpress.Mvvm.DataAnnotations;
 using PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani;
+using System.Windows;
+using System.IO;
+using Microsoft.Win32;
 
 namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
 {
@@ -182,6 +185,70 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
             //    WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner
             //};
             //win.Show();
+        }
+
+        /// <summary>
+        /// 显示贴图路径
+        /// </summary>
+        [Command]
+        public void OnShowImagePath()
+        {
+            if (Item == null || Item.Image == null || string.IsNullOrEmpty(Item.Image.Img))
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            string path = Item.Image.ImgFullPath;
+            Clipboard.SetText(path);
+            AppCore.Logger.Success(string.Format(
+                AppSetting.Instance.GetIlogger()?.GetStr("mess_ImagePathCopied") ?? "贴图路径已复制：{0}",
+                path));
+        }
+
+        /// <summary>
+        /// 提取贴图
+        /// </summary>
+        [Command]
+        public void OnExtractImage()
+        {
+            if (Item == null || Item.Image == null || Item.Image.ImgFile == null)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            var imgFile = Item.Image.ImgFile;
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = "PNG Image|*.png",
+                FileName = $"{Path.GetFileNameWithoutExtension(Item.Image.Img)}_{Item.Image.Index}.png"
+            };
+
+            if (saveDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(
+                        imgFile.GetImageSouce() as System.Windows.Media.Imaging.BitmapSource));
+
+                    using (var stream = System.IO.File.Create(saveDialog.FileName))
+                    {
+                        encoder.Save(stream);
+                    }
+
+                    AppCore.Logger.Success(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_ImageExtractSuccess") ?? "贴图已保存：{0}",
+                        saveDialog.FileName));
+                }
+                catch (Exception ex)
+                {
+                    AppCore.Logger.Error(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_ImageExtractFailed") ?? "贴图保存失败：{0}",
+                        ex.Message));
+                }
+            }
         }
 
         public override void Dispose()

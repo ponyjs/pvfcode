@@ -1,5 +1,6 @@
 using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
+using Microsoft.Win32;
 using Nito.AsyncEx;
 using PvfCode.Services.PreviewPvfFileFolder;
 using PvfCode.Services.PvfParsingNew;
@@ -821,6 +822,374 @@ namespace PvfCode.ViewModels.Preview
             {
                 // 忽略取消错误
             }
+        }
+
+        /// <summary>
+        /// 安全地设置剪贴板文本（带重试机制）
+        /// </summary>
+        private bool TrySetClipboardText(string text)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                try
+                {
+                    Clipboard.SetText(text);
+                    return true;
+                }
+                catch (System.Runtime.InteropServices.COMException)
+                {
+                    System.Threading.Thread.Sleep(10);
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 显示贴图路径
+        /// </summary>
+        [Command]
+        public void OnShowImagePath()
+        {
+            if (_isAlsFile)
+            {
+                // ALS模式：输出所有子ANI的贴图路径和帧范围
+                ShowAlsImagePaths();
+            }
+            else
+            {
+                // 普通ANI模式：输出所有帧的贴图路径
+                ShowAniImagePaths();
+            }
+        }
+
+        /// <summary>
+        /// 显示普通ANI所有帧的贴图路径
+        /// </summary>
+        private void ShowAniImagePaths()
+        {
+            if (_aniData?.AniFileData?.Items == null || _aniData.AniFileData.Items.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 收集所有唯一的IMG路径
+            var imgPathSet = new HashSet<string>();
+            foreach (var frame in _aniData.AniFileData.Items)
+            {
+                if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                {
+                    imgPathSet.Add(frame.Image.ImgFullPath);
+                }
+            }
+
+            if (imgPathSet.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 如果只有一个IMG，直接复制路径
+            if (imgPathSet.Count == 1)
+            {
+                string path = imgPathSet.First();
+                if (TrySetClipboardText(path))
+                {
+                    AppCore.Logger.Success(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_ImagePathCopied") ?? "贴图路径已复制：{0}",
+                        path));
+                }
+                else
+                {
+                    AppCore.ShowMsg("剪贴板被占用，请重试");
+                }
+            }
+            else
+            {
+                // 多个IMG，逐行输出
+                string result = string.Join(Environment.NewLine, imgPathSet);
+                if (TrySetClipboardText(result))
+                {
+                    AppCore.Logger.Success(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_MultiImagePathsCopied") ?? "已复制 {0} 个贴图路径",
+                        imgPathSet.Count));
+                }
+                else
+                {
+                    AppCore.ShowMsg("剪贴板被占用，请重试");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 显示ALS所有子ANI的贴图路径
+        /// </summary>
+        private void ShowAlsImagePaths()
+        {
+            // ALS模式下，至少要有父动画数据
+            if (_aniData?.AniFileData?.Items == null || _aniData.AniFileData.Items.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 收集所有唯一的贴图路径
+            var allImgPaths = new HashSet<string>();
+
+            // 添加父动画的贴图路径
+            foreach (var frame in _aniData.AniFileData.Items)
+            {
+                if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                {
+                    allImgPaths.Add(frame.Image.ImgFullPath);
+                }
+            }
+
+            // 添加已加载的子动画层的贴图路径
+            if (_layerAnimations != null && _layerAnimations.Count > 0)
+            {
+                foreach (var kvp in _layerAnimations)
+                {
+                    var aniGroup = kvp.Value;
+
+                    if (aniGroup?.AniFileData?.Items == null || aniGroup.AniFileData.Items.Count == 0)
+                        continue;
+
+                    foreach (var frame in aniGroup.AniFileData.Items)
+                    {
+                        if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                        {
+                            allImgPaths.Add(frame.Image.ImgFullPath);
+                        }
+                    }
+                }
+            }
+
+            if (allImgPaths.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            string result = string.Join(Environment.NewLine, allImgPaths);
+            if (TrySetClipboardText(result))
+            {
+                AppCore.Logger.Success(string.Format(
+                    AppSetting.Instance.GetIlogger()?.GetStr("mess_AlsImagePathsCopied") ?? "已复制 {0} 个动画层的贴图路径",
+                    allImgPaths.Count));
+            }
+            else
+            {
+                AppCore.ShowMsg("剪贴板被占用，请重试");
+            }
+        }
+
+        /// <summary>
+        /// 提取贴图
+        /// </summary>
+        [Command]
+        public void OnExtractImage()
+        {
+            if (_isAlsFile)
+            {
+                // ALS模式：提取所有子ANI的贴图并合并为NPK
+                ExtractAlsToNpk();
+            }
+            else
+            {
+                // 普通ANI模式：提取所有贴图并合并为NPK
+                ExtractAniToNpk();
+            }
+        }
+
+        /// <summary>
+        /// 提取普通ANI的所有贴图到NPK
+        /// </summary>
+        private void ExtractAniToNpk()
+        {
+            if (_aniData?.AniFileData?.Items == null || _aniData.AniFileData.Items.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 收集所有唯一的IMG路径
+            var imgPaths = new HashSet<string>();
+            foreach (var frame in _aniData.AniFileData.Items)
+            {
+                if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                {
+                    imgPaths.Add(frame.Image.ImgFullPath);
+                }
+            }
+
+            if (imgPaths.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 获取NPK文件名（使用ANI文件名）
+            string npkFileName = Path.GetFileNameWithoutExtension(this.File.FileName) + ".npk";
+
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = "NPK File|*.npk",
+                FileName = npkFileName
+            };
+
+            if (saveDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    var imagePackList = CollectImagePacks(imgPaths);
+                    if (imagePackList.Count == 0)
+                    {
+                        AppCore.ShowMsg("没有找到可提取的贴图");
+                        return;
+                    }
+
+                    NPK.Utils.NpkCoder.Save(saveDialog.FileName, imagePackList);
+
+                    AppCore.Logger.Success(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_NpkExtractSuccess") ?? "NPK已保存：{0}（包含{1}个IMG）",
+                        saveDialog.FileName, imagePackList.Count));
+                }
+                catch (Exception ex)
+                {
+                    AppCore.Logger.Error(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_NpkExtractFailed") ?? "NPK保存失败：{0}",
+                        ex.Message));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 提取ALS的所有贴图到NPK
+        /// </summary>
+        private void ExtractAlsToNpk()
+        {
+            if (_layerAnimations == null || _layerAnimations.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 收集所有唯一的IMG路径（包括父动画和所有子动画）
+            var imgPaths = new HashSet<string>();
+
+            // 收集父动画的贴图
+            if (_aniData?.AniFileData?.Items != null)
+            {
+                foreach (var frame in _aniData.AniFileData.Items)
+                {
+                    if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                    {
+                        imgPaths.Add(frame.Image.ImgFullPath);
+                    }
+                }
+            }
+
+            // 收集所有子动画的贴图
+            foreach (var kvp in _layerAnimations)
+            {
+                var aniGroup = kvp.Value;
+                if (aniGroup?.AniFileData?.Items == null)
+                    continue;
+
+                foreach (var frame in aniGroup.AniFileData.Items)
+                {
+                    if (frame?.Image != null && !string.IsNullOrEmpty(frame.Image.ImgFullPath))
+                    {
+                        imgPaths.Add(frame.Image.ImgFullPath);
+                    }
+                }
+            }
+
+            if (imgPaths.Count == 0)
+            {
+                AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_NoImageData") ?? "没有贴图数据");
+                return;
+            }
+
+            // 获取NPK文件名（使用ALS文件名）
+            string npkFileName = Path.GetFileNameWithoutExtension(this.File.FileName) + ".npk";
+
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = "NPK File|*.npk",
+                FileName = npkFileName
+            };
+
+            if (saveDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    var imagePackList = CollectImagePacks(imgPaths);
+                    if (imagePackList.Count == 0)
+                    {
+                        AppCore.ShowMsg("没有找到可提取的贴图");
+                        return;
+                    }
+
+                    NPK.Utils.NpkCoder.Save(saveDialog.FileName, imagePackList);
+
+                    AppCore.Logger.Success(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_NpkExtractSuccess") ?? "NPK已保存：{0}（包含{1}个IMG）",
+                        saveDialog.FileName, imagePackList.Count));
+                }
+                catch (Exception ex)
+                {
+                    AppCore.Logger.Error(string.Format(
+                        AppSetting.Instance.GetIlogger()?.GetStr("mess_NpkExtractFailed") ?? "NPK保存失败：{0}",
+                        ex.Message));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 收集ImagePack列表
+        /// </summary>
+        private List<NPK.Utils.Models.ImagePack> CollectImagePacks(HashSet<string> imgPaths)
+        {
+            var result = new List<NPK.Utils.Models.ImagePack>();
+            var npkCache = new Dictionary<string, List<NPK.Utils.Models.ImagePack>>();
+
+            foreach (var imgPath in imgPaths)
+            {
+                if (!ImagePack2Service.Instance.NpkImgDIC.TryGetValue(imgPath, out var utImgFile))
+                    continue;
+
+                string npkFilePath = ImagePack2Service.Instance.GetNpkFilePath(utImgFile);
+                if (string.IsNullOrEmpty(npkFilePath) || !System.IO.File.Exists(npkFilePath))
+                    continue;
+
+                // 使用缓存避免重复读取同一个NPK文件
+                if (!npkCache.TryGetValue(npkFilePath, out var packList))
+                {
+                    try
+                    {
+                        packList = NPK.Utils.NpkCoder.ReadNpk(npkFilePath);
+                        npkCache[npkFilePath] = packList;
+                    }
+                    catch
+                    {
+                        continue;
+                    }
+                }
+
+                if (packList == null)
+                    continue;
+
+                // 查找对应的ImagePack
+                var imagePack = packList.FirstOrDefault(p => p.Path == imgPath);
+                if (imagePack != null && !result.Any(r => r.Path == imagePack.Path))
+                {
+                    result.Add(imagePack);
+                }
+            }
+
+            return result;
         }
 
         /// <summary>
