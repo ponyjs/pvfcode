@@ -43,10 +43,6 @@
                 <dxb:BarCheckItem Content="{DynamicResource TextEditorPreviewAni_RealCoordinate}"
                     Glyph="{DynamicResource Location}"
                     IsChecked="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <!--  详情  -->
-                <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnOpenPreviewAniWindowCommand}"
-                    Content="{DynamicResource TextEditorPreviewAni_Detail}"
-                    ToolTip="{DynamicResource TextEditorPreviewAni_Detail_ToolTip}" />
                 <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnRefreshCommand}"
                     CommandParameter="{Binding Document.Text}"
                     Content="{DynamicResource TextEditorPreviewAni_Refresh}"

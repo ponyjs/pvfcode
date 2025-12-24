@@ -16,15 +16,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
     /// </summary>
     public class TextEditorPreviewViewModelAni : TextEditorPreviewViewModelBase
     {
-        /// <summary>
-        /// 替换特殊字符
-        /// </summary>
-        public bool ReplaceSpecialCharacters
-        {
-            get { return GetProperty(() => ReplaceSpecialCharacters); }
-            set { SetProperty(() => ReplaceSpecialCharacters, value); }
-        }
-
         public FRAMEModel Item
         {
             get { return GetProperty(() => Item); }
@@ -54,7 +45,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
             try
             {
                 if (AppSetting.Instance.EditConfig.ShowAniPreviewPanel)
-
                     ReadNpk(fileText);
             }
             catch (Exception ex)
@@ -79,15 +69,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
                 return;
             }
             LoadToken();
-
-            //这里保留不要删除
-            //List<string> imgPaths = aniResult.Data.Select(it => "sprite/" +
-            //    it.Icon.ToLower().Replace("%04d", "0001")
-            //      //.Replace("%02d%02", "0001")
-            //      .Replace("%02d%02d", "0001")
-
-            //    ).ToList();
-
             IsLoading = false;
         }
 
@@ -108,7 +89,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
                         await Task.Delay(10);
                     }
 
-                    //TokenSource.Dispose();
                     TokenSource = new CancellationTokenSource();
                     await Task.Run(() => XL(), TokenSource.Token);
                 }
@@ -149,7 +129,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
                                 }
                                 else if (item.DELAY > 5000)
                                 {
-                                    //为避免一直等待 大于10秒的延迟修改为10秒
                                     await Task.Delay(5000);
                                 }
                                 else
@@ -160,31 +139,12 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
                         }
                     }
                 }
-                //AppCore.Logger.Error("结束");
             }
             catch (Exception ex)
             {
                 AppCore.Logger.ErrorUploadDialog(ex, "TextEditorPreviewViewModelAni.XL");
             }
             Over = true;
-        }
-
-        /// <summary>
-        /// 打开ani预览详情窗口
-        /// </summary>
-        [Command]
-        public void OnOpenPreviewAniWindow()
-        {
-            //if (AniList == null || AniList.Count == 0)
-            //{
-            //    AppCore.ShowMsg("没有帧"); return;
-            //}
-            //WindowPreviewAni win = new WindowPreviewAni(this.AniList.ToArray())
-            //{
-            //    Owner = App.Current.MainWindow,
-            //    WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner
-            //};
-            //win.Show();
         }
 
         /// <summary>
@@ -268,7 +228,6 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
             LoadData(fileText);
         }
 
-        //这里没有生效！
         public override void Uninstall()
         {
             TokenSource?.Cancel();

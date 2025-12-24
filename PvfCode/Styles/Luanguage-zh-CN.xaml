@@ -518,8 +518,6 @@
     <sys:String x:Key="TextEditorPreviewAni_ShowImagePath_ToolTip">复制当前帧贴图路径到剪贴板</sys:String>
     <sys:String x:Key="TextEditorPreviewAni_ExtractImage">提取贴图</sys:String>
     <sys:String x:Key="TextEditorPreviewAni_ExtractImage_ToolTip">将当前帧贴图保存为PNG文件</sys:String>
-    <sys:String x:Key="TextEditorPreviewAni_Detail">详情...</sys:String>
-    <sys:String x:Key="TextEditorPreviewAni_Detail_ToolTip">暂不可用(NPK编辑器规划中...)</sys:String>
     <sys:String x:Key="TextEditorPreviewAni_Refresh">刷新</sys:String>
     <sys:String x:Key="mess_NoImageData">没有贴图数据</sys:String>
     <sys:String x:Key="mess_ImagePathCopied">贴图路径已复制：{0}</sys:String>
