@@ -289,7 +289,8 @@ namespace PvfCode
 
                             var item = new PvfFile(fileNameChecksum, fileNameBytes, dataLen, checksum, offset);
 
-                            if (item.FileName.Split(new[] { '\\', '/' }, options: StringSplitOptions.RemoveEmptyEntries)[0].Contains("506807329_"))
+                            var fileNameParts = item.FileName.Split(new[] { '\\', '/' }, options: StringSplitOptions.RemoveEmptyEntries);
+                            if (fileNameParts.Length > 0 && fileNameParts[0].Contains("506807329_"))
                             {
                                 number++;
                                 continue;
