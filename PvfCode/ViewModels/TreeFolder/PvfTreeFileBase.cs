@@ -25,6 +25,11 @@ namespace PvfCode
         private ViewModels.Preview.FilePreviewData_Ani _alsPreviewDataCache;
 
         /// <summary>
+        /// OBJ预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Obj _objPreviewDataCache;
+
+        /// <summary>
         /// 构造函数
         /// </summary>
         /// <param name="fullPath"></param>
@@ -256,6 +261,15 @@ namespace PvfCode
                         }
                         return _alsPreviewDataCache;
                     }
+                    // OBJ文件（被动对象脚本）预览：解析并播放引用的ANI
+                    if (this.File.FileType == PvfFileType.obj)
+                    {
+                        if (_objPreviewDataCache == null)
+                        {
+                            _objPreviewDataCache = new ViewModels.Preview.FilePreviewData_Obj(this.Pvf, this.File, this.Image);
+                        }
+                        return _objPreviewDataCache;
+                    }
                     return FilePreviewDataBase.Create(this.Pvf, this.File, this.Image);
                 }
                 return null;
@@ -285,6 +299,9 @@ namespace PvfCode
                             return true;
 
                         case PvfFileType.als:
+                            return true;
+
+                        case PvfFileType.obj:
                             return true;
 
                         default:

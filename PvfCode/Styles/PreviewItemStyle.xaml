@@ -2552,9 +2552,226 @@
     </DataTemplate>
     <!--#endregion ANI动画预览-->
 
+    <!--#region OBJ被动对象预览-->
+    <DataTemplate x:Key="ObjPreviewTemplate">
+        <Border
+            MinWidth="280"
+            Background="#E6181818"
+            BorderBrush="#FF444444"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12">
+            <dxmvvm:Interaction.Behaviors>
+                <dxmvvm:EventToCommand Command="{Binding LoadDataCommand}" Event="Loaded" />
+                <dxmvvm:EventToCommand Command="{Binding StopPlayCommand}" Event="Unloaded" />
+            </dxmvvm:Interaction.Behaviors>
+            <StackPanel>
+                <!-- 头部区域：图标 + 标题 + 路径 -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- OBJ 图标 -->
+                    <Border
+                        Grid.Column="0"
+                        Width="36"
+                        Height="36"
+                        Margin="0,0,10,0"
+                        Background="#FF2D5A8A"
+                        CornerRadius="6">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            Text="OBJ" />
+                    </Border>
+                    <!-- 标题和路径 -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="#FFEEEEEE"
+                            Text="{Binding ObjectName}"
+                            TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ObjectName}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ObjectName}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            FontSize="11"
+                            Foreground="#FF777777"
+                            Text="{Binding File.FileName}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip="{Binding File.FileName}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 分隔线 -->
+                <Border
+                    Height="1"
+                    Margin="0,0,0,10"
+                    Background="#FF333333" />
+
+                <!-- 加载中提示 -->
+                <StackPanel
+                    Margin="0,20"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}">
+                    <ProgressBar
+                        Width="120"
+                        Height="3"
+                        IsIndeterminate="True" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Foreground="#FF999999"
+                        Text="正在解析 OBJ 文件..." />
+                </StackPanel>
+
+                <!-- 错误/提示信息 -->
+                <Border
+                    Margin="0,0,0,10"
+                    Padding="10,8"
+                    Background="#33FF6666"
+                    CornerRadius="4">
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="#FFFF8888"
+                        Text="{Binding Message}"
+                        TextWrapping="Wrap" />
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Message}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Message}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+
+                <!-- 动画预览区域 -->
+                <Border
+                    Width="{Binding PreviewWidth}"
+                    Height="{Binding PreviewHeight}"
+                    Background="#E6222222"
+                    BorderBrush="#FF666666"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}}">
+                    <Grid>
+                        <!-- 动画帧显示 -->
+                        <Canvas
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top">
+                            <Canvas.RenderTransform>
+                                <TranslateTransform X="{Binding CanvasOffsetX}" Y="{Binding CanvasOffsetY}" />
+                            </Canvas.RenderTransform>
+                            <!-- 基础动画帧 (basic motion) -->
+                            <Image
+                                Canvas.Left="{Binding CurrentFrame.ActualX}"
+                                Canvas.Top="{Binding CurrentFrame.ActualY}"
+                                Opacity="{Binding CurrentFrame.RGBA, Converter={StaticResource ConverterRGBAOpacity}}"
+                                RenderTransformOrigin="0.5,0.5"
+                                Source="{Binding CurrentFrame.CompositeImageSource}">
+                                <Image.RenderTransform>
+                                    <ScaleTransform
+                                        ScaleX="{Binding CurrentFrame.IMAGE_RATE.ScaleX, Converter={StaticResource ConverterImageRate}}"
+                                        ScaleY="{Binding CurrentFrame.IMAGE_RATE.ScaleY, Converter={StaticResource ConverterImageRate}}" />
+                                </Image.RenderTransform>
+                            </Image>
+                            <!-- 叠加层动画帧 (etc motion) -->
+                            <ItemsControl ItemsSource="{Binding CurrentLayerFrames}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Canvas.Left" Value="{Binding ActualX}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding ActualY}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Image
+                                            Opacity="{Binding RGBA, Converter={StaticResource ConverterRGBAOpacity}}"
+                                            RenderTransformOrigin="0.5,0.5"
+                                            Source="{Binding CompositeImageSource}">
+                                            <Image.RenderTransform>
+                                                <ScaleTransform
+                                                    ScaleX="{Binding IMAGE_RATE.ScaleX, Converter={StaticResource ConverterImageRate}}"
+                                                    ScaleY="{Binding IMAGE_RATE.ScaleY, Converter={StaticResource ConverterImageRate}}" />
+                                            </Image.RenderTransform>
+                                        </Image>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Canvas>
+
+                        <!-- 帧信息显示 -->
+                        <TextBlock
+                            Margin="5"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            FontSize="11"
+                            Foreground="#FFCCCCCC"
+                            Text="{Binding FrameInfo}" />
+                    </Grid>
+                </Border>
+
+                <!-- ANI 路径列表 -->
+                <Expander
+                    Margin="0,8,0,0"
+                    Header="动画文件列表"
+                    IsExpanded="False"
+                    Foreground="#FF999999"
+                    Visibility="{Binding IsLoaded, Converter={StaticResource ConvertBoolenToVisibility}}">
+                    <ItemsControl
+                        Margin="0,4,0,0"
+                        ItemsSource="{Binding AniPaths}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Margin="0,2"
+                                    FontSize="10"
+                                    Foreground="#FF888888"
+                                    Text="{Binding}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+    <!--#endregion OBJ被动对象预览-->
+
     <preview:PvfFilePreviewContentTemplateSelector
         x:Key="PvfFilePreviewContentTemplateSelector"
         AniPreview="{StaticResource AniPreviewTemplate}"
+        ObjPreview="{StaticResource ObjPreviewTemplate}"
         Equipment="{StaticResource Preview_DataTemplate_EQU_armor}"
         NpcShop="{StaticResource NpcShopPreviewPanel}"
         StackableDefaultTemplate="{StaticResource StkablePreviewDefault}"

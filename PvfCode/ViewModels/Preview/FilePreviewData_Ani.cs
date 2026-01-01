@@ -27,6 +27,7 @@ namespace PvfCode.ViewModels.Preview
         private CancellationTokenSource _tokenSource;
         private readonly AsyncLock _mutex = new AsyncLock();
         private bool _isDisposed = false;
+        private readonly IReadOnlyList<int> _imgPathFormatArgs;
 
         /// <summary>
         /// 是否为ALS文件（动画层脚本）
@@ -165,10 +166,11 @@ namespace PvfCode.ViewModels.Preview
             set { SetProperty(() => FrameInfo, value); }
         }
 
-        public FilePreviewData_Ani(PvfGroup pvf, PvfFile file, ImageSource imageSource = null, bool isAlsFile = false)
+        public FilePreviewData_Ani(PvfGroup pvf, PvfFile file, ImageSource imageSource = null, bool isAlsFile = false, IReadOnlyList<int> imgPathFormatArgs = null)
             : base(pvf, file, imageSource)
         {
             _isAlsFile = isAlsFile;
+            _imgPathFormatArgs = imgPathFormatArgs;
             _tokenSource = new CancellationTokenSource();
             Message = "";
             PreviewWidth = 200;  // 默认值
@@ -238,7 +240,7 @@ namespace PvfCode.ViewModels.Preview
         {
             _aniData = new AniFileGroup();
 
-            bool success = await Task.Run(() => _aniData.LoadData(this.File));
+            bool success = await Task.Run(() => _aniData.LoadData(this.File, imgPathFormatArgs: _imgPathFormatArgs));
 
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null || _aniData.AniFileData.Items.Count == 0)
             {
@@ -259,6 +261,25 @@ namespace PvfCode.ViewModels.Preview
 
             IsLoaded = true;
             IsLoading = false;
+
+            // 先显示第一帧，避免首次打开时播放线程尚未跑起来导致画面为空
+            try
+            {
+                var first = _aniData.AniFileData.Items.FirstOrDefault();
+                if (first != null)
+                {
+                    Application.Current?.Dispatcher?.Invoke(() =>
+                    {
+                        CurrentLayerFrames = null;
+                        CurrentFrame = first;
+                        CurrentFrameIndex = 1;
+                        FrameInfo = $"1/{FrameCount}";
+                    });
+                }
+            }
+            catch
+            {
+            }
 
             // 加载完成后自动开始播放
             await StartPlayAsync();
@@ -324,7 +345,7 @@ namespace PvfCode.ViewModels.Preview
             }
 
             _aniData = new AniFileGroup();
-            bool success = await Task.Run(() => _aniData.LoadData(parentAniFile));
+            bool success = await Task.Run(() => _aniData.LoadData(parentAniFile, imgPathFormatArgs: null));
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null)
             {
                 Message = "父动画加载失败";
@@ -345,7 +366,7 @@ namespace PvfCode.ViewModels.Preview
                 if (Pvf.FileList.TryGetValue(fullAniPath, out var layerAniFile) && layerAniFile != null)
                 {
                     var layerAniGroup = new AniFileGroup();
-                    if (await Task.Run(() => layerAniGroup.LoadData(layerAniFile)))
+                    if (await Task.Run(() => layerAniGroup.LoadData(layerAniFile, imgPathFormatArgs: null)))
                     {
                         _layerAnimations[uniqueName] = layerAniGroup;
                     }
@@ -374,6 +395,28 @@ namespace PvfCode.ViewModels.Preview
 
             IsLoaded = true;
             IsLoading = false;
+
+            // 先显示第一帧（合成动画），避免首次打开时画面为空
+            try
+            {
+                var first = _compositeFrames.FirstOrDefault();
+                if (first != null)
+                {
+                    Application.Current?.Dispatcher?.Invoke(() =>
+                    {
+                        CurrentFrame = first.ParentFrame;
+                        CurrentLayerFrames = first.LayerFrames?.Select(lf => lf.Frame).ToList();
+                        CurrentFrameIndex = 1;
+                        int layerCount = first.LayerFrames?.Count ?? 0;
+                        FrameInfo = layerCount > 0
+                            ? $"1/{FrameCount} (+{layerCount}层)"
+                            : $"1/{FrameCount}";
+                    });
+                }
+            }
+            catch
+            {
+            }
 
             // 开始播放
             await StartPlayAsync();

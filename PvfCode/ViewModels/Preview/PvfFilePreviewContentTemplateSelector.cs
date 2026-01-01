@@ -20,6 +20,7 @@ namespace PvfCode.ViewModels.Preview
         public DataTemplate Stackable_附魔卡片 { get; set; }
         public DataTemplate NpcShop { get; set; }
         public DataTemplate AniPreview { get; set; }
+        public DataTemplate ObjPreview { get; set; }
 
         public override DataTemplate SelectTemplate(object item, DependencyObject container)
         {
@@ -28,6 +29,10 @@ namespace PvfCode.ViewModels.Preview
             if (item is FilePreviewData_Ani)
             {
                 return AniPreview;
+            }
+            else if (item is FilePreviewData_Obj)
+            {
+                return ObjPreview;
             }
             else if (item is FilePreviewData_Equ)
             {
