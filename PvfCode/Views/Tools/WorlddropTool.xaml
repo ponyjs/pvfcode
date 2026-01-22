@@ -223,7 +223,8 @@
                                 RowMinHeight="28"
                                 ShowAutoFilterRow="True"
                                 ShowGroupPanel="False"
-                                ShowSearchPanelMode="Never">
+                                ShowSearchPanelMode="Never"
+                                ShowSelectionRectangle="True">
                                 <dxb:BarManager.DXContextMenu>
                                     <dxb:PopupMenu>
                                         <dxb:PopupMenu.Items>
