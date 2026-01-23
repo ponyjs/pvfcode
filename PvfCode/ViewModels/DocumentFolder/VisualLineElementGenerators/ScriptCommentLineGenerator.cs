@@ -33,10 +33,6 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
         private readonly FilePathLinkGoToDocumentPathDelegate FilePathGoToDocument;
 
-        // 缓存高亮结果，避免重复调用
-        private int _cachedLineNumber = -1;
-        private HighlightedLine _cachedHighlightLine = null;
-
         public ScriptCommentLineGenerator(TextEditorBase editorBase, DocumentHighlighter highlighter, PvfFile file)
         {
             this.File = file;
@@ -46,27 +42,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             FilePathGoToDocument = new FilePathLinkGoToDocumentPathDelegate(FilePathLinkGoToFilePath);
         }
 
-        /// <summary>
-        /// 获取高亮行，带缓存
-        /// </summary>
-        private HighlightedLine GetHighlightLine(int lineNumber)
-        {
-            if (_cachedLineNumber == lineNumber && _cachedHighlightLine != null)
-            {
-                return _cachedHighlightLine;
-            }
-
-            _cachedLineNumber = lineNumber;
-            _cachedHighlightLine = this.Hig.HighlightLine(lineNumber);
-            return _cachedHighlightLine;
-        }
-
         public override VisualLineElement ConstructElement(int offset)
         {
             var line = this.CurrentContext.Document.GetLineByOffset(offset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;
 
-            var higline = GetHighlightLine(line.LineNumber);
+            var higline = this.Hig.HighlightLine(line.LineNumber);
             if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
             {
                 foreach (var item in higline.Sections)
@@ -109,7 +90,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return -1;//如果该行已经折叠 则不要绘制
             if (line.Length > 0)
             {
-                var higline = GetHighlightLine(line.LineNumber);
+                var higline = this.Hig.HighlightLine(line.LineNumber);
 
                 if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
                 {
