@@ -28,13 +28,13 @@
             this.ClosingBrace = '}';
         }
 
-        public async void UpdateFoldings(FoldingManager manager, TextDocument document)
+        public void UpdateFoldings(FoldingManager manager, TextDocument document)
         {
             int firstErrorOffset;
             IEnumerable<NewFolding> newFoldings = CreateNewFoldings(document, out firstErrorOffset);
-            await App.Current.Dispatcher.InvokeAsync(() =>
+            App.Current.Dispatcher.Invoke(() =>
             {
-                manager?.UpdateFoldings(newFoldings, firstErrorOffset);
+                manager.UpdateFoldings(newFoldings, firstErrorOffset);
             });
         }
 

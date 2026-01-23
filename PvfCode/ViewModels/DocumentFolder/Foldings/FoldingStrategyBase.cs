@@ -78,12 +78,10 @@ namespace PvfCode.ViewModels.DocumentFolder.Foldings
         {
             try
             {
-                List<NewFolding> foldings = null;
-
-                // 在锁内完成折叠计算，但不调用 UI 操作
                 using (await _mutex2.LockAsync())
                 {
                     if (this.FileType == null) return;
+                    List<NewFolding> foldings;
                     if (this.FileType.Value == PvfFileType.lst && !AppSetting.Instance.PvfConfig.LstFileUseScriptFile.Contains(this.TextEditor.PvfFile.FileName))
                     {
                         return;
@@ -110,15 +108,13 @@ namespace PvfCode.ViewModels.DocumentFolder.Foldings
                             foldings = await ScriptCreateFoldingList();
                             break;
                     }
-                }
-
-                // 释放锁后再调用 UI 操作，避免死锁
-                if (foldings != null && this.Manager != null)
-                {
-                    await App.Current.Dispatcher.InvokeAsync(() =>
+                    if (foldings != null)
                     {
-                        this.Manager?.UpdateFoldings(foldings, -1);
-                    });
+                        if (this.Manager != null)
+                        {
+                            this.Manager.UpdateFoldings(foldings, -1);
+                        }
+                    }
                 }
             }
             catch (Exception ex)
