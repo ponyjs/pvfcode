@@ -44,19 +44,6 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             this.Hig = highlighter;
             this.Editor = editorBase;
             FilePathGoToDocument = new FilePathLinkGoToDocumentPathDelegate(FilePathLinkGoToFilePath);
-
-            // 监听文档变化以清除高亮缓存
-            if (editorBase.Document != null)
-            {
-                editorBase.Document.Changed += Document_Changed;
-            }
-        }
-
-        private void Document_Changed(object sender, DocumentChangeEventArgs e)
-        {
-            // 文档变化时清除高亮缓存
-            _cachedLineNumber = -1;
-            _cachedHighlightLine = null;
         }
 
         /// <summary>
@@ -86,13 +73,6 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                 {
                     if (item.Offset == offset)
                     {
-                        // 确保长度不超出当前行边界
-                        int maxLength = line.EndOffset - offset;
-                        if (item.Length > maxLength || item.Length <= 0)
-                        {
-                            continue; // 跳过无效的section
-                        }
-
                         switch (item.Color.Name)
                         {
                             case StringFlag:
@@ -108,9 +88,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                                     {
                                         return null;
                                     }
-                                    int linkLength = Math.Min(item.Length - 1, maxLength);
-                                    if (linkLength <= 0) return null;
-                                    return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, linkLength);
+                                    return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, item.Length - 1);
                                 }
 
                             case SectionEndFlag:
@@ -396,10 +374,6 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
         public void Dispose()
         {
-            if (Editor?.Document != null)
-            {
-                Editor.Document.Changed -= Document_Changed;
-            }
         }
     }
 }
