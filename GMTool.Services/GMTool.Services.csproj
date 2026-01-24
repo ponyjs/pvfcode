@@ -1,17 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net6.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\GMTool.Dot\GMTool.Dot.csproj" />
     <ProjectReference Include="..\GMTool.SqlModel\GMTool.SqlModel.csproj" />
     <ProjectReference Include="..\PvfCode.Dot\PvfCode.Dot.csproj" />
   </ItemGroup>
-
-  <ProjectExtensions><VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Debug" Reactor_Deploy="0" Reactor_Enabled="1" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio></ProjectExtensions>
-
+  <Import Project="GMTool.Services.dotnet_reactor.targets" Condition="Exists('GMTool.Services.dotnet_reactor.targets')" />
 </Project>

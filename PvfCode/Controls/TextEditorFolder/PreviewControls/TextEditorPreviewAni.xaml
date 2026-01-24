@@ -80,26 +80,6 @@
                 Style="{StaticResource ProgressVs}"
                 Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
 
-            <!-- 底部按钮栏 -->
-            <Border
-                VerticalAlignment="Bottom"
-                HorizontalAlignment="Stretch"
-                Background="{DynamicResource PreviewAniUiToolBarBackBrush}"
-                BorderBrush="{DynamicResource WindowBackColor}"
-                BorderThickness="0,1,0,0">
-                <StackPanel
-                    HorizontalAlignment="Center"
-                    Orientation="Horizontal">
-                    <Button Margin="4"
-                        Padding="8,4"
-                        Command="{Binding TextEditorPreviewViewModelBase.OnShowImagePathCommand}"
-                        Content="{DynamicResource TextEditorPreviewAni_ShowImagePath}" />
-                    <Button Margin="4"
-                        Padding="8,4"
-                        Command="{Binding TextEditorPreviewViewModelBase.OnExtractImageCommand}"
-                        Content="{DynamicResource TextEditorPreviewAni_ExtractImage}" />
-                </StackPanel>
-            </Border>
         </Grid>
 
         <Thumb Grid.RowSpan="2"
