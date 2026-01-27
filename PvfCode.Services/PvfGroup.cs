@@ -1422,6 +1422,9 @@ namespace PvfCode
                                     FileList.Add(str, item);
                                     diffLst.Add(item);
                                 }
+                                if (entry.Type != 1 && entry.Type != 3) {
+                                    Logger.Error("FileName:"+ item.FileName+ "  ,entry.Type:"+ entry.Type);
+                                }
                                 //Strtable.Loadstringtable();
                                 if (entry.Type == 1)
                                 {
