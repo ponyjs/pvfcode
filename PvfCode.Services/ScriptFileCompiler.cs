@@ -955,14 +955,34 @@ namespace PvfCode.Services
 
                 if (header == "#pvf_file" || header == "#pvf_file_add" || strArr[i] == "")
                     continue;
+                //if (!string.IsNullOrEmpty(strArr[i]))
+                //{
+                //    int index = strArr[i].IndexOf("//");
+                //    if (index >= 0)
+                //    {
+                //        strArr[i] = strArr[i].Substring(0, index);
+                //    }
+                //}
                 if (!string.IsNullOrEmpty(strArr[i]))
                 {
                     int index = strArr[i].IndexOf("//");
                     if (index >= 0)
                     {
-                        strArr[i] = strArr[i].Substring(0, index);
+                        int backtickCount = 0;
+                        for (int j = 0; j < index; j++)
+                        {
+                            if (strArr[i][j] == '`')
+                                backtickCount++;
+                        }
+
+                        // 不在 `` 内（反引号数量为偶数）才替换
+                        if ((backtickCount & 1) == 0)
+                        {
+                            strArr[i] = strArr[i].Substring(0, index);
+                        }
                     }
                 }
+
                 var processedLine = ReplaceSpaceWithTab(strArr[i]);// 处理空格
                 var lstStrings = SplitTabsIgnoreBacktick(processedLine)
                      .Where(s => !string.IsNullOrWhiteSpace(s))

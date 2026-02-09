@@ -258,7 +258,7 @@ namespace PvfCode.ViewModels.DocumentFolder
                     this.NowEncoding = AppSetting.Instance.EditConfig.NutDefaultEncodingType;
                 }
                 else if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85) {
-                    if (file.FileType == PvfFileType.xui || file.FileType == PvfFileType.lua || file.FileType == PvfFileType.str)
+                    if (file.FileType == PvfFileType.xui || file.FileType == PvfFileType.lua || file.FileType == PvfFileType.str || file.FileType == PvfFileType.cos)
                     {
                         NowEncoding = EncodingType.Unicode;
                     }
