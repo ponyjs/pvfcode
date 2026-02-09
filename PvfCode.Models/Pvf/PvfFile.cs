@@ -265,15 +265,7 @@ namespace PvfCode
         /// </summary>
         public bool IsBinaryAniFile => !IsScriptFile && FileName.EndsWith(".ani");
  
-        //public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos");
-
-        public bool IsType3Files
-        { 
-            get
-            {
-                return FileEntity.Type != 1;
-            }
-        }
+        public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos");
         /// <summary>
         /// 扩展名
         /// </summary>
