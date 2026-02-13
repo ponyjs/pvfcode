@@ -22,6 +22,7 @@ using PvfCode.Views.independent_drop;
 using PvfCode.Views.LstTools;
 using PvfCode.Views.Macro;
 using PvfCode.Views.NpcShopEditor;
+using PvfCode.Views.Dialogs;
 using PvfCode.Views.SearchPvf.SearchName;
 using System;
 using System.Collections.Generic;
@@ -622,6 +623,19 @@ namespace PvfCode.ViewModels.Bars
                     AppSetting.Instance.PathConfig.PvfOpenLog.Remove(filePath);
                 }
                 return;
+            }
+
+            // 弹出版本选择对话框
+            var currentVersionName = AppSetting.Instance.PvfConfig.DefaultVersionType.ToString();
+            var dlg = new DialogSelectPvfVersion(currentVersionName);
+            dlg.Owner = App.Current.MainWindow;
+            if (dlg.ShowDialog() != true)
+            {
+                return;
+            }
+            if (Enum.TryParse<PvfCode.Models.Pvf.Enums.PvfVersionType>(dlg.SelectedVersionName, out var selectedVersion))
+            {
+                AppCore.ViewModelBase.PVF.VersionType = selectedVersion;
             }
 
             AppCore.Logger.Warning(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_PvfPackLoading"), filePath));
