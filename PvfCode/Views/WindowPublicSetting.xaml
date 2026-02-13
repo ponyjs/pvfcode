@@ -1473,6 +1473,25 @@
                         Content="禁用文件预览功能"
                         IsChecked="{Binding ForbidShowToolTip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
+                    <GroupBox
+                        Margin="0,10,0,0"
+                        Header="悬浮预览文件类型"
+                        IsEnabled="{Binding ElementName=ForbidShowToolTipCheckBox, Path=IsChecked, Converter={StaticResource ConverterBoolenToFalse}}">
+                        <StackPanel Margin="4">
+                            <CheckBox
+                                Content="ANI 动画文件（勾选后编辑器内ANI预览默认关闭）"
+                                IsChecked="{Binding EnableAniHoverPreview, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox
+                                Margin="0,6,0,0"
+                                Content="ALS 动画层脚本文件"
+                                IsChecked="{Binding EnableAlsHoverPreview, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox
+                                Margin="0,6,0,0"
+                                Content="OBJ 被动对象脚本文件"
+                                IsChecked="{Binding EnableObjHoverPreview, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </GroupBox>
+
                     <Grid Margin="0,10,0,0" IsEnabled="{Binding ElementName=ForbidShowToolTipCheckBox, Path=IsChecked, Converter={StaticResource ConverterBoolenToFalse}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="auto" />

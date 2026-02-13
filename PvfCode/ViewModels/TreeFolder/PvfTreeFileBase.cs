@@ -15,6 +15,21 @@ namespace PvfCode
     public abstract class PvfTreeFileBase : ModelBase
     {
         /// <summary>
+        /// ANI预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Ani _aniPreviewDataCache;
+
+        /// <summary>
+        /// ALS预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Ani _alsPreviewDataCache;
+
+        /// <summary>
+        /// OBJ预览数据缓存
+        /// </summary>
+        private ViewModels.Preview.FilePreviewData_Obj _objPreviewDataCache;
+
+        /// <summary>
         /// 构造函数
         /// </summary>
         /// <param name="fullPath"></param>
@@ -228,6 +243,45 @@ namespace PvfCode
                 }
                 if (this.IsFile && this.File != null && this.Pvf != null)
                 {
+                    // ANI文件使用专用的预览类，并缓存实例
+                    if (this.File.FileType == PvfFileType.ani)
+                    {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableAniHoverPreview)
+                        {
+                            return null;
+                        }
+                        if (_aniPreviewDataCache == null)
+                        {
+                            _aniPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image);
+                        }
+                        return _aniPreviewDataCache;
+                    }
+                    // ALS文件（动画层脚本）使用ANI预览类，支持合成动画
+                    if (this.File.FileType == PvfFileType.als)
+                    {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableAlsHoverPreview)
+                        {
+                            return null;
+                        }
+                        if (_alsPreviewDataCache == null)
+                        {
+                            _alsPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image, isAlsFile: true);
+                        }
+                        return _alsPreviewDataCache;
+                    }
+                    // OBJ文件（被动对象脚本）预览：解析并播放引用的ANI
+                    if (this.File.FileType == PvfFileType.obj)
+                    {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableObjHoverPreview)
+                        {
+                            return null;
+                        }
+                        if (_objPreviewDataCache == null)
+                        {
+                            _objPreviewDataCache = new ViewModels.Preview.FilePreviewData_Obj(this.Pvf, this.File, this.Image);
+                        }
+                        return _objPreviewDataCache;
+                    }
                     return FilePreviewDataBase.Create(this.Pvf, this.File, this.Image);
                 }
                 return null;
@@ -252,6 +306,15 @@ namespace PvfCode
 
                         case PvfFileType.shp:
                             return this.File.IsScriptFile;
+
+                        case PvfFileType.ani:
+                            return true;
+
+                        case PvfFileType.als:
+                            return true;
+
+                        case PvfFileType.obj:
+                            return true;
 
                         default:
                             break;

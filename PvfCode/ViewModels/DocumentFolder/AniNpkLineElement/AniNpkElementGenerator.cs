@@ -18,16 +18,35 @@ namespace PvfCode.ViewModels.DocumentFolder.AniNpkLineElement
         private const string SectionName = "String";
         private const string Extension = ".img";
 
+        // 缓存高亮结果，避免重复调用
+        private int _cachedLineNumber = -1;
+        private HighlightedLine _cachedHighlightLine = null;
+
         public AniNpkElementGenerator(IHighlighter currenHighlighter)
         {
             CurrenHighlighter = currenHighlighter;
+        }
+
+        /// <summary>
+        /// 获取高亮行，带缓存
+        /// </summary>
+        private HighlightedLine GetHighlightLine(int lineNumber)
+        {
+            if (_cachedLineNumber == lineNumber && _cachedHighlightLine != null)
+            {
+                return _cachedHighlightLine;
+            }
+
+            _cachedLineNumber = lineNumber;
+            _cachedHighlightLine = this.CurrenHighlighter.HighlightLine(lineNumber);
+            return _cachedHighlightLine;
         }
 
         public override VisualLineElement ConstructElement(int offset)
         {
             var line = CurrentContext.Document.GetLineByOffset(offset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;//如果该行已经折叠 则不要绘制
-            var higLine = CurrenHighlighter.HighlightLine(line.LineNumber);
+            var higLine = GetHighlightLine(line.LineNumber);
 
             if (higLine != null && higLine.Sections != null && higLine.Sections.Count > 0)
             {
@@ -40,10 +59,11 @@ namespace PvfCode.ViewModels.DocumentFolder.AniNpkLineElement
                         var nextLine = line.NextLine;
                         if (nextLine != null)
                         {
-                            higLine = CurrenHighlighter.HighlightLine(nextLine.LineNumber);
-                            if (higLine != null && higLine.Sections != null && higLine.Sections.Count == 1)
+                            // 下一行不使用缓存，因为是不同的行
+                            var nextHigLine = CurrenHighlighter.HighlightLine(nextLine.LineNumber);
+                            if (nextHigLine != null && nextHigLine.Sections != null && nextHigLine.Sections.Count == 1)
                             {
-                                var nexeSection = higLine.Sections[0];
+                                var nexeSection = nextHigLine.Sections[0];
                                 if (nexeSection.Color.Name == "Digits")
                                 {
                                     int index = int.TryParse(CurrentContext.Document.GetText(nexeSection), out int val) ? val : -1;
@@ -71,7 +91,7 @@ namespace PvfCode.ViewModels.DocumentFolder.AniNpkLineElement
 
             if (endLine.Length > 0)
             {
-                var higLine = CurrenHighlighter.HighlightLine(endLine.LineNumber);
+                var higLine = GetHighlightLine(endLine.LineNumber);
 
                 if (higLine != null && higLine.Sections != null && higLine.Sections.Count > 0)
                 {

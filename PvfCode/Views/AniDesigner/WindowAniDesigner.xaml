@@ -251,9 +251,9 @@
                                             <Border RenderTransformOrigin="0.5,0.5">
 
                                                 <Image
-                                                    Width="{Binding SelectedFrame.Image.ImgFile.Width}"
-                                                    Height="{Binding SelectedFrame.Image.ImgFile.Height}"
-                                                    Source="{Binding SelectedFrame.ImageSource, Mode=OneWay}">
+                                                    Width="{Binding SelectedFrame.CompositeWidth}"
+                                                    Height="{Binding SelectedFrame.CompositeHeight}"
+                                                    Source="{Binding SelectedFrame.CompositeImageSource, Mode=OneWay}">
                                                     <!--<Image.Clip>
                                                         <RectangleGeometry Rect="{Binding SelectedFrame.CLIP.RECT, Mode=OneWay}" />
                                                     </Image.Clip>-->
@@ -299,8 +299,6 @@
                                                     <TransformGroup>
                                                         <!--  缩放  -->
                                                         <ScaleTransform ScaleX="{Binding SelectedFrame.IMAGE_RATE.ScaleX, Converter={StaticResource ConverterImageRate}, Mode=OneWay}" ScaleY="{Binding SelectedFrame.IMAGE_RATE.ScaleY, Converter={StaticResource ConverterImageRate}, Mode=OneWay}" />
-                                                        <!--  翻转  -->
-                                                        <ScaleTransform ScaleX="{Binding SelectedFrame.FLIP_TYPE, Converter={StaticResource ConverterFLIP_TYPE_X}, Mode=OneWay}" ScaleY="{Binding SelectedFrame.FLIP_TYPE, Converter={StaticResource ConverterFLIP_TYPE_Y}, Mode=OneWay}" />
                                                         <!--  旋转  -->
                                                         <RotateTransform Angle="{Binding SelectedFrame.IMAGE_ROTATE, Converter={StaticResource ConverterTriggerValue_IMAGE_ROTATE}, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}" CenterX="0" CenterY="0" />
                                                     </TransformGroup>

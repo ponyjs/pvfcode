@@ -470,6 +470,39 @@
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
 
+                            <!--  ANI文件预览显示在下方  -->
+                            <DataTrigger Binding="{Binding Row.Value.File.FileType}" Value="ani">
+                                <Setter Property="Settings">
+                                    <Setter.Value>
+                                        <dxe:FlyoutSettings Placement="Bottom" ShowIndicator="False" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="HorizontalOffset" Value="200" />
+                                <Setter Property="VerticalOffset" Value="5" />
+                            </DataTrigger>
+
+                            <!--  ALS文件（动画层脚本）预览显示在下方  -->
+                            <DataTrigger Binding="{Binding Row.Value.File.FileType}" Value="als">
+                                <Setter Property="Settings">
+                                    <Setter.Value>
+                                        <dxe:FlyoutSettings Placement="Bottom" ShowIndicator="False" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="HorizontalOffset" Value="200" />
+                                <Setter Property="VerticalOffset" Value="5" />
+                            </DataTrigger>
+
+                            <!--  OBJ文件（被动对象脚本）预览显示在下方  -->
+                            <DataTrigger Binding="{Binding Row.Value.File.FileType}" Value="obj">
+                                <Setter Property="Settings">
+                                    <Setter.Value>
+                                        <dxe:FlyoutSettings Placement="Bottom" ShowIndicator="False" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="HorizontalOffset" Value="200" />
+                                <Setter Property="VerticalOffset" Value="5" />
+                            </DataTrigger>
+
                             <Trigger Property="IsOpen" Value="False">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Setter Property="Settings">

@@ -43,10 +43,6 @@
                 <dxb:BarCheckItem Content="{DynamicResource TextEditorPreviewAni_RealCoordinate}"
                     Glyph="{DynamicResource Location}"
                     IsChecked="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <!--  详情  -->
-                <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnOpenPreviewAniWindowCommand}"
-                    Content="{DynamicResource TextEditorPreviewAni_Detail}"
-                    ToolTip="{DynamicResource TextEditorPreviewAni_Detail_ToolTip}" />
                 <dxb:BarButtonItem Command="{Binding TextEditorPreviewViewModelBase.OnRefreshCommand}"
                     CommandParameter="{Binding Document.Text}"
                     Content="{DynamicResource TextEditorPreviewAni_Refresh}"
@@ -55,7 +51,7 @@
         </Grid>
         <Grid Grid.Row="1" Background="Gray">
 
-            <Canvas Grid.Row="1"
+            <Canvas
                 MaxWidth="100"
                 MaxHeight="100"
                 HorizontalAlignment="Left"
@@ -67,18 +63,15 @@
                     Stretch="Fill"
                     Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Mode=OneWay, Converter={StaticResource ConvertBoolenToVisibility}}" />
             </Canvas>
-            <Canvas Grid.Row="1"
+            <Canvas
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
                 Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenFalseToVisibility}}">
                 <Image Source="{Binding TextEditorPreviewViewModelBase.Item.ImageSource, Mode=OneWay}"
                     Stretch="Fill"
                     Visibility="{Binding TextEditorPreviewViewModelBase.RealLocation, Converter={StaticResource ConvertBoolenFalseToVisibility}}" />
-                <!--<Canvas.Background>
-                <ImageBrush ImageSource="{Binding Item.Sprite.ImageSource, Mode=OneWay}" Stretch="Fill" />
-            </Canvas.Background>-->
             </Canvas>
-            <ProgressBar Grid.Row="1"
+            <ProgressBar
                 Height="24"
                 BorderBrush="{x:Null}"
                 BorderThickness="0"
@@ -86,6 +79,7 @@
                 IsIndeterminate="True"
                 Style="{StaticResource ProgressVs}"
                 Visibility="{Binding TextEditorPreviewViewModelBase.IsLoading, Converter={StaticResource ConvertBoolenToVisibility}}" />
+
         </Grid>
 
         <Thumb Grid.RowSpan="2"

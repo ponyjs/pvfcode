@@ -753,6 +753,29 @@ namespace PvfCode.ViewModels.independent_drop
             this.RaisePropertyChanged(nameof(this.DropItemsCount));
         }
 
+        /// <summary>
+        /// 批量修改选中的怪物掉落
+        /// </summary>
+        [Command]
+        public void OnBatchEdit(Window owner)
+        {
+            if (this.SelectedItems == null || !this.SelectedItems.Any())
+            {
+                return;
+            }
+
+            var win = new Views.independent_drop.ViewBatchEditDrop(this.SelectedItems, this.CharacTypeDic)
+            {
+                Owner = owner,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            if (win.ShowDialog() == true)
+            {
+                AppCore.Logger.Success(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BatchEditSuccess"), SelectedItems.Count));
+            }
+        }
+
         #endregion Command 怪物列表
 
         #region [List] 掉落物品

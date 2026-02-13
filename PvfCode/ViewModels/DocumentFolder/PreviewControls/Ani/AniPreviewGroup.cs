@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using System.Text.RegularExpressions;
 
 namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
 {
@@ -13,6 +14,9 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
     /// </summary>
     public class AniFileGroup : ViewModelBase, System.IDisposable
     {
+        private static readonly Regex CFormatIntPlaceholderRegex = new Regex("%(?:(0?)(\\d+))?d", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private IReadOnlyList<int> _imgPathFormatArgs;
+
         public string FilePath
         {
             get { return GetProperty(() => FilePath); }
@@ -28,7 +32,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
         /// <param name="file"></param>
         /// <param name="fileText"></param>
         /// <returns></returns>
-        public Task<bool> LoadData(PvfFile file, string fileText, bool isDesigner = false)
+        public Task<bool> LoadData(PvfFile file, string fileText, bool isDesigner = false, IReadOnlyList<int> imgPathFormatArgs = null)
         {
             if (file == null)
             {
@@ -43,6 +47,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 return Task.FromResult(false);
             }
             this.AniFileData = val;
+            _imgPathFormatArgs = imgPathFormatArgs;
             LoadImagePack(isDesigner);
             return Task.FromResult(true);
         }
@@ -52,7 +57,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
         /// </summary>
         /// <param name="file"></param>
         /// <returns></returns>
-        public Task<bool> LoadData(PvfFile file, bool isDesigner = false)
+        public Task<bool> LoadData(PvfFile file, bool isDesigner = false, IReadOnlyList<int> imgPathFormatArgs = null)
         {
             if (!Services.BinaryAniCompiler.DecompileAniToModel(file, out var val))
             {
@@ -61,6 +66,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 return Task.FromResult(false);
             }
             this.AniFileData = val;
+            _imgPathFormatArgs = imgPathFormatArgs;
             LoadImagePack(isDesigner);
 
             return Task.FromResult(true);
@@ -82,7 +88,8 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 {
                     //sprite/map/gent/pinetree.img
                     //ImagePack2Service.Instance.NpkImgDIC.TryGetValue(frame.Image.ImgFullPath, out UtImgFile val2);
-                    if (ImagePack2Service.Instance.NpkImgDIC.TryGetValue(frame.Image.ImgFullPath, out UtImgFile val) && frame.Image.Index < val.Count)
+                    string imgFullPath = ApplyImgPathFormatArgs(frame.Image.ImgFullPath)?.ToLowerInvariant();
+                    if (ImagePack2Service.Instance.NpkImgDIC.TryGetValue(imgFullPath, out UtImgFile val) && frame.Image.Index < val.Count)
                     {
                         string npkFilePath = ImagePack2Service.Instance.GetNpkFilePath(val);
                         if (!npkFileDic.TryGetValue(npkFilePath, out var imagePackList))
@@ -99,7 +106,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                                 npkFileDic.Add(npkFilePath, imagePackList);
                             }
                         }
-                        var imgList = imagePackList.FirstOrDefault(it => it.Path == frame.Image.ImgFullPath)?.ImgList;
+                        var imgList = imagePackList.FirstOrDefault(it => string.Equals(it.Path, imgFullPath, StringComparison.OrdinalIgnoreCase))?.ImgList;
                         if (imgList != null && frame.Image.Index < imgList.Count)
                         {
                             if (!ImgLoadSuccess)
@@ -122,6 +129,32 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             }
 
             return Task.CompletedTask;
+        }
+
+        private string ApplyImgPathFormatArgs(string imgFullPath)
+        {
+            if (string.IsNullOrWhiteSpace(imgFullPath))
+                return imgFullPath;
+
+            // 没有占位符或没有参数，直接返回
+            if (_imgPathFormatArgs == null || _imgPathFormatArgs.Count == 0)
+                return imgFullPath;
+            if (imgFullPath.IndexOf("%", StringComparison.Ordinal) < 0)
+                return imgFullPath;
+
+            int argIndex = 0;
+            return CFormatIntPlaceholderRegex.Replace(imgFullPath, m =>
+            {
+                if (argIndex >= _imgPathFormatArgs.Count)
+                    return m.Value;
+
+                int v = _imgPathFormatArgs[argIndex++];
+                if (m.Groups[2].Success && int.TryParse(m.Groups[2].Value, out var width) && width > 0)
+                {
+                    return v.ToString("D" + width);
+                }
+                return v.ToString();
+            });
         }
 
         public void Dispose()
