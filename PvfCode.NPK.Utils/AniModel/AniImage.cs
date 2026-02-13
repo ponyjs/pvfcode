@@ -35,7 +35,19 @@ namespace PvfCode
         {
             get
             {
-                return string.IsNullOrEmpty(Img) ? string.Empty : $"sprite/{Img.ToLower().Replace("%04d", "0001") .Replace("%02d%02", "0001") .Replace("%02d%02d", "0001")}";
+                if (string.IsNullOrEmpty(Img))
+                {
+                    return string.Empty;
+                }
+
+                var normalizedPath = Img
+                    .Replace('\\', '/')
+                    .ToLowerInvariant()
+                    .Replace("%04d", "0001")
+                    .Replace("%02d%02", "0001")
+                    .Replace("%02d%02d", "0001");
+
+                return $"sprite/{normalizedPath}";
             }
         }
      
