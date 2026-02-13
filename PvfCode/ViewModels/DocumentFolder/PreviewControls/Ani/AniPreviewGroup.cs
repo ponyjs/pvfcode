@@ -61,22 +61,49 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
         /// <returns></returns>
         public Task<bool> LoadData(PvfFile file, bool isDesigner = false, IReadOnlyList<int> imgPathFormatArgs = null)
         {
+            if (file == null)
+            {
+                AppCore.Logger.Error("加载ani数据 文件不能为空！");
+                return Task.FromResult(false);
+            }
+
             this.FilePath = file?.FileName ?? string.Empty;
             _imgPathFormatArgs = imgPathFormatArgs;
 
-            if (TryLoadAniFromBinary(file, out var val) && !LooksLikeInvalidAni(val))
-            {
-                this.AniFileData = val;
-                LoadImagePack(isDesigner);
-                return Task.FromResult(true);
-            }
+            bool preferScriptParser = ShouldPreferScriptParser(file);
 
-            // 新版本中 ani 可能是脚本格式，二进制解析会得到大量空帧，这里回退到脚本解析后再编译为模型
-            if (TryLoadAniFromScript(file, out var scriptAni))
+            if (preferScriptParser)
             {
-                this.AniFileData = scriptAni;
-                LoadImagePack(isDesigner);
-                return Task.FromResult(true);
+                if (TryLoadAniFromScript(file, out var scriptAni))
+                {
+                    this.AniFileData = scriptAni;
+                    LoadImagePack(isDesigner);
+                    return Task.FromResult(true);
+                }
+
+                if (TryLoadAniFromBinary(file, out var binaryAni) && !LooksLikeInvalidAni(binaryAni))
+                {
+                    this.AniFileData = binaryAni;
+                    LoadImagePack(isDesigner);
+                    return Task.FromResult(true);
+                }
+            }
+            else
+            {
+                if (TryLoadAniFromBinary(file, out var binaryAni) && !LooksLikeInvalidAni(binaryAni))
+                {
+                    this.AniFileData = binaryAni;
+                    LoadImagePack(isDesigner);
+                    return Task.FromResult(true);
+                }
+
+                // 主解析失败时，再尝试脚本回退解析
+                if (TryLoadAniFromScript(file, out var scriptAni, logAsFallback: true))
+                {
+                    this.AniFileData = scriptAni;
+                    LoadImagePack(isDesigner);
+                    return Task.FromResult(true);
+                }
             }
 
             // 最后再保留一次二进制结果（用于兼容边界情况）
@@ -90,6 +117,21 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             LoadImagePack(isDesigner);
 
             return Task.FromResult(true);
+        }
+
+        private static bool ShouldPreferScriptParser(PvfFile file)
+        {
+            if (file == null || string.IsNullOrWhiteSpace(file.FileName))
+            {
+                return false;
+            }
+
+            if (!file.FileName.EndsWith(".ani", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            return !file.IsBinaryAniFile;
         }
 
         private static bool TryLoadAniFromBinary(PvfFile file, out AniFile aniFile)
@@ -107,7 +149,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             return true;
         }
 
-        private static bool TryLoadAniFromScript(PvfFile file, out AniFile aniFile)
+        private static bool TryLoadAniFromScript(PvfFile file, out AniFile aniFile, bool logAsFallback = false)
         {
             aniFile = null;
             if (file == null)
@@ -136,12 +178,18 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 }
 
                 aniFile = val;
-                AppCore.Logger.Debug($"[ANI预览诊断] 使用脚本回退解析成功 file={file.FileName} frames={aniFile?.Items?.Count ?? 0}");
+                if (logAsFallback)
+                {
+                    AppCore.Logger.Debug($"[ANI预览诊断] 使用脚本回退解析成功 file={file.FileName} frames={aniFile?.Items?.Count ?? 0}");
+                }
                 return true;
             }
             catch (Exception ex)
             {
-                AppCore.Logger.Debug($"[ANI预览诊断] 脚本回退解析失败 file={file.FileName} err={ex.Message}");
+                if (logAsFallback)
+                {
+                    AppCore.Logger.Debug($"[ANI预览诊断] 脚本回退解析失败 file={file.FileName} err={ex.Message}");
+                }
                 return false;
             }
         }
