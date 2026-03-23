@@ -1,0 +1,36 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PvfCode - Backup (1)", "PvfCode - Backup (1).csproj", "{2B3639BC-5E58-C4C4-AAE5-FF0E3B28148C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PvfCode - Backup", "PvfCode - Backup.csproj", "{17BBB806-B459-FD23-0A21-6095EF4F6BA8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PvfCode", "PvfCode.csproj", "{DCD49FEF-4873-0332-A84E-DBD529DBEC23}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2B3639BC-5E58-C4C4-AAE5-FF0E3B28148C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B3639BC-5E58-C4C4-AAE5-FF0E3B28148C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B3639BC-5E58-C4C4-AAE5-FF0E3B28148C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B3639BC-5E58-C4C4-AAE5-FF0E3B28148C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{17BBB806-B459-FD23-0A21-6095EF4F6BA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{17BBB806-B459-FD23-0A21-6095EF4F6BA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{17BBB806-B459-FD23-0A21-6095EF4F6BA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{17BBB806-B459-FD23-0A21-6095EF4F6BA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DCD49FEF-4873-0332-A84E-DBD529DBEC23}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCD49FEF-4873-0332-A84E-DBD529DBEC23}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCD49FEF-4873-0332-A84E-DBD529DBEC23}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCD49FEF-4873-0332-A84E-DBD529DBEC23}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3609BB3A-EAAE-4705-893D-21B38F705134}
+	EndGlobalSection
+EndGlobal

@@ -630,6 +630,88 @@ namespace PvfCode
         /// </summary>
         public bool AutoConvertStringLink { get; set; }
 
+        private string? _SkipContentPreloadExtensionsText;
+
+        /// <summary>
+        /// 新版PVF初始化时跳过内容预加载的后缀名，使用逗号/空格/换行分隔，例如：.ani,.ogg
+        /// </summary>
+        public string SkipContentPreloadExtensionsText
+        {
+            get
+            {
+                if (_SkipContentPreloadExtensionsText == null)
+                {
+                    _SkipContentPreloadExtensionsText = "";
+                }
+                return _SkipContentPreloadExtensionsText;
+            }
+            set
+            {
+                _SkipContentPreloadExtensionsText = value;
+                _SkipContentPreloadExtensions = null;
+                this.DoNotify(nameof(SkipContentPreloadExtensionsText));
+            }
+        }
+
+        private HashSet<string>? _SkipContentPreloadExtensions;
+
+        [JsonIgnore]
+        public HashSet<string> SkipContentPreloadExtensions
+        {
+            get
+            {
+                if (_SkipContentPreloadExtensions == null)
+                {
+                    _SkipContentPreloadExtensions = ParseSkipContentPreloadExtensions(SkipContentPreloadExtensionsText);
+                }
+                return _SkipContentPreloadExtensions;
+            }
+        }
+
+        public bool ShouldSkipContentPreload(string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                return false;
+            }
+
+            string extension = System.IO.Path.GetExtension(filePath);
+            if (string.IsNullOrWhiteSpace(extension))
+            {
+                return false;
+            }
+
+            return SkipContentPreloadExtensions.Contains(extension.ToLowerInvariant());
+        }
+
+        private static HashSet<string> ParseSkipContentPreloadExtensions(string? text)
+        {
+            HashSet<string> result = new(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return result;
+            }
+
+            string[] separators = new[] { ",", "，", ";", "；", "|", "\r\n", "\r", "\n", "\t", " " };
+            foreach (var item in text.Split(separators, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string value = item.Trim();
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    continue;
+                }
+
+                if (!value.StartsWith('.'))
+                {
+                    value = "." + value;
+                }
+
+                result.Add(value.ToLowerInvariant());
+            }
+
+            return result;
+        }
+
         private bool? _EditorConvertTraditionalChinese;
 
         /// <summary>

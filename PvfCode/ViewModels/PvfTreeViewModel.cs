@@ -1019,6 +1019,7 @@ namespace PvfCode.ViewModels
 
                     PvfFile file = new PvfFile();
                     file.FileName = newFilePath;
+                    file.FileEntity.Type = file.GetFileType;
                     if (AppCore.ViewModelBase.PVF.FileAny(file.FileName))
                     {
                         AppCore.ShowMsg(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FileAlreadyExists_2"), file.FileName));

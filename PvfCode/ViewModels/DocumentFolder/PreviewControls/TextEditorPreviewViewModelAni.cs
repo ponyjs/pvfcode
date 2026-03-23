@@ -61,11 +61,27 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls
             if (ImagePack2Service.Instance.Count == 0)
             {
                 AppCore.Logger.Warning("要预览ani请载入ImagePack2模型补丁 关闭ani预览就不会再看到此提示");
+                IsLoading = false;
                 return;
             }
 
             if (!await Task.Run(() => AniData.LoadData(this.File, fileText)))
             {
+                IsLoading = false;
+                return;
+            }
+
+            if (AniData?.PreviewBlocked == true)
+            {
+                AppCore.Logger.Warning($"ANI预览已禁用：帧数过大。文件：{this.File?.FileName}");
+                IsLoading = false;
+                return;
+            }
+
+            if (AniData?.ImgLoadSuccess != true)
+            {
+                AppCore.Logger.Warning($"ANI预览未加载到有效图片，已跳过播放。文件：{this.File?.FileName}");
+                IsLoading = false;
                 return;
             }
             LoadToken();

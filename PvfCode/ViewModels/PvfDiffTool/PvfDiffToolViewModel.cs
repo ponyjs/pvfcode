@@ -260,6 +260,17 @@ namespace PvfCode.ViewModels.PvfDiffTool
                 }
                 return;
             }
+            var currentVersionName = AppSetting.Instance.PvfConfig.DefaultVersionType.ToString();
+            var dlg = new Views.Dialogs.DialogSelectPvfVersion(currentVersionName);
+            dlg.Owner = App.Current.MainWindow;
+            if (dlg.ShowDialog() != true)
+            {
+                return;
+            }
+            if (Enum.TryParse<PvfCode.Models.Pvf.Enums.PvfVersionType>(dlg.SelectedVersionName, out var selectedVersion))
+            {
+                this.Pvf.VersionType = selectedVersion;
+            }
             if (!await Task.Run(() => this.Pvf.OpenPvfPack(filePath, AppCore.ViewModelBase.MainProgress)))
             {
                 AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_CannotOpenPvfPack"), true);

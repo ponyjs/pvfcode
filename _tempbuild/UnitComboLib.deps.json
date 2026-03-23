@@ -1,0 +1,55 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "UnitComboLib/1.1.0.0": {
+        "runtime": {
+          "UnitComboLib.dll": {}
+        },
+        "resources": {
+          "de-DE/UnitComboLib.resources.dll": {
+            "locale": "de-DE"
+          },
+          "es-ES/UnitComboLib.resources.dll": {
+            "locale": "es-ES"
+          },
+          "fr-FR/UnitComboLib.resources.dll": {
+            "locale": "fr-FR"
+          },
+          "hi-IN/UnitComboLib.resources.dll": {
+            "locale": "hi-IN"
+          },
+          "id-ID/UnitComboLib.resources.dll": {
+            "locale": "id-ID"
+          },
+          "it-IT/UnitComboLib.resources.dll": {
+            "locale": "it-IT"
+          },
+          "ja-JP/UnitComboLib.resources.dll": {
+            "locale": "ja-JP"
+          },
+          "pt-PT/UnitComboLib.resources.dll": {
+            "locale": "pt-PT"
+          },
+          "ru-RU/UnitComboLib.resources.dll": {
+            "locale": "ru-RU"
+          },
+          "zh-Hans/UnitComboLib.resources.dll": {
+            "locale": "zh-Hans"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "UnitComboLib/1.1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

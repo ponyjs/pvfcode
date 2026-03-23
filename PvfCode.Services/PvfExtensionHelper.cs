@@ -92,6 +92,7 @@ namespace PvfCode
                 useCompatibleDecompiler = AppSetting.Instance.PvfConfig.UseCompatibleDecompiler;
             }
             if (file.Data == null) return string.Empty;
+            group.PreferActualStringOffsetsFromFile(file);
             if (file.IsScriptFile)
             {
                 if (file.FileType == PvfFileType.lst)

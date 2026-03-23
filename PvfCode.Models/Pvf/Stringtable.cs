@@ -60,6 +60,7 @@ namespace PvfCode.Models.Pvf
         public void Clear()
         {
             IsStringTableUpdated = false;
+            all_string_info?.Clear();
             if (_stringTable != null)
             {
                 _stringTable.Clear();

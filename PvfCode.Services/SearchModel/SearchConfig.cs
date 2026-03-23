@@ -68,6 +68,7 @@ namespace PvfCode.Services.SearchModel
             this.ScriptContentStart = string.Empty;
             this.ScriptContentStop = string.Empty;
             this.Trait = false;
+            this.UseSkipContentPreloadExtensions = true;
         }
 
         private string _SearchFolder;
@@ -228,6 +229,17 @@ namespace PvfCode.Services.SearchModel
         /// 搜索路径
         /// </summary>
         public bool IsUseLikeSearchPath { get; set; }
+
+        private bool _UseSkipContentPreloadExtensions;
+
+        /// <summary>
+        /// 搜索时是否应用“新版PVF跳过预加载后缀”规则
+        /// </summary>
+        public bool UseSkipContentPreloadExtensions
+        {
+            get { return _UseSkipContentPreloadExtensions; }
+            set { _UseSkipContentPreloadExtensions = value; this.DoNotify(nameof(UseSkipContentPreloadExtensions)); }
+        }
 
         private bool _Trait;
 

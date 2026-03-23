@@ -802,7 +802,7 @@ namespace PvfCode.Services
                 }
                 //compile70PlusAni = true;
                 //编译70+ANI
-                if (compile70PlusAni)
+                if (compile70PlusAni || ContainsExtendedAniSyntax(text))
                 {
                     var status = Convert85PlusAniTo70Ani(text);
                     if (status.IsError)
@@ -1241,6 +1241,18 @@ namespace PvfCode.Services
                 Logger.Error(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniSaveError"), fileName, ex.Message));
                 return (false, null, null);
             }
+        }
+
+        private static bool ContainsExtendedAniSyntax(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return false;
+            }
+
+            return text.IndexOf("[IMAGE PATH]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("[/IMAGE PATH]", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("[IMAGE EX]", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         /// <summary>

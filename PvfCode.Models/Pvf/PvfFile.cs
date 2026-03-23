@@ -27,8 +27,9 @@ namespace PvfCode
             if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
             {
                 FileEntity = new RDAREntity();
-                
+                //FileEntity.Type = GetFileType;
             }
+            IsUpdated = true;
         }
 
         /// <summary>
@@ -99,10 +100,12 @@ namespace PvfCode
             //FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(FileName);
             //FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
             //Checksum = FileNameBytesChecksum;
-            Data = FileEntity.FileDataInGroup;
+            _data = FileEntity.FileDataInGroup;
             DataLen = (int)FileEntity.Size;
         
             IsUpdated = false;
+            HasContentChanged = false;
+            ActualStringOffsetsPreferred = false;
         }
         /// <summary>
         /// 物品代码
@@ -113,8 +116,62 @@ namespace PvfCode
 
         public byte[] FileNameBytes { get; set; }
         public int FileNameLen => FileNameBytes.Length;
-        public byte[] Data { get; private set; }
+        private byte[] _data;
+        private Func<byte[]>? _dataLoader;
+        private readonly object _dataLock = new();
+
+        public byte[] Data
+        {
+            get
+            {
+                if (_data == null && _dataLoader != null && DataLen > 0)
+                {
+                    lock (_dataLock)
+                    {
+                        if (_data == null && _dataLoader != null)
+                        {
+                            _data = _dataLoader();
+                            if (FileEntity != null)
+                            {
+                                FileEntity.FileDataInGroup = _data;
+                            }
+                        }
+                    }
+                }
+
+                return _data;
+            }
+            private set
+            {
+                _data = value;
+            }
+        }
+
+        public bool IsDataLoaded => _data != null;
         public int DataLen { get; set; }
+
+        private bool _HasContentChanged;
+
+        /// <summary>
+        /// 是否已用该文件的实际引用偏移覆盖过字符串索引。
+        /// </summary>
+        public bool ActualStringOffsetsPreferred { get; set; }
+
+        /// <summary>
+        /// 文件内容是否发生变更。仅用于新版PVF保存优化，不等同于 IsUpdated。
+        /// </summary>
+        public bool HasContentChanged
+        {
+            get
+            {
+                return _HasContentChanged;
+            }
+            set
+            {
+                _HasContentChanged = value;
+                this.DoNotify(nameof(HasContentChanged));
+            }
+        }
 
         /// <summary>
         /// 偏移 长度由Int修改为long以适配超大型PVF (2GB以上)
@@ -344,13 +401,21 @@ namespace PvfCode
                 Buffer.BlockCopy(fileData, 0, Data, 0, DataLen);
                 Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
                 IsUpdated = true;
+                HasContentChanged = true;
+                ActualStringOffsetsPreferred = false;
             }
             else {
+                _dataLoader = null;
                 FileEntity.Size = (uint)fileData.Length;
                 if (FileEntity.Size <= 0)
                 {
                     FileEntity.Size = 0;
                     FileEntity.FileDataInGroup = new byte[FileEntity.Size];
+                    Data = FileEntity.FileDataInGroup;
+                    DataLen = 0;
+                    IsUpdated = true;
+                    HasContentChanged = true;
+                    ActualStringOffsetsPreferred = false;
                     return;
                 }
                 FileEntity.FileDataInGroup = new byte[FileEntity.Size];
@@ -359,6 +424,8 @@ namespace PvfCode
                 DataLen = (int)FileEntity.Size;
                 //Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
                 IsUpdated = true;
+                HasContentChanged = true;
+                ActualStringOffsetsPreferred = false;
             }
         }
 
@@ -366,12 +433,16 @@ namespace PvfCode
         {
             // if (DataLen <= 0)
             //     return;
+            _dataLoader = null;
             Data = bytes; //new byte[TrueLen];
             //Buffer.BlockCopy(bytes, Offset, Data, 0, TrueLen);
             Data = PvfAlgorithmHelper.DecryptionPvf(Data, GetBlockLength(), Checksum);
 
             for (var x = 0; x < GetBlockLength() - DataLen; x++)
                 Data[DataLen + x] = 0;
+
+            HasContentChanged = false;
+            ActualStringOffsetsPreferred = false;
         }
 
         /// <summary>
@@ -397,6 +468,31 @@ namespace PvfCode
                 FileEntity.Type = GetFileType;
             }
         }
+
+        public void SetDataLoader(Func<byte[]> dataLoader)
+        {
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+            {
+                return;
+            }
+
+            _dataLoader = dataLoader;
+            _data = null;
+            if (FileEntity != null)
+            {
+                FileEntity.FileDataInGroup = null;
+            }
+            ActualStringOffsetsPreferred = false;
+        }
+
+        public void MarkSaved()
+        {
+            IsUpdated = false;
+            IsNewFile = false;
+            HasContentChanged = false;
+            ActualStringOffsetsPreferred = false;
+        }
+
         public override string ToString()
         {
             return FileName;
@@ -648,6 +744,8 @@ namespace PvfCode
                         {
                             var newBytes = BitConverter.GetBytes((uint)newVal);
                             Buffer.BlockCopy(newBytes, 0, this.Data, currentIndex, newBytes.Length);
+                            HasContentChanged = true;
+                            ActualStringOffsetsPreferred = false;
                             if (!this.IsUpdated)
                             {
                                 IsUpdated = true;

@@ -58,6 +58,8 @@ namespace PvfCode
     }
     public class PvfGroup : PvfPack
     {
+        private readonly object _groupDataLock = new();
+
         public void BuildHashStream(byte[] b)
         {
             if (b.Length < 4)
@@ -314,46 +316,45 @@ namespace PvfCode
 
 
 
-            if (!mapdata.ContainsKey(groupIndex))
+            lock (_groupDataLock)
             {
-
-                uint chunkOffset = groupIndex != 0 ? pvfGroup[(int)groupIndex - 1].ChunkOffset : 0;
-
-                uint chunkSize = pvfGroup[(int)groupIndex].ChunkOffset - chunkOffset;
-                byte[] body = new byte[chunkSize];
-
-                Buffer.BlockCopy(pvfDatas, (int)chunkOffset, body, 0, (int)chunkSize);
-
-                PvfAlgorithmHelper.PvfDecrypt(body, AppSetting.Instance.pvfPackKey.BodyKey);
-
-
-                using (var compressedStream = new MemoryStream(body))
-
-                using (var decompressedStream = new MemoryStream())
-
+                if (!mapdata.ContainsKey(groupIndex))
                 {
 
-                    compressedStream.Seek(2, SeekOrigin.Begin);
+                    uint chunkOffset = groupIndex != 0 ? pvfGroup[(int)groupIndex - 1].ChunkOffset : 0;
 
-                    using (var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress))
+                    uint chunkSize = pvfGroup[(int)groupIndex].ChunkOffset - chunkOffset;
+                    byte[] body = new byte[chunkSize];
+
+                    Buffer.BlockCopy(pvfDatas, (int)chunkOffset, body, 0, (int)chunkSize);
+
+                    PvfAlgorithmHelper.PvfDecrypt(body, AppSetting.Instance.pvfPackKey.BodyKey);
+
+
+                    using (var compressedStream = new MemoryStream(body))
+
+                    using (var decompressedStream = new MemoryStream())
 
                     {
 
-                        deflateStream.CopyTo(decompressedStream);
+                        compressedStream.Seek(2, SeekOrigin.Begin);
+
+                        using (var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress))
+
+                        {
+
+                            deflateStream.CopyTo(decompressedStream);
+
+                        }
+
+                        mapdata[groupIndex] = decompressedStream.ToArray();
 
                     }
 
-                    byte[] chunk = decompressedStream.ToArray();
-
-                    mapdata[groupIndex] = chunk; // Save to mapdata for future use
-
-                    return chunk;
-
                 }
 
+                return mapdata[groupIndex];
             }
-
-            return mapdata[groupIndex];
 
         }
         private readonly Ilogger Logger;
@@ -361,6 +362,146 @@ namespace PvfCode
         public PvfGroup()
         {
             this.Logger = AppSetting.Instance.GetService<Ilogger>();
+        }
+
+        private byte[] ReadEntityData(RDAREntity entry)
+        {
+            if (entry == null || entry.Size == 0)
+            {
+                return Array.Empty<byte>();
+            }
+
+            var groupData = GetGroupData(entry.GroupIndex);
+            byte[] fileData = new byte[entry.Size];
+            Array.Copy(groupData, (int)entry.InnerOffset, fileData, 0, (int)entry.Size);
+            return fileData;
+        }
+
+        private byte[] GetFileDataForPacking(PvfFile file)
+        {
+            if (file == null)
+            {
+                return Array.Empty<byte>();
+            }
+
+            byte[] data = file.Data ?? Array.Empty<byte>();
+
+            if (file.FileEntity != null)
+            {
+                file.FileEntity.FileDataInGroup = data;
+                file.FileEntity.Size = (uint)data.Length;
+            }
+
+            file.DataLen = data.Length;
+            return data;
+        }
+
+        private bool HasValidOriginalGroup(PvfFile file)
+        {
+            return file != null &&
+                   !file.IsNewFile &&
+                   file.FileEntity != null &&
+                   pvfDatas != null &&
+                   pvfGroup != null &&
+                   file.FileEntity.GroupIndex < pvfGroup.Count;
+        }
+
+        private byte[] GetRawGroupBytes(uint groupIndex)
+        {
+            if (pvfDatas == null || pvfGroup == null || groupIndex >= pvfGroup.Count)
+            {
+                return Array.Empty<byte>();
+            }
+
+            uint start = groupIndex == 0 ? 0 : pvfGroup[(int)groupIndex - 1].ChunkOffset;
+            uint end = pvfGroup[(int)groupIndex].ChunkOffset;
+            uint length = end - start;
+
+            byte[] bytes = new byte[length];
+            Buffer.BlockCopy(pvfDatas, (int)start, bytes, 0, (int)length);
+            return bytes;
+        }
+
+        private uint AppendExistingGroupToOutput(uint oldGroupIndex, MemoryStream newData)
+        {
+            byte[] rawGroupBytes = GetRawGroupBytes(oldGroupIndex);
+            newData.Write(rawGroupBytes, 0, rawGroupBytes.Length);
+
+            uint newGroupIndex = (uint)new_groups.Count;
+            new_groups.Add(new RDARGroup
+            {
+                ChunkOffset = (uint)newData.Length,
+                DecSize = pvfGroup[(int)oldGroupIndex].DecSize
+            });
+            return newGroupIndex;
+        }
+
+        private bool FlushPackedGroupBuffer(MemoryStream newData, MemoryStream groupIndexData, bool exitProcessOnError)
+        {
+            if (groupIndexData.Length <= 0)
+            {
+                return true;
+            }
+
+            byte[] source = groupIndexData.ToArray();
+            int sourceLen = source.Length;
+
+            byte[] dest = new byte[sourceLen + 100];
+            int destLen = dest.Length;
+
+            int result = compress(dest, ref destLen, source, sourceLen);
+            if (result != 0)
+            {
+                if (exitProcessOnError)
+                {
+                    Console.WriteLine("压缩文件失败....");
+                    Console.WriteLine("按任意键继续...");
+                    Environment.Exit(0);
+                }
+
+                Logger.Error("PackGroup 压缩失败");
+                return false;
+            }
+
+            byte[] compressedData = new byte[destLen];
+            Array.Copy(dest, compressedData, destLen);
+
+            PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
+
+            newData.Write(compressedData, 0, compressedData.Length);
+
+            new_groups.Add(new RDARGroup
+            {
+                ChunkOffset = (uint)newData.Length,
+                DecSize = (uint)groupIndexData.Length
+            });
+
+            groupIndexData.SetLength(0);
+            return true;
+        }
+
+        private void UpdateModernPackStateAfterSave()
+        {
+            if (NewPvfDatas != null)
+            {
+                pvfDatas = NewPvfDatas.ToArray();
+            }
+
+            if (new_groups != null)
+            {
+                pvfGroup = new_groups.Select(it => new RDARGroup
+                {
+                    ChunkOffset = it.ChunkOffset,
+                    DecSize = it.DecSize
+                }).ToList();
+            }
+
+            mapdata.Clear();
+
+            foreach (var file in FileList.Values)
+            {
+                file?.MarkSaved();
+            }
         }
 
         private readonly byte[] _endingcontent =
@@ -543,111 +684,9 @@ namespace PvfCode
         }
         private byte[] PackGroupData()
         {
-            if(FileList == null)
-                return null;
-            using (var new_Data = new MemoryStream())
-            using (var group_index_data = new MemoryStream())
-            {
-                foreach (var file in FileList)
-                {
-                    FileList[file.Key].FileEntity.Size = (uint)FileList[file.Key].FileEntity.FileDataInGroup.Length;
-                    FileList[file.Key].FileEntity.GroupIndex = (uint)new_groups.Count;
-                    FileList[file.Key].FileEntity.InnerOffset = (uint)group_index_data.Length;
-                    group_index_data.Write(FileList[file.Key].FileEntity.FileDataInGroup, 0, (int)FileList[file.Key].FileEntity.Size);
-                    if (group_index_data.Length > 100000)
-                    {
-                        byte[] source = group_index_data.ToArray();
-                        int sourceLen = source.Length;
-
-                        byte[] dest = new byte[sourceLen + 100]; // 假设压缩后的数据最多比原数据多100字节
-                        int destLen = dest.Length;
-
-                        int result = compress(dest, ref destLen, source, sourceLen);
-
-                        if (result != 0)
-                        {
-                            Console.WriteLine("压缩文件失败....");
-                            Console.WriteLine("按任意键继续...");
-                            Environment.Exit(0);
-                        }
-                        byte[] compressedData = new byte[destLen];
-                        Array.Copy(dest, compressedData, destLen);
-
-                        PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
-
-                        new_Data.Write(compressedData, 0, compressedData.Length);
-
-                        RDARGroup new_group = new RDARGroup();
-                        //if (group_index_data.Length > new_Data.Length)
-                        //{
-                        //    Logger.Error($"PackGroup出错，文件名{FileList[file.Key].FileEntity}" );
-                        //    return new byte [0];
-                        //}
-                        new_group.ChunkOffset = (uint)new_Data.Length;
-                        new_group.DecSize = (uint)group_index_data.Length;
-                        new_groups.Add(new_group);
-                        group_index_data.SetLength(0);
-                    }
-                }
-                if (group_index_data.Length > 0)
-                {
-
-                    byte[] source = group_index_data.ToArray();
-                    int sourceLen = source.Length;
-
-                    byte[] dest = new byte[sourceLen + 100]; // 假设压缩后的数据最多比原数据多100字节
-                    int destLen = dest.Length;
-
-                    int result = compress(dest, ref destLen, source, sourceLen);
-
-                    if (result != 0)
-                    {
-                        //Console.WriteLine("压缩文件失败....");
-                        //Console.WriteLine("按任意键继续...");
-                        //Environment.Exit(0);
-                    }
-                    byte[] compressedData = new byte[destLen];
-                    Array.Copy(dest, compressedData, destLen);
-
-                    PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
-
-                    new_Data.Write(compressedData, 0, compressedData.Length);
-
-
-                    //if (new_Data == null)
-                    //{
-                    //    new_Data = compressedData;
-                    //}
-                    //else
-                    //{
-                    //    new_Data = Merge(new_Data, compressedData);
-                    //}
-
-                    if (group_index_data.Length > new_Data.Length)
-                    {
-                        Logger.Error($"PackGroup出错");
-                        return new byte[0];
-                    }
-                    RDARGroup new_group = new RDARGroup();
-                    new_group.ChunkOffset = (uint)new_Data.Length;
-                    new_group.DecSize = (uint)group_index_data.Length;
-                    new_groups.Add(new_group);
-                    group_index_data.SetLength(0);
-                }
-                NewPvfDatas = new_Data.ToArray();
-                using (var group_buffer = new MemoryStream())
-                {
-                    foreach (var group in new_groups)
-                    {
-                        WriteUInt32(group_buffer, group.ChunkOffset);
-                        WriteUInt32(group_buffer, group.DecSize);
-                    }
-                    return group_buffer.ToArray();
-                }
-
-
-            }
-
+            int nValue = 0;
+            int nMaxValue = FileList?.Count ?? 1;
+            return PackGroupData(ref nValue, nMaxValue, null);
         }
         public byte[] PackStringStream(ref int nValue, int nMaxValue, IProgress<double> progress)
         {
@@ -777,115 +816,91 @@ namespace PvfCode
         }
 
         private byte[] PackGroupData(ref int nValue, int nMaxValue, IProgress<double> progress)
-{
-    if (FileList == null)
-        return null;
-
-    using (var new_Data = new MemoryStream())
-    using (var group_index_data = new MemoryStream())
-    {
-        foreach (var kv in FileList)
         {
-            var file = kv.Value;
+            if (FileList == null)
+                return null;
 
-            file.FileEntity.Size       = (uint)file.FileEntity.FileDataInGroup.Length;
-            file.FileEntity.GroupIndex = (uint)new_groups.Count;
-            file.FileEntity.InnerOffset = (uint)group_index_data.Length;
-
-            group_index_data.Write(file.FileEntity.FileDataInGroup, 0, (int)file.FileEntity.Size);
-
-            // 每处理一个文件，加进度
-            nValue++;
-            if ((nValue & 0x1FF) == 0) // 每 512 个报一次
-                progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
-
-            if (group_index_data.Length > 100000)
+            using (var new_Data = new MemoryStream())
+            using (var group_index_data = new MemoryStream())
             {
-                byte[] source = group_index_data.ToArray();
-                int sourceLen = source.Length;
+                HashSet<uint> dirtyOriginalGroups = new();
+                Dictionary<uint, uint> reusableGroupMap = new();
 
-                byte[] dest = new byte[sourceLen + 100];
-                int destLen = dest.Length;
-
-                int result = compress(dest, ref destLen, source, sourceLen);
-                if (result != 0)
+                foreach (var file in FileList.Values)
                 {
-                    Console.WriteLine("压缩文件失败....");
-                    Console.WriteLine("按任意键继续...");
-                    Environment.Exit(0);
+                    if (HasValidOriginalGroup(file) && file.HasContentChanged)
+                    {
+                        dirtyOriginalGroups.Add(file.FileEntity.GroupIndex);
+                    }
                 }
 
-                byte[] compressedData = new byte[destLen];
-                Array.Copy(dest, compressedData, destLen);
-
-                PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
-
-                new_Data.Write(compressedData, 0, compressedData.Length);
-
-                RDARGroup new_group = new RDARGroup
+                HashSet<uint> reusableGroups = new();
+                foreach (var file in FileList.Values)
                 {
-                    ChunkOffset = (uint)new_Data.Length,
-                    DecSize     = (uint)group_index_data.Length
-                };
-                new_groups.Add(new_group);
+                    if (HasValidOriginalGroup(file) && !dirtyOriginalGroups.Contains(file.FileEntity.GroupIndex))
+                    {
+                        reusableGroups.Add(file.FileEntity.GroupIndex);
+                    }
+                }
 
-                group_index_data.SetLength(0);
+                foreach (var oldGroupIndex in reusableGroups.OrderBy(it => it))
+                {
+                    reusableGroupMap[oldGroupIndex] = AppendExistingGroupToOutput(oldGroupIndex, new_Data);
+                }
+
+                foreach (var kv in FileList)
+                {
+                    var file = kv.Value;
+
+                    if (HasValidOriginalGroup(file) &&
+                        reusableGroupMap.TryGetValue(file.FileEntity.GroupIndex, out uint newGroupIndex))
+                    {
+                        file.FileEntity.GroupIndex = newGroupIndex;
+                    }
+                    else
+                    {
+                        byte[] fileData = GetFileDataForPacking(file);
+
+                        file.FileEntity.Size = (uint)fileData.Length;
+                        file.FileEntity.GroupIndex = (uint)new_groups.Count;
+                        file.FileEntity.InnerOffset = (uint)group_index_data.Length;
+
+                        group_index_data.Write(fileData, 0, fileData.Length);
+
+                        if (group_index_data.Length > 100000)
+                        {
+                            if (!FlushPackedGroupBuffer(new_Data, group_index_data, false))
+                            {
+                                return new byte[0];
+                            }
+                        }
+                    }
+
+                    nValue++;
+                    if ((nValue & 0x1FF) == 0)
+                        progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                }
+
+                if (!FlushPackedGroupBuffer(new_Data, group_index_data, false))
+                {
+                    return new byte[0];
+                }
+
+                NewPvfDatas = new_Data.ToArray();
+
+                using (var group_buffer = new MemoryStream())
+                {
+                    foreach (var group in new_groups)
+                    {
+                        WriteUInt32(group_buffer, group.ChunkOffset);
+                        WriteUInt32(group_buffer, group.DecSize);
+                    }
+
+                    progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
+                    return group_buffer.ToArray();
+                }
             }
         }
-
-        if (group_index_data.Length > 0)
-        {
-            byte[] source = group_index_data.ToArray();
-            int sourceLen = source.Length;
-
-            byte[] dest = new byte[sourceLen + 100];
-            int destLen = dest.Length;
-
-            int result = compress(dest, ref destLen, source, sourceLen);
-            if (result != 0)
-            {
-                Logger.Error("PackGroup 压缩失败");
-                // 不直接退出，返回空
-                return new byte[0];
-            }
-
-            byte[] compressedData = new byte[destLen];
-            Array.Copy(dest, compressedData, destLen);
-
-            PvfAlgorithmHelper.PvfDecrypt(compressedData, AppSetting.Instance.pvfPackKey.BodyKey);
-
-            new_Data.Write(compressedData, 0, compressedData.Length);
-
-            if (group_index_data.Length > new_Data.Length)
-            {
-                Logger.Error("PackGroup 出错");
-                return new byte[0];
-            }
-
-            RDARGroup new_group = new RDARGroup
-            {
-                ChunkOffset = (uint)new_Data.Length,
-                DecSize     = (uint)group_index_data.Length
-            };
-            new_groups.Add(new_group);
-            group_index_data.SetLength(0);
-        }
-
-        NewPvfDatas = new_Data.ToArray();
-
-        using (var group_buffer = new MemoryStream())
-        {
-            foreach (var group in new_groups)
-            {
-                WriteUInt32(group_buffer, group.ChunkOffset);
-                WriteUInt32(group_buffer, group.DecSize);
-            }
-
-            progress?.Report(Utools.ProgressHelper.GetProgressNum(nValue, nMaxValue));
-            return group_buffer.ToArray();
-        }
-    }
-}
 
         public void Clear()
         {
@@ -897,6 +912,7 @@ namespace PvfCode
             this.ListFileTable.Clear();
             this.Strtable.Clear();
             this.Strview.Clear();
+            ResetModernPackLoadState();
             this.PvfPackFilePath = null;
             this.PvfIsOpen = false;
             this.EquipmentPartSetTable.Clear();
@@ -1123,6 +1139,10 @@ namespace PvfCode
                             fileStream.Write(group_data, 0, group_data.Length);
                             fileStream.Write(NewPvfDatas, 0, NewPvfDatas.Length);
 
+                            headCN.DataSize = (uint)NewPvfDatas.Length;
+                            headCN.GroupIndexCount = (uint)new_groups.Count;
+                            UpdateModernPackStateAfterSave();
+
                             // 直接拉满
                             progress?.Report(100);
                         }
@@ -1331,6 +1351,7 @@ namespace PvfCode
                     }
                     if (VersionType != PvfVersionType.V70_85)
                     {
+                        ResetModernPackLoadState();
                         
                         using (var reader = new BinaryReader(File.OpenRead(path)))
                         {
@@ -1360,6 +1381,7 @@ namespace PvfCode
                             tempBytes = reader.ReadBytes((int)headCN.StrSize);
 
                             BuildStringStream(tempBytes);
+                            RebuildStringInfoFromPackStrings();
 
                             tempBytes = reader.ReadBytes((int)(8 * headCN.GroupIndexCount));
 
@@ -1405,12 +1427,27 @@ namespace PvfCode
                                 }
 
 
-                                var gropdata = GetGroupData(entry.GroupIndex);
-                                entry.FileDataInGroup = new byte[entry.Size];
                                 entry.file_full_path = file_full_path;
-                                Array.Copy(gropdata, (int)entry.InnerOffset, entry.FileDataInGroup, 0, (int)entry.Size);
+
+                                bool skipPreload = AppSetting.Instance.PvfConfig.ShouldSkipContentPreload(file_full_path);
+                                if (!skipPreload)
+                                {
+                                    entry.FileDataInGroup = ReadEntityData(entry);
+                                }
+                                else
+                                {
+                                    entry.FileDataInGroup = null;
+                                }
 
                                 var item = new PvfFile(entry);
+                                if (skipPreload)
+                                {
+                                    item.SetDataLoader(() => ReadEntityData(entry));
+                                }
+                                else
+                                {
+                                    PreferActualStringOffsetsFromFile(item);
+                                }
 
                                 if (isEditedbyPu || !FileList.ContainsKey(item.FileName))
                                 {
@@ -1424,46 +1461,19 @@ namespace PvfCode
                                     FileList.Add(str, item);
                                     diffLst.Add(item);
                                 }
-                                //Strtable.Loadstringtable();
-                                if (entry.Type == 1)
-                                {
-                                    for (int i = 0; i < entry.FileDataInGroup.Length; i += 5)
-                                    {
-                                        byte type = entry.FileDataInGroup[i];
-                                        switch (type)
-                                        {
 
-                                            case 3:
-                                            case 5:
-                                            case 6:
-                                            case 7:
-                                            case 8:
-                                                int stroff2 = BitConverter.ToInt32(entry.FileDataInGroup, i + 1);
-                                                string str2 = GetStringByOffset(stroff2);
-                                                if (!Strtable.all_string_info.ContainsKey(str2))
-                                                {
-                                                    Strtable.all_string_info.Add(str2, (uint)stroff2);
-                                                    //Strtable.AddStringItem(str2, (uint)stroff2);
-                                                }
-                                                break;
-                                        }
-                                    }
-                                }
-                                //if (entry.Type != 1 && entry.Type != 3) {
-                                //    Logger.Error("entry.Type: "+ entry.Type + " "+ entry.file_full_path);
-                                //}
                                 string ext = Path.GetExtension(entry.file_full_path);
                                 if (string.IsNullOrEmpty(ext))
                                     ext = "<无后缀>";
-                                if (entry.Type != 1)
-                                {
-                                    string key = entry.Type + "|" + ext;
+                                //if (entry.Type != 1)
+                                //{
+                                //    string key = entry.Type + "|" + ext;
 
-                                    if (s_loggedExtType.Add(key))
-                                    {
-                                        Logger.Error("entry.Type: " + entry.Type + " ext: " + ext + " path: " + entry.file_full_path);
-                                    }
-                                }
+                                //    if (s_loggedExtType.Add(key))
+                                //    {
+                                //        Logger.Error("entry.Type: " + entry.Type + " ext: " + ext + " path: " + entry.file_full_path);
+                                //    }
+                                //}
                              
 
                                 // 统计后缀数量
@@ -2595,7 +2605,7 @@ namespace PvfCode
                         var obj = GetFile(path);
                         if (obj == null) return null;
                         var newName = newPath + obj.ShortName;
-                        while (GetFile(newName) != null) newName = "(copy)" + newName;
+                        while (GetFile(newName) != null) newName = newName + "(copy)";
                         obj.Rename(newName);
                         FileList.Remove(path);
                         this.InitFileEntity(obj);
@@ -2609,7 +2619,7 @@ namespace PvfCode
                         if (obj == null) return null;
                         var newName = newPath + obj.ShortName;
                         var newFile = new PvfFile();
-                        while (GetFile(newName) != null) newName = "(copy)" + newName;
+                        while (GetFile(newName) != null) newName = newName + "(copy)";
                         newFile.InitNewCopyFile(obj.Data, newName);
                         this.InitFileEntity(newFile);
                         FileList.Add(newName, newFile);
@@ -2634,7 +2644,7 @@ namespace PvfCode
                         foreach (var x in GetFileObjs(path))
                         {
                             var newName = string.Concat(newPath, x.FileName.Remove(0, delPath));
-                            while (GetFile(newName) != null) newName = "(copy)" + newName;
+                            while (GetFile(newName) != null) newName = newName + "(copy)";
                             FileList.Remove(x.FileName);
                             x.Rename(newName);
                             lst.Add(newName);
@@ -2646,7 +2656,7 @@ namespace PvfCode
                         foreach (var x in GetFileObjs(path))
                         {
                             var newName = string.Concat(newPath, x.FileName.Remove(0, delPath));
-                            while (GetFile(newName) != null) newName = "(copy)" + newName;
+                            while (GetFile(newName) != null) newName = newName + "(copy)";
                             var newFile = new PvfFile();
                             newFile.InitNewCopyFile(x.Data, newName);
                             lst.Add(newFile.FileName);

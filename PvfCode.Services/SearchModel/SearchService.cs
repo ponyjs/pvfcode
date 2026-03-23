@@ -165,7 +165,8 @@ namespace PvfCode.Services.SearchModel
 
                     Parallel.ForEach(sourceFiles, (item, parallelLoopState) =>
                     {
-                        if (CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
+                        if (!ShouldSkipFileContentSearch(item) &&
+                            CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
                             act(item);
                     });
                 }
@@ -180,7 +181,8 @@ namespace PvfCode.Services.SearchModel
                     {
                         try
                         {
-                            if (CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
+                            if (!ShouldSkipFileContentSearch(item) &&
+                                CheckPath(Config.IsUseLikeSearchPath, item.FileName, Config.SearchFolder))
                                 act(item);
                         }
                         catch (Exception ex)
@@ -251,6 +253,17 @@ namespace PvfCode.Services.SearchModel
                 }
             }
             return re;
+        }
+
+        private bool ShouldSkipFileContentSearch(PvfFile? file)
+        {
+            if (file == null || Group.VersionType == PvfVersionType.V70_85 || !Config.UseSkipContentPreloadExtensions)
+            {
+                return false;
+            }
+
+            return Config.Type != SearchType.FileName
+                && AppSetting.Instance.PvfConfig.ShouldSkipContentPreload(file.FileName);
         }
 
         /// <summary>
@@ -662,6 +675,11 @@ namespace PvfCode.Services.SearchModel
             ConcurrentBag<ItemCodePostalData> result = new ConcurrentBag<ItemCodePostalData>();
             Action<KeyValuePair<string, PvfFile>> act = row =>
             {
+                if (ShouldSkipFileContentSearch(row.Value))
+                {
+                    return;
+                }
+
                 if (row.Value.SearchName(this.Group, isStartMatch, keyword,
                              !wholeWordMatch, null))
                 {

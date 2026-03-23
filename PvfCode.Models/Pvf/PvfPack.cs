@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using PvfCode.Models.Pvf.Enums;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using Utools;
@@ -260,19 +261,435 @@ namespace PvfCode.Models.Pvf
                 }
             }
         }
+
+        private string? _pendingPvfKeyLoadNotice;
+        private bool _pendingPvfKeyLoadNoticeIsError;
+
+        public string? ConsumePvfKeyLoadNotice(out bool isError)
+        {
+            lock (this)
+            {
+                isError = _pendingPvfKeyLoadNoticeIsError;
+                string? msg = _pendingPvfKeyLoadNotice;
+                _pendingPvfKeyLoadNotice = null;
+                _pendingPvfKeyLoadNoticeIsError = false;
+                return msg;
+            }
+        }
+
+        private void SetPvfKeyLoadNotice(string message, bool isError)
+        {
+            lock (this)
+            {
+                _pendingPvfKeyLoadNotice = message;
+                _pendingPvfKeyLoadNoticeIsError = isError;
+            }
+        }
+
+        private bool TryLoadPvfKeysFromLocal(out string? error)
+        {
+            error = null;
+            try
+            {
+                string localConfigPath = System.IO.Path.Combine(AppContext.BaseDirectory, "config", "pvfkeys.json");
+                if (!System.IO.File.Exists(localConfigPath))
+                {
+                    error = $"本地配置不存在：{localConfigPath}";
+                    return false;
+                }
+
+                string jsonData = System.IO.File.ReadAllText(localConfigPath);
+                AppSetting.Instance.pvfPackKeyList = JsonConvert.DeserializeObject<List<RDAREncodeKey>>(jsonData) ?? new List<RDAREncodeKey>();
+                if (AppSetting.Instance.pvfPackKeyList.Count <= 0)
+                {
+                    error = "本地配置为空";
+                    return false;
+                }
+
+                AppSetting.Instance.pvfPackKey = AppSetting.Instance.pvfPackKeyList[0];
+                AppSetting.Instance.pvfkeysload = true;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        private bool EnsurePvfKeysLoaded()
+        {
+            if (AppSetting.Instance.pvfkeysload && AppSetting.Instance.pvfPackKeyList != null && AppSetting.Instance.pvfPackKeyList.Count > 0)
+            {
+                return true;
+            }
+
+            try
+            {
+                if (!AppSetting.Instance.pvfkeysload)
+                {
+                    InitPvfKeysInfile().GetAwaiter().GetResult();
+                }
+                if (AppSetting.Instance.pvfkeysload && AppSetting.Instance.pvfPackKeyList != null && AppSetting.Instance.pvfPackKeyList.Count > 0)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppSetting.Instance.pvfkeysload = false;
+                if (TryLoadPvfKeysFromLocal(out var localError))
+                {
+                    SetPvfKeyLoadNotice($"网络 key 拉取失败，已回退使用本地配置。\r\n网络错误：{ex.Message}", false);
+                    return true;
+                }
+
+                SetPvfKeyLoadNotice($"网络 key 拉取失败，且本地配置也不可用。\r\n网络错误：{ex.Message}\r\n本地错误：{localError}", true);
+                return false;
+            }
+
+            if (!AppSetting.Instance.pvfkeysload)
+            {
+                if (TryLoadPvfKeysFromLocal(out var localError))
+                {
+                    SetPvfKeyLoadNotice("网络 key 拉取结果为空，已回退使用本地配置。", false);
+                    return true;
+                }
+
+                SetPvfKeyLoadNotice($"网络 key 拉取结果为空，且本地配置也不可用。\r\n本地错误：{localError}", true);
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool TryGetVersionKeyConfig(PvfVersionType version, out RDAREncodeKey? config)
+        {
+            EnsurePvfKeysLoaded();
+            string versionText = ((int)version).ToString();
+            config = AppSetting.Instance.pvfPackKeyList?.FirstOrDefault(it => it.version == versionText);
+            return config != null;
+        }
+
+        private bool TryParseHashBuffer(byte[] buffer)
+        {
+            if (buffer == null || buffer.Length < 4)
+            {
+                return false;
+            }
+
+            try
+            {
+                using var buf = new MemoryStream(buffer);
+                uint hcount = BitConverter.ToUInt32(buffer, 0);
+                long hsize = 8L * hcount;
+                if (hsize == 0 || buf.Length - 4 < hsize)
+                {
+                    return false;
+                }
+
+                buf.Seek(4, SeekOrigin.Begin);
+                for (int i = 0; i < hcount; i++)
+                {
+                    byte[] hashData = new byte[8];
+                    if (buf.Read(hashData, 0, hashData.Length) != hashData.Length)
+                    {
+                        return false;
+                    }
+                }
+
+                buf.Seek(hsize + 4, SeekOrigin.Begin);
+                byte[] countData = new byte[4];
+                if (buf.Read(countData, 0, 4) != 4)
+                {
+                    return false;
+                }
+
+                uint unusedCount = BitConverter.ToUInt32(countData, 0);
+                long unusedSize = 4L * unusedCount;
+                return buf.Length >= hsize + 8 + unusedSize;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private bool TryParseStringBuffer(byte[] buffer)
+        {
+            if (buffer == null || buffer.Length < 16)
+            {
+                return false;
+            }
+
+            try
+            {
+                using var buf = new MemoryStream(buffer);
+                using var reader = new BinaryReader(buf);
+
+                _ = reader.ReadUInt32();
+                _ = reader.ReadUInt32();
+                uint v6 = reader.ReadUInt32();
+                uint v7 = reader.ReadUInt32();
+
+                uint compSize = v6 ^ AppSetting.Instance.pvfPackKey.StringValue2;
+                uint decSize = compSize ^ v7;
+                if (compSize == 0 || decSize == 0 || compSize > buffer.Length)
+                {
+                    return false;
+                }
+
+                byte[] ba = reader.ReadBytes((int)compSize);
+                if (ba.Length != compSize)
+                {
+                    return false;
+                }
+
+                PvfAlgorithmHelper.pvfDecrypt2(ba, AppSetting.Instance.pvfPackKey.StringAKey);
+                using (var compressedStream = new MemoryStream(ba))
+                using (var decompressedStream = new MemoryStream())
+                {
+                    compressedStream.Seek(2, SeekOrigin.Begin);
+                    using var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress);
+                    deflateStream.CopyTo(decompressedStream);
+                }
+
+                v6 = reader.ReadUInt32();
+                v7 = reader.ReadUInt32();
+
+                compSize = v6 ^ AppSetting.Instance.pvfPackKey.StringValue1;
+                decSize = compSize ^ v7;
+                if (compSize == 0 || decSize == 0 || compSize > buffer.Length)
+                {
+                    return false;
+                }
+
+                byte[] bw = reader.ReadBytes((int)compSize);
+                if (bw.Length != compSize)
+                {
+                    return false;
+                }
+
+                PvfAlgorithmHelper.pvfDecrypt2(bw, AppSetting.Instance.pvfPackKey.StringWKey);
+                using (var compressedStream = new MemoryStream(bw))
+                using (var decompressedStream = new MemoryStream())
+                {
+                    compressedStream.Seek(2, SeekOrigin.Begin);
+                    using var deflateStream = new DeflateStream(compressedStream, CompressionMode.Decompress);
+                    deflateStream.CopyTo(decompressedStream);
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private bool LooksLikeModernHeader(string path, RDAREncodeKey config)
+        {
+            var originalKey = AppSetting.Instance.pvfPackKey;
+            try
+            {
+                AppSetting.Instance.pvfPackKey = config;
+                using var reader = new BinaryReader(System.IO.File.OpenRead(path));
+                long fileLength = reader.BaseStream.Length;
+                if (fileLength < 0x30)
+                {
+                    return false;
+                }
+
+                byte[] tempBytes = reader.ReadBytes(0x30);
+                PvfAlgorithmHelper.PvfDecrypt(tempBytes, AppSetting.Instance.pvfPackKey.HeadKey);
+
+                PackHeadCN head = PackHeadCN.FromBytes(tempBytes);
+                if (head.EntityCount == 0 || head.GroupIndexCount == 0 || head.HashSize == 0 || head.StrSize == 0)
+                {
+                    return false;
+                }
+
+                long entityBytes = (long)head.EntityCount * 24;
+                long groupBytes = (long)head.GroupIndexCount * 8;
+                long totalBytes = 0x30L + entityBytes + head.HashSize + head.StrSize + groupBytes + head.DataSize;
+                if (entityBytes <= 0 || groupBytes <= 0 || totalBytes > fileLength || totalBytes <= 0)
+                {
+                    return false;
+                }
+
+                reader.BaseStream.Seek(0x30 + entityBytes, SeekOrigin.Begin);
+                byte[] hashBytes = reader.ReadBytes((int)head.HashSize);
+                if (hashBytes.Length != head.HashSize)
+                {
+                    return false;
+                }
+                PvfAlgorithmHelper.PvfDecrypt(hashBytes, AppSetting.Instance.pvfPackKey.HashKey);
+                if (!TryParseHashBuffer(hashBytes))
+                {
+                    return false;
+                }
+
+                byte[] strBytes = reader.ReadBytes((int)head.StrSize);
+                if (strBytes.Length != head.StrSize || !TryParseStringBuffer(strBytes))
+                {
+                    return false;
+                }
+
+                byte[] groupBytesBuffer = reader.ReadBytes((int)groupBytes);
+                if (groupBytesBuffer.Length != groupBytes)
+                {
+                    return false;
+                }
+                PvfAlgorithmHelper.PvfDecrypt(groupBytesBuffer, AppSetting.Instance.pvfPackKey.GroupWKey);
+                using var groupStream = new MemoryStream(groupBytesBuffer);
+                using var groupReader = new BinaryReader(groupStream);
+                uint previousChunkOffset = 0;
+                for (int i = 0; i < head.GroupIndexCount; i++)
+                {
+                    uint chunkOffset = groupReader.ReadUInt32();
+                    uint decSize = groupReader.ReadUInt32();
+                    if (chunkOffset < previousChunkOffset || decSize == 0)
+                    {
+                        return false;
+                    }
+                    previousChunkOffset = chunkOffset;
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                AppSetting.Instance.pvfPackKey = originalKey;
+            }
+        }
+
+        private bool LooksLikeLegacyHeader(string path)
+        {
+            try
+            {
+                using var reader = new BinaryReader(System.IO.File.OpenRead(path));
+                long fileLength = reader.BaseStream.Length;
+                if (fileLength < 24)
+                {
+                    return false;
+                }
+
+                int guidLen = reader.ReadInt32();
+                if (guidLen <= 0 || guidLen > 1024)
+                {
+                    return false;
+                }
+
+                byte[] guid = reader.ReadBytes(guidLen);
+                if (guid.Length != guidLen)
+                {
+                    return false;
+                }
+
+                int fileVersion = reader.ReadInt32();
+                int fileTreeLength = reader.ReadInt32();
+                uint fileTreeChecksum = reader.ReadUInt32();
+                int fileCount = reader.ReadInt32();
+
+                if (fileVersion <= 0 || fileVersion > 100000 || fileTreeLength <= 0 || fileCount < 0)
+                {
+                    return false;
+                }
+
+                byte[] fileTreeBytes = reader.ReadBytes(fileTreeLength);
+                if (fileTreeBytes.Length != fileTreeLength)
+                {
+                    return false;
+                }
+
+                byte[] decryptedTree = PvfAlgorithmHelper.DecryptionPvf(fileTreeBytes, fileTreeLength, fileTreeChecksum);
+                using var treeReader = new BinaryReader(new MemoryStream(decryptedTree));
+                for (int i = 0; i < fileCount; i++)
+                {
+                    uint fileNameChecksum = treeReader.ReadUInt32();
+                    int fileNameLength = treeReader.ReadInt32();
+                    if (fileNameLength < 0 || fileNameLength > 65535)
+                    {
+                        return false;
+                    }
+                    byte[] fileNameBytes = treeReader.ReadBytes(fileNameLength);
+                    if (fileNameBytes.Length != fileNameLength)
+                    {
+                        return false;
+                    }
+                    int dataLen = treeReader.ReadInt32();
+                    uint checksum = treeReader.ReadUInt32();
+                    int offset = treeReader.ReadInt32();
+                    if (dataLen < 0 || offset < 0)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public bool TryAutoDetectVersionType(string path, out PvfVersionType versionType)
+        {
+            versionType = AppSetting.Instance.PvfConfig.DefaultVersionType;
+            if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path))
+            {
+                return false;
+            }
+
+            try
+            {
+                EnsurePvfKeysLoaded();
+
+                using (var reader = new BinaryReader(System.IO.File.OpenRead(path)))
+                {
+                    long fileLength = reader.BaseStream.Length;
+
+                    foreach (var candidate in new[] { PvfVersionType.V110_NOW, PvfVersionType.V90_100, PvfVersionType.V86_90 })
+                    {
+                        if (TryGetVersionKeyConfig(candidate, out var config) &&
+                            config != null &&
+                            LooksLikeModernHeader(path, config))
+                        {
+                            versionType = candidate;
+                            return true;
+                        }
+                    }
+                }
+
+                if (LooksLikeLegacyHeader(path))
+                {
+                    versionType = PvfVersionType.V70_85;
+                    return true;
+                }
+            }
+            catch
+            {
+            }
+
+            return false;
+        }
+
         public PvfVersionType VersionType {
             get
             {
-                if (AppSetting.Instance.pvfkeysload == false)
-                    InitPvfKeysInfile();
+                EnsurePvfKeysLoaded();
                 string v = ((int)AppSetting.Instance.PvfConfig.DefaultVersionType).ToString();
                 ChangeVersion(v);
                 return AppSetting.Instance.PvfConfig.DefaultVersionType;
             }
             set
             {
-                if (AppSetting.Instance.pvfkeysload == false)
-                    InitPvfKeysInfile();
+                EnsurePvfKeysLoaded();
                 AppSetting.Instance.PvfConfig.DefaultVersionType = value;
                 this.DoNotify(nameof(VersionType));
                 string v = ((int)AppSetting.Instance.PvfConfig.DefaultVersionType).ToString();
@@ -427,6 +844,147 @@ namespace PvfCode.Models.Pvf
                 AppendStringW(tempString);
                 Strtable.all_string_info[data] = off;
                 return off;
+            }
+        }
+
+        protected void ResetModernPackLoadState()
+        {
+            PvfEntities.Clear();
+            pvfGroup.Clear();
+            stringA.Clear();
+            stringW.Clear();
+            mapdata.Clear();
+            pvfFilePathHash.Clear();
+            file_path_map.Clear();
+            file_name_map.Clear();
+            hash_map.Clear();
+            hash_unused_map.Clear();
+            pvfAllPathHash.Clear();
+            new_groups.Clear();
+            pvfDatas = null;
+            NewPvfDatas = null;
+            Strtable.all_string_info.Clear();
+        }
+
+        protected void RebuildStringInfoFromPackStrings()
+        {
+            Strtable.all_string_info.Clear();
+
+            if (stringA.Count > 0)
+            {
+                IndexAsciiPackStrings(stringA[0]);
+            }
+
+            if (stringW.Count > 0)
+            {
+                IndexUnicodePackStrings(stringW[0]);
+            }
+        }
+
+        public void PreferActualStringOffsetsFromFile(PvfFile file)
+        {
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType == PvfVersionType.V70_85)
+            {
+                return;
+            }
+
+            if (file == null || file.FileEntity == null || file.FileEntity.Type != 1 || file.ActualStringOffsetsPreferred)
+            {
+                return;
+            }
+
+            byte[] fileData = file.Data;
+            if (fileData == null || file.DataLen < 5)
+            {
+                return;
+            }
+
+            lock (Strtable)
+            {
+                for (int index = 0; index + 4 < file.DataLen; index += 5)
+                {
+                    byte type = fileData[index];
+                    switch (type)
+                    {
+                        case 3:
+                        case 5:
+                        case 6:
+                        case 7:
+                        case 8:
+                            int offset = BitConverter.ToInt32(fileData, index + 1);
+                            string text = GetStringByOffset(offset);
+                            if (!string.IsNullOrEmpty(text))
+                            {
+                                Strtable.all_string_info[text] = (uint)offset;
+                            }
+                            break;
+                    }
+                }
+            }
+
+            file.ActualStringOffsetsPreferred = true;
+        }
+
+        private void IndexAsciiPackStrings(byte[] data)
+        {
+            if (data == null || data.Length == 0)
+            {
+                return;
+            }
+
+            int start = 0;
+            for (int index = 0; index <= data.Length; index++)
+            {
+                if (index < data.Length && data[index] != 0)
+                {
+                    continue;
+                }
+
+                if (index > start)
+                {
+                    string text = Encoding.ASCII.GetString(data, start, index - start);
+                    if (!string.IsNullOrEmpty(text) && !Strtable.all_string_info.ContainsKey(text))
+                    {
+                        Strtable.all_string_info.Add(text, (uint)(start * 2));
+                    }
+                }
+
+                start = index + 1;
+            }
+        }
+
+        private void IndexUnicodePackStrings(ushort[] data)
+        {
+            if (data == null || data.Length == 0)
+            {
+                return;
+            }
+
+            int start = 0;
+            for (int index = 0; index <= data.Length; index++)
+            {
+                if (index < data.Length && data[index] != 0)
+                {
+                    continue;
+                }
+
+                if (index > start)
+                {
+                    int length = index - start;
+                    char[] chars = new char[length];
+                    for (int i = 0; i < length; i++)
+                    {
+                        chars[i] = (char)data[start + i];
+                    }
+
+                    string text = new string(chars);
+                    if (!string.IsNullOrEmpty(text) && !Strtable.all_string_info.ContainsKey(text))
+                    {
+                        Strtable.all_string_info.Add(text, (uint)(start * 2 + 1));
+                    }
+                }
+
+                start = index + 1;
             }
         }
       

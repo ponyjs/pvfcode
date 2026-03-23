@@ -625,7 +625,6 @@ namespace PvfCode.ViewModels.Bars
                 return;
             }
 
-            // 弹出版本选择对话框
             var currentVersionName = AppSetting.Instance.PvfConfig.DefaultVersionType.ToString();
             var dlg = new DialogSelectPvfVersion(currentVersionName);
             dlg.Owner = App.Current.MainWindow;

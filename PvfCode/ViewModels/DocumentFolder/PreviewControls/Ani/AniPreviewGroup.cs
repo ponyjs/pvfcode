@@ -17,7 +17,10 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
     public class AniFileGroup : ViewModelBase, System.IDisposable
     {
         private static readonly Regex CFormatIntPlaceholderRegex = new Regex("%(?:(0?)(\\d+))?d", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private const int MaxPreviewFrameCount = 2000;
+        private const int MaxMissFramesBeforeAbort = 1024;
         private IReadOnlyList<int> _imgPathFormatArgs;
+        public bool PreviewBlocked { get; private set; }
 
         public string FilePath
         {
@@ -50,6 +53,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             }
             this.AniFileData = val;
             _imgPathFormatArgs = imgPathFormatArgs;
+            TrimFramesForPreviewIfNeeded(isDesigner);
             LoadImagePack(isDesigner);
             return Task.FromResult(true);
         }
@@ -77,6 +81,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 if (TryLoadAniFromScript(file, out var scriptAni))
                 {
                     this.AniFileData = scriptAni;
+                    TrimFramesForPreviewIfNeeded(isDesigner);
                     LoadImagePack(isDesigner);
                     return Task.FromResult(true);
                 }
@@ -84,6 +89,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 if (TryLoadAniFromBinary(file, out var binaryAni) && !LooksLikeInvalidAni(binaryAni))
                 {
                     this.AniFileData = binaryAni;
+                    TrimFramesForPreviewIfNeeded(isDesigner);
                     LoadImagePack(isDesigner);
                     return Task.FromResult(true);
                 }
@@ -93,6 +99,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 if (TryLoadAniFromBinary(file, out var binaryAni) && !LooksLikeInvalidAni(binaryAni))
                 {
                     this.AniFileData = binaryAni;
+                    TrimFramesForPreviewIfNeeded(isDesigner);
                     LoadImagePack(isDesigner);
                     return Task.FromResult(true);
                 }
@@ -101,6 +108,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 if (TryLoadAniFromScript(file, out var scriptAni, logAsFallback: true))
                 {
                     this.AniFileData = scriptAni;
+                    TrimFramesForPreviewIfNeeded(isDesigner);
                     LoadImagePack(isDesigner);
                     return Task.FromResult(true);
                 }
@@ -114,9 +122,28 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                 return Task.FromResult(false);
             }
             this.AniFileData = finalBinaryAni;
+            TrimFramesForPreviewIfNeeded(isDesigner);
             LoadImagePack(isDesigner);
 
             return Task.FromResult(true);
+        }
+
+        private void TrimFramesForPreviewIfNeeded(bool isDesigner)
+        {
+            if (isDesigner || AniFileData?.Items == null)
+            {
+                return;
+            }
+
+            if (AniFileData.Items.Count <= MaxPreviewFrameCount)
+            {
+                return;
+            }
+
+            int originalCount = AniFileData.Items.Count;
+            PreviewBlocked = true;
+            AniFileData.Items.Clear();
+            AppCore.Logger.Warning($"ANI预览帧数过大，已禁用预览。file={FilePath} originalFrames={originalCount} maxAllowedFrames={MaxPreviewFrameCount}");
         }
 
         private static bool ShouldPreferScriptParser(PvfFile file)
@@ -223,6 +250,10 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             {
                 return Task.CompletedTask;
             }
+            if (PreviewBlocked)
+            {
+                return Task.CompletedTask;
+            }
             if (ImagePack2Service.Instance.Count == 0) return Task.CompletedTask;
             if (ImagePack2Service.Instance.NpkImgDIC == null || ImagePack2Service.Instance.NpkImgDIC.Count == 0)
             {
@@ -250,6 +281,7 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             int npkFileMissingCount = 0;
             int npkPathMissCount = 0;
             int npkIndexOutOfRangeCount = 0;
+            bool abortedByProtection = false;
             int detailCount = 0;
             const int maxDetailCount = 15;
             StringBuilder detailBuilder = new StringBuilder();
@@ -324,13 +356,25 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
                     frame.Image.ImgFile = imgList[frame.Image.Index];
                     loadedImageCount++;
                 }
+
+                int failedImageCount = dicPathMissCount + dicIndexOutOfRangeCount + npkFileMissingCount + npkPathMissCount + npkIndexOutOfRangeCount;
+                if (!isDesigner &&
+                    loadedImageCount == 0 &&
+                    imageFrameCount >= MaxMissFramesBeforeAbort &&
+                    failedImageCount >= imageFrameCount)
+                {
+                    abortedByProtection = true;
+                    AddDetail($"[保护中止] 连续{imageFrameCount}帧未加载到图片，已停止继续扫描。");
+                    break;
+                }
             }
 
             bool hasAbnormalIssue =
                 dicIndexOutOfRangeCount > 0 ||
                 npkFileMissingCount > 0 ||
                 npkPathMissCount > 0 ||
-                npkIndexOutOfRangeCount > 0;
+                npkIndexOutOfRangeCount > 0 ||
+                abortedByProtection;
             bool shouldPrintDetailLog = loadedImageCount == 0 || hasAbnormalIssue;
             if (shouldPrintDetailLog)
             {
@@ -343,10 +387,11 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             if (imageFrameCount > 0 && loadedImageCount == 0)
             {
                 AppCore.Logger.Warning($"ANI预览未加载到任何图片，请检查上方[ANI预览诊断]日志。文件：{FilePath}");
+                return Task.CompletedTask;
             }
 
             //初始化图像效果
-            foreach (var item in this.AniFileData.Items)
+            foreach (var item in this.AniFileData.Items.Where(it => it?.Image?.ImgFile != null))
             {
                 App.Current.Dispatcher.Invoke(() =>
                 {

@@ -252,6 +252,20 @@ namespace PvfCode.ViewModels.Preview
 
             bool success = await Task.Run(() => _aniData.LoadData(this.File, imgPathFormatArgs: _imgPathFormatArgs));
 
+            if (_aniData?.PreviewBlocked == true)
+            {
+                Message = "ANI帧数过大，已禁用预览";
+                IsLoading = false;
+                return;
+            }
+
+            if (!_aniData?.ImgLoadSuccess ?? true)
+            {
+                Message = "ANI未加载到有效图片，已跳过预览";
+                IsLoading = false;
+                return;
+            }
+
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null || _aniData.AniFileData.Items.Count == 0)
             {
                 Message = "ANI数据加载失败";
@@ -356,6 +370,19 @@ namespace PvfCode.ViewModels.Preview
 
             _aniData = new AniFileGroup();
             bool success = await Task.Run(() => _aniData.LoadData(parentAniFile, imgPathFormatArgs: null));
+            if (_aniData?.PreviewBlocked == true)
+            {
+                Message = "ANI帧数过大，已禁用预览";
+                IsLoading = false;
+                return;
+            }
+
+            if (!_aniData?.ImgLoadSuccess ?? true)
+            {
+                Message = "ANI未加载到有效图片，已跳过预览";
+                IsLoading = false;
+                return;
+            }
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null)
             {
                 Message = "父动画加载失败";

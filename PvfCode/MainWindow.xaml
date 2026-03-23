@@ -654,6 +654,14 @@
                                                 Stretch="Fill" />
                                         </dxe:ButtonInfo.Content>
                                     </dxe:ButtonInfo>
+                                    <dxe:ButtonInfo ButtonKind="Toggle"
+                                        ClickMode="Press"
+                                        IsChecked="{Binding MainWindowSearchConfig.UseSkipContentPreloadExtensions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="搜索时应用新版PVF跳过后缀规则">
+                                        <dxe:ButtonInfo.Content>
+                                            <TextBlock FontSize="11" Text="跳" />
+                                        </dxe:ButtonInfo.Content>
+                                    </dxe:ButtonInfo>
                                 </dxe:ButtonEdit.Buttons>
                             </dxe:ButtonEdit>
                         </DataTemplate>

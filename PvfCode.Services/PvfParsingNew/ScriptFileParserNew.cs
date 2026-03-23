@@ -57,10 +57,12 @@ namespace PvfCode.Services.PvfParsingNew
             }
             else {
                 if (file.Data == null || file.DataLen < 5) return;
+                _pack.PreferActualStringOffsetsFromFile(file);
+                var fileData = file.Data;
                 for (var index = 0; index < file.DataLen; index += 5)
                 {
-                    var type = file.FileEntity.FileDataInGroup[index];
-                    var data = BitConverter.ToInt32(file.Data, index + 1);
+                    var type = fileData[index];
+                    var data = BitConverter.ToInt32(fileData, index + 1);
                     switch (type)
                     {
                         case 0://int
