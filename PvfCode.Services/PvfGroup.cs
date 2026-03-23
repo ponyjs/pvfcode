@@ -1232,7 +1232,8 @@ namespace PvfCode
             return true;
         }
         static HashSet<string> s_loggedExtType = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
+        static HashSet<string> s_loggedExt = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static Dictionary<string, int> s_extCount = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         /// <summary>
         ///     打开封包
         /// </summary>
@@ -1451,12 +1452,11 @@ namespace PvfCode
                                 //if (entry.Type != 1 && entry.Type != 3) {
                                 //    Logger.Error("entry.Type: "+ entry.Type + " "+ entry.file_full_path);
                                 //}
+                                string ext = Path.GetExtension(entry.file_full_path);
+                                if (string.IsNullOrEmpty(ext))
+                                    ext = "<无后缀>";
                                 if (entry.Type != 1)
                                 {
-                                    string ext = Path.GetExtension(entry.file_full_path);
-                                    if (string.IsNullOrEmpty(ext))
-                                        ext = "<无后缀>";
-
                                     string key = entry.Type + "|" + ext;
 
                                     if (s_loggedExtType.Add(key))
@@ -1464,6 +1464,19 @@ namespace PvfCode
                                         Logger.Error("entry.Type: " + entry.Type + " ext: " + ext + " path: " + entry.file_full_path);
                                     }
                                 }
+                             
+
+                                // 统计后缀数量
+                                if (s_extCount.ContainsKey(ext))
+                                    s_extCount[ext]++;
+                                else
+                                    s_extCount[ext] = 1;
+
+                                // 每个后缀只打印一次
+                                //if (s_loggedExt.Add(ext))
+                                //{
+                                //    Logger.Error("entry.Type: " + entry.Type + " ext: " + ext + " path: " + entry.file_full_path);
+                                //}
                                 if (index % 512 == 0) {
                                     progress.Report(Utools.ProgressHelper.GetProgressNum(index, PvfEntities.Count));
                                 }
@@ -1515,7 +1528,10 @@ namespace PvfCode
                         }
                         progress.Report(100);
                     }
-
+                    foreach (var kv in s_extCount.OrderByDescending(x => x.Value))
+                    {
+                        Logger.Debug("ext: " + kv.Key + " count: " + kv.Value);
+                    }
                     Task.Run(() =>
                     {
                         var stringtableFile = GetFile("stringtable.bin");
