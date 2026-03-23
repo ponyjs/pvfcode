@@ -350,6 +350,22 @@ namespace PvfCode
                 _DefaultEncoding = value;
             }
         }
+        public EncodingType GetEncoding(PvfFile File)
+        {
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
+            {
+                if (File.FileEntity.Type != 1)
+                {
+                    return EncodingType.Unicode;
+                }
+                else
+                {
+                    return AppSetting.Instance.PvfConfig.DefaultEncoding;
+                }
+            }
+
+            return AppSetting.Instance.PvfConfig.DefaultEncoding;
+        }
         private PvfVersionType? _DefaultVersionType;
         private int? _DefaultcodeOffset;
         public int DefaultcodeOffset

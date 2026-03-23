@@ -82,6 +82,7 @@ namespace PvfCode
         lua,
         xui,
         cos,
+        ctp,
         未知
     }
 }

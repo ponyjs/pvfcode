@@ -53,7 +53,8 @@ namespace PvfCode
                 FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
                 Checksum = FileNameBytesChecksum;
                 FileEntity = new RDAREntity();
-                FileEntity.Type = IsType3Files ? 3 : 1;
+                //FileEntity.Type = IsType3Files ? 3 : 1;
+                FileEntity.Type = GetFileType;
                 FileEntity.file_full_path = fileName;
                 IsUpdated = true;
                 this.IsNewFile = true;
@@ -264,8 +265,32 @@ namespace PvfCode
         ///     判断文件是否为二进制ANI文件
         /// </summary>
         public bool IsBinaryAniFile => !IsScriptFile && FileName.EndsWith(".ani");
- 
-        public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos");
+
+        //public bool IsType3Files => FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos") || FileName.EndsWith(".ctp");
+        public bool IsType3Files
+        {
+            get
+            {
+                return FileEntity.Type != 1;
+            }
+        }
+        public int GetFileType
+        {
+            get
+            {
+                if (FileName.EndsWith(".lua") || FileName.EndsWith(".xui") || FileName.EndsWith(".str") || FileName.EndsWith(".cos")|| FileName.EndsWith(".atlas")|| FileName.EndsWith(".json"))
+                {
+                    return 3;
+                }
+                else if (FileName.EndsWith(".ctp") || FileName.EndsWith(".skel"))
+                {
+                    return 4;
+                }
+                else { 
+                    return 1;
+                }
+            }
+        }
         /// <summary>
         /// 扩展名
         /// </summary>
@@ -368,7 +393,8 @@ namespace PvfCode
             if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
             {
                 FileEntity.file_full_path = FileName;
-                FileEntity.Type = IsType3Files ? 3 : 1;
+                //FileEntity.Type = IsType3Files ? 3 : 1;
+                FileEntity.Type = GetFileType;
             }
         }
         public override string ToString()

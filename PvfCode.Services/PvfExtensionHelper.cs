@@ -75,6 +75,18 @@ namespace PvfCode
             {
                 encoding = AppSetting.Instance.PvfConfig.DefaultEncoding;
             }
+            if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
+            {
+                
+                if (file.FileEntity.Type != 1)
+                {
+                    encoding = EncodingType.Unicode;
+                }
+                else
+                {
+                    encoding = AppSetting.Instance.PvfConfig.DefaultEncoding;
+                }
+            }
             if (useCompatibleDecompiler == null)
             {
                 useCompatibleDecompiler = AppSetting.Instance.PvfConfig.UseCompatibleDecompiler;

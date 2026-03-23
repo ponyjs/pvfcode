@@ -232,7 +232,7 @@ namespace PvfCode.Services.SearchModel
                 return !Config.FileTypesString.Contains(System.IO.Path.GetExtension(filePath));
             }
         }
-
+        
         private ResultData CheckError()
         {
             ResultData re = new ResultData();
@@ -460,7 +460,7 @@ namespace PvfCode.Services.SearchModel
                         {
                             if (file.FileName != "stringtable.bin")
                             {
-                                var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.DefaultEncoding);
+                                var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.GetEncoding(file));
                                 if (text != null)
                                 {
                                     bool find = false;
@@ -484,7 +484,7 @@ namespace PvfCode.Services.SearchModel
                         {
                             if (file.FileName != "stringtable.bin")
                             {
-                                var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.DefaultEncoding);
+                                var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.GetEncoding(file));
                                 if (text != null)
                                 {
                                     bool find = false;
@@ -520,7 +520,7 @@ namespace PvfCode.Services.SearchModel
             if (Config.SourceType != SearchSourceType.AllFiles)
                 act = file =>
                 {
-                    var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.DefaultEncoding);
+                    var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.GetEncoding(file));
                     if (text != null && text.Length != 0)
                     {
                         int startIndex = text.IndexOf(this.Config.ScriptContentStart, StringComparison.Ordinal);
@@ -533,7 +533,7 @@ namespace PvfCode.Services.SearchModel
             else
                 act = file =>
                 {
-                    var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.DefaultEncoding);
+                    var text = Group.GetFileText(file, AppSetting.Instance.PvfConfig.GetEncoding(file));
                     if (text != null && text.Length != 0)
                     {
                         int startIndex = text.IndexOf(this.Config.ScriptContentStart, StringComparison.Ordinal);
@@ -586,7 +586,22 @@ namespace PvfCode.Services.SearchModel
 
             return act;
         }
+        //public static EncodingType GetSearchEncoding(PvfFile File)
+        //{
+        //    if (AppSetting.Instance.PvfConfig.DefaultVersionType != PvfVersionType.V70_85)
+        //    {
+        //        if (File.FileEntity.Type != 1)
+        //        {
+        //            return EncodingType.Unicode;
+        //        }
+        //        else
+        //        {
+        //            return AppSetting.Instance.PvfConfig.DefaultEncoding;
+        //        }
+        //    }
 
+        //    return AppSetting.Instance.PvfConfig.DefaultEncoding;
+        //}
         /// <summary>
         /// 添加搜索结果
         /// </summary>

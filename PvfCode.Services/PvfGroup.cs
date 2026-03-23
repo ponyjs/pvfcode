@@ -1231,6 +1231,7 @@ namespace PvfCode
             stream.Seek(0, SeekOrigin.Begin);
             return true;
         }
+        static HashSet<string> s_loggedExtType = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         ///     打开封包
@@ -1385,7 +1386,7 @@ namespace PvfCode
                             foreach (var entry in PvfEntities)
                             {
 
-                                //Logger.Info("处理文件中：[" + index.ToString() + "/" + PvfEntities.Count + "]");
+                                //Logger.Debug("处理文件中：[" + index.ToString() + "/" + PvfEntities.Count + "]");
                                 var file_full_path = "";
                                 index++;
                                 if (entry.PathOffset == -1)
@@ -1447,8 +1448,29 @@ namespace PvfCode
                                         }
                                     }
                                 }
-                                if (index % 512 == 0)
+                                //if (entry.Type != 1 && entry.Type != 3) {
+                                //    Logger.Error("entry.Type: "+ entry.Type + " "+ entry.file_full_path);
+                                //}
+                                if (entry.Type != 1)
+                                {
+                                    string ext = Path.GetExtension(entry.file_full_path);
+                                    if (string.IsNullOrEmpty(ext))
+                                        ext = "<无后缀>";
+
+                                    string key = entry.Type + "|" + ext;
+
+                                    if (s_loggedExtType.Add(key))
+                                    {
+                                        Logger.Error("entry.Type: " + entry.Type + " ext: " + ext + " path: " + entry.file_full_path);
+                                    }
+                                }
+                                if (index % 512 == 0) {
                                     progress.Report(Utools.ProgressHelper.GetProgressNum(index, PvfEntities.Count));
+                                }
+                                //if (index % 5120 == 0)
+                                //{
+                                //    Logger.Debug("处理文件中：[" + index.ToString() + "/" + PvfEntities.Count + "]");
+                                //}
                             }
 
                             //if (Strtable.all_string_info.ContainsKey("[name]"))
