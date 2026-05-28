@@ -31,6 +31,7 @@ namespace PvfCode.NPK.Utils
         public const string SOUND_DIR = "SoundPacks";
 
         private const string KEY_HEADER = "puchikon@neople dungeon and fighter ";
+        private const FileShare ReadCompatibleShare = FileShare.ReadWrite | FileShare.Delete;
 
         public static Encoding Encoding = Encoding.UTF8;
 
@@ -54,6 +55,12 @@ namespace PvfCode.NPK.Utils
                 cs[255] = 0;
                 return key = cs;
             }
+        }
+
+        private static FileStream OpenReadCompatible(string filePath, bool useAsync = false)
+        {
+            // 读取NPK时允许其他进程继续读写或替换文件，减少预览与扫描/同步/补丁进程之间的文件占用冲突。
+            return new FileStream(filePath, FileMode.Open, FileAccess.Read, ReadCompatibleShare, bufferSize: 4096, useAsync: useAsync);
         }
 
         /// <summary>
@@ -229,7 +236,7 @@ namespace PvfCode.NPK.Utils
 
         public static List<ImagePack> ReadNpk(string filePath)
         {
-            using (var stream = File.OpenRead(filePath))
+            using (var stream = OpenReadCompatible(filePath))
             {
                 return ReadNpk(stream);
             }
@@ -273,7 +280,7 @@ namespace PvfCode.NPK.Utils
             npkFilePathDic.TryAdd(fileNameId, fileName);
             try
             {
-                using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 4096, useAsync: true))
+                using (var stream = OpenReadCompatible(filePath, useAsync: true))
                 {
                     if (stream.ReadString(Encoding.Default) == NPK_FlAG)
                     {
@@ -385,7 +392,7 @@ namespace PvfCode.NPK.Utils
         {
             try
             {
-                using (Stream stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (Stream stream = OpenReadCompatible(filePath))
                 {
                     var flag = stream.ReadString();
                     if (flag == NPK_FlAG)
@@ -658,7 +665,7 @@ namespace PvfCode.NPK.Utils
             {
                 return list;
             }
-            using (var stream = File.OpenRead(file))
+            using (var stream = OpenReadCompatible(file))
             {
                 if (onlyPath)
                 {
@@ -686,7 +693,7 @@ namespace PvfCode.NPK.Utils
 
         public static ImagePack LoadWithPath(string file, string name)
         {
-            using (var stream = File.OpenRead(file))
+            using (var stream = OpenReadCompatible(file))
             {
                 return LoadWithPath(stream, name);
             }
@@ -710,7 +717,7 @@ namespace PvfCode.NPK.Utils
         /// <returns></returns>
         public static List<ImagePack> LoadWithPathArray(string file, params string[] args)
         {
-            using (var fs = File.OpenRead(file))
+            using (var fs = OpenReadCompatible(file))
             {
                 return LoadWithPathArray(fs, args);
             }
@@ -723,7 +730,7 @@ namespace PvfCode.NPK.Utils
 
         public static List<ImagePack> LoadAll(string file, Predicate<ImagePack> predicate)
         {
-            using (var fs = File.OpenRead(file))
+            using (var fs = OpenReadCompatible(file))
             {
                 return LoadAll(fs, predicate);
             }
