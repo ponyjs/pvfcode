@@ -205,6 +205,7 @@ namespace PvfCode
         public int DELAY { get; set; }
 
         private ImageSource _ImageSource;
+        private bool _imageSourceLoadFailed;
 
         /// <summary>
         /// 图片文件 在此处单独调用因为图片效果可能有染色或线行减淡什么的！！！
@@ -214,15 +215,25 @@ namespace PvfCode
             get
             {
                 if (this.Image == null || string.IsNullOrEmpty(Image.Img) || Image.ImgFile == null) return null;
-                if (_ImageSource == null)
+                if (_ImageSource == null && !_imageSourceLoadFailed)
                 {
-                    _ImageSource = Image.ImgFile.GetImageSouce();
+                    try
+                    {
+                        _ImageSource = Image.ImgFile.GetImageSouce();
+                    }
+                    catch
+                    {
+                        // 单帧资源损坏时返回空图，避免整个ANI预览直接失败。
+                        _imageSourceLoadFailed = true;
+                        _ImageSource = null;
+                    }
                 }
                 return _ImageSource;
             }
         }
 
         private ImageSource _CompositeImageSource;
+        private bool _compositeImageSourceLoadFailed;
 
         /// <summary>
         /// 合成图像 - 根据FLIP_TYPE将原图与翻转版本合成
@@ -245,7 +256,22 @@ namespace PvfCode
 
                 if (_CompositeImageSource == null)
                 {
-                    _CompositeImageSource = CreateCompositeImage();
+                    if (_compositeImageSourceLoadFailed)
+                    {
+                        return ImageSource;
+                    }
+
+                    try
+                    {
+                        _CompositeImageSource = CreateCompositeImage();
+                    }
+                    catch
+                    {
+                        // 合成失败时回退到原图显示，避免翻转或坏帧导致整个预览中断。
+                        _compositeImageSourceLoadFailed = true;
+                        _CompositeImageSource = null;
+                        return ImageSource;
+                    }
                 }
                 return _CompositeImageSource;
             }
@@ -288,7 +314,7 @@ namespace PvfCode
 
             var imgFile = Image.ImgFile;
             byte[] originalBytes = imgFile.GetImageBytes();
-            if (originalBytes == null) return null;
+            if (originalBytes == null || originalBytes.Length == 0) return null;
 
             // 在拼接之前，先应用图像效果处理（与SetImageSourceEffect相同的逻辑）
             // 这样可以确保透明度正确
@@ -481,19 +507,45 @@ namespace PvfCode
         public void SetImageSourceEffect()
         {
             if (this.Image == null || string.IsNullOrEmpty(Image.Img) || Image.ImgFile == null) return;
-            byte[] bytes = Image.ImgFile.GetImageBytes();
-            if (!this.RGBA.IsNull())
+            try
             {
-                //染色
-                bytes = bytes.ImageDye(rgba.Color);
+                byte[] bytes = Image.ImgFile.GetImageBytes();
+                if (bytes == null || bytes.Length == 0)
+                {
+                    _ImageSource = null;
+                    _imageSourceLoadFailed = true;
+                    _CompositeImageSource = null;
+                    _compositeImageSourceLoadFailed = true;
+                    this.RaisePropertyChanged(nameof(ImageSource));
+                    this.RaisePropertyChanged(nameof(CompositeImageSource));
+                    return;
+                }
+
+                if (!this.RGBA.IsNull())
+                {
+                    //染色
+                    bytes = bytes.ImageDye(rgba.Color);
+                }
+                if (this.GRAPHIC_EFFECT.Type == Effect_Item.LINEARDODGE)
+                {
+                    //线性减淡
+                    bytes.LinearBrun();
+                }
+                _ImageSource = bytes.ByteArrayToBitmapSource2(Image.ImgFile.Size.Width, Image.ImgFile.Size.Height);
+                _imageSourceLoadFailed = _ImageSource == null;
+                _CompositeImageSource = null;
+                _compositeImageSourceLoadFailed = false;
             }
-            if (this.GRAPHIC_EFFECT.Type == Effect_Item.LINEARDODGE)
+            catch
             {
-                //线性减淡
-                bytes.LinearBrun();
+                // 单帧资源损坏时清空当前帧图像，避免异常冒泡到整个ANI预览。
+                _ImageSource = null;
+                _imageSourceLoadFailed = true;
+                _CompositeImageSource = null;
+                _compositeImageSourceLoadFailed = true;
             }
-            this._ImageSource = bytes.ByteArrayToBitmapSource2(Image.ImgFile.Size.Width, Image.ImgFile.Size.Height);
             this.RaisePropertyChanged(nameof(ImageSource));
+            this.RaisePropertyChanged(nameof(CompositeImageSource));
         }
 
         public string ToString(StringBuilder bui)

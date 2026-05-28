@@ -1,5 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PvfCode;
 using PvfCode.NPK.Utils;
+using PvfCode.NPK.Utils.AniModel;
 using PvfCode.NPK.Utils.Handle;
 using PvfCode.NPK.Utils.Models;
 using PvfCode.NPK.Utils.Models.Enums;
@@ -59,6 +61,41 @@ namespace PvfCodeTest
             byte[] bytes = handler.ConvertToByte2(img, new Size(2, 2));
 
             Assert.AreEqual(16, bytes.Length);
+        }
+
+        [TestMethod]
+        public void SetImageSourceEffect_ShouldNotThrow_WhenImageBytesAreCorrupted()
+        {
+            var pack = new ImagePack
+            {
+                Version = ImgVersion.Ver2
+            };
+            pack.Handler = new SecondHandler(pack);
+
+            var img = new ImgFile(pack)
+            {
+                Index = 0,
+                Type = ColorBits.ARGB_8888,
+                Width = 2,
+                Height = 2,
+                CompressMode = CompressMode.ZLIB,
+                Data = new byte[] { 0x01, 0x02, 0x03, 0x04 },
+                Length = 4
+            };
+            pack.ImgList.Add(img);
+
+            var frame = new FRAMEModel(0)
+            {
+                Image = new AniImage("Character/Mage/Effect/cutin/ATMage_BloodMage_neo.img", 0)
+                {
+                    ImgFile = img
+                }
+            };
+
+            frame.SetImageSourceEffect();
+
+            Assert.IsNull(frame.ImageSource);
+            Assert.IsNull(frame.CompositeImageSource);
         }
     }
 }
