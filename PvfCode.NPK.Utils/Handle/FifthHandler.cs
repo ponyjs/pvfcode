@@ -64,6 +64,28 @@ namespace PvfCode.NPK.Utils.Handle
             return new byte[0];
         }
 
+        public override byte[] ConvertToByte2(ImgFile entity, Size size2)
+        {
+            if (entity.Type < ColorBits.LINK && entity.Length > 0)
+            {
+                return base.ConvertToByte2(entity, size2);
+            }
+
+            using var bitmap = ConvertToBitmap(entity);
+            if (bitmap == null)
+            {
+                return Array.Empty<byte>();
+            }
+
+            if (bitmap.Size == size2)
+            {
+                return bitmap.ToArray();
+            }
+
+            using var resized = new Bitmap(bitmap, size2);
+            return resized.ToArray();
+        }
+
         /// <summary>
         ///     校正下标
         /// </summary>
