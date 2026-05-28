@@ -11,6 +11,7 @@ namespace PvfCode.Views.Dialogs
     public partial class DialogSelectPvfVersion : ThemedWindow
     {
         public string SelectedVersionName { get; private set; }
+        public bool LoadAllFiles { get; private set; }
 
         public DialogSelectPvfVersion(string defaultVersionName)
         {
@@ -21,6 +22,7 @@ namespace PvfCode.Views.Dialogs
         private void BtnOk_Click(object sender, RoutedEventArgs e)
         {
             SelectedVersionName = cmbVersion.EditValue?.ToString();
+            LoadAllFiles = chkLoadAllFiles.IsChecked == true;
             this.DialogResult = true;
         }
 

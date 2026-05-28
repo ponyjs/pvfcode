@@ -267,11 +267,12 @@ namespace PvfCode.ViewModels.PvfDiffTool
             {
                 return;
             }
+            bool loadAllFiles = dlg.LoadAllFiles;
             if (Enum.TryParse<PvfCode.Models.Pvf.Enums.PvfVersionType>(dlg.SelectedVersionName, out var selectedVersion))
             {
                 this.Pvf.VersionType = selectedVersion;
             }
-            if (!await Task.Run(() => this.Pvf.OpenPvfPack(filePath, AppCore.ViewModelBase.MainProgress)))
+            if (!await Task.Run(() => this.Pvf.OpenPvfPack(filePath, AppCore.ViewModelBase.MainProgress, loadAllFiles)))
             {
                 AppCore.ShowMsg(AppSetting.Instance.GetIlogger()?.GetStr("mess_CannotOpenPvfPack"), true);
             }

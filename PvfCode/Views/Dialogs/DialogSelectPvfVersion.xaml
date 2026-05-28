@@ -27,6 +27,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Vertical">
@@ -37,8 +38,16 @@
                 ItemsSource="{Binding Source={StaticResource PvfVerSionTypeList}}" />
         </StackPanel>
 
-        <StackPanel
+        <CheckBox
+            x:Name="chkLoadAllFiles"
             Grid.Row="1"
+            Margin="0,12,0,0"
+            Content="加载全部文件（忽略跳过后缀）"
+            Cursor="Hand"
+            IsChecked="False" />
+
+        <StackPanel
+            Grid.Row="2"
             Margin="0,15,0,0"
             HorizontalAlignment="Right"
             Orientation="Horizontal">

@@ -1260,7 +1260,7 @@ namespace PvfCode
         /// <param name="path"></param>
         /// <param name="progress"></param>
         /// <returns></returns>
-        public Task<bool> OpenPvfPack(string path, IProgress<double> progress)
+        public Task<bool> OpenPvfPack(string path, IProgress<double> progress, bool loadAllFiles = false)
         {
             lock (this)
             {
@@ -1429,7 +1429,7 @@ namespace PvfCode
 
                                 entry.file_full_path = file_full_path;
 
-                                bool skipPreload = AppSetting.Instance.PvfConfig.ShouldSkipContentPreload(file_full_path);
+                                bool skipPreload = !loadAllFiles && AppSetting.Instance.PvfConfig.ShouldSkipContentPreload(file_full_path);
                                 if (!skipPreload)
                                 {
                                     entry.FileDataInGroup = ReadEntityData(entry);

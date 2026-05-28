@@ -632,13 +632,14 @@ namespace PvfCode.ViewModels.Bars
             {
                 return;
             }
+            bool loadAllFiles = dlg.LoadAllFiles;
             if (Enum.TryParse<PvfCode.Models.Pvf.Enums.PvfVersionType>(dlg.SelectedVersionName, out var selectedVersion))
             {
                 AppCore.ViewModelBase.PVF.VersionType = selectedVersion;
             }
 
             AppCore.Logger.Warning(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_PvfPackLoading"), filePath));
-            bool isOpen = await Task.Run(() => AppCore.ViewModelBase.PVF.OpenPvfPack(filePath, AppCore.ViewModelBase.MainProgress));
+            bool isOpen = await Task.Run(() => AppCore.ViewModelBase.PVF.OpenPvfPack(filePath, AppCore.ViewModelBase.MainProgress, loadAllFiles));
             //await Task.Run(() => Utools.WindowsEx.ClearMemorySilent(Process.GetCurrentProcess()));
 
             if (!isOpen)
