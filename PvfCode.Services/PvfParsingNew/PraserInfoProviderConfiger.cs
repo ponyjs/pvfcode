@@ -1,6 +1,7 @@
 ﻿using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
 using PvfCode.LoggerBase;
+using PvfCode.Models.Options;
 using PvfCode.Models.Pvf;
 using PvfCode.Services.PvfParsingNew.CustomNotSectionFormat;
 using PvfCode.Services.PvfParsingNew.CustomSectionFormat;
@@ -14,6 +15,8 @@ namespace PvfCode.Services.PvfParsingNew
     /// </summary>
     public static class PraserInfoProviderConfiger
     {
+        private static ConfigFileHotReloadWatcher? _hotReloadWatcher;
+
         public static string ConfigFilePath = System.IO.Path.Combine(AppSetting.AppBasePath, "ScriptFileParserConfiger.xml");
         public static Dictionary<string, Dictionary<string, List<CustomSectionFormatBase>>> Config { get; set; }
 
@@ -39,7 +42,7 @@ namespace PvfCode.Services.PvfParsingNew
         /// <summary>
         /// 初始刷解析器脚本配置
         /// </summary>
-        public static bool Init()
+        public static bool Init(bool showErrDialog = true)
         {
             InitNotSectionFormatConfig();
             var logger = AppSetting.Instance.GetIlogger();
@@ -1314,10 +1317,28 @@ namespace PvfCode.Services.PvfParsingNew
             catch (Exception ex)
             {
                 logger.Error("PVF文档格式化配置文件读取失败：" + ex.Message);
-                logger.ShowMsg("PVF文档格式化配置文件读取失败：" + ex.Message, true);
+                if (showErrDialog)
+                {
+                    logger.ShowMsg("PVF文档格式化配置文件读取失败：" + ex.Message, true);
+                }
                 return false;
             }
             return true;
+        }
+
+        public static void StartHotReload()
+        {
+            if (_hotReloadWatcher != null)
+            {
+                _hotReloadWatcher.Start();
+                return;
+            }
+
+            _hotReloadWatcher = new ConfigFileHotReloadWatcher(
+                ConfigFilePath,
+                () => Init(false),
+                ex => AppSetting.Instance.GetIlogger()?.Error("脚本文件解析器配置热重载失败：" + ex.Message));
+            _hotReloadWatcher.Start();
         }
 
         /// <summary>
@@ -1353,14 +1374,20 @@ namespace PvfCode.Services.PvfParsingNew
         /// <returns></returns>
         internal static CustomNotSectionFormatBase? GetNotSectionFormatConfig(string fileName, string rootPath)
         {
-            if (NotSectionFormatConfig == null) return null;
-            KeyValuePair<string, CustomNotSectionFormatBase>? val = NotSectionFormatConfig.Find(it => it.Key == fileName);
+            return GetNotSectionFormatConfig(fileName, rootPath, null);
+        }
+
+        internal static CustomNotSectionFormatBase? GetNotSectionFormatConfig(string fileName, string rootPath, ScriptParserConfigSnapshot? snapshot)
+        {
+            var source = snapshot?.NotSectionFormatConfig ?? NotSectionFormatConfig;
+            if (source == null) return null;
+            KeyValuePair<string, CustomNotSectionFormatBase>? val = source.Find(it => it.Key == fileName);
             if (val != null && val.Value.Key != null)
             {
                 return (CustomNotSectionFormatBase)val.Value.Value.Clone();
             }
 
-            foreach (var item in NotSectionFormatConfig)
+            foreach (var item in source)
             {
                 if (!LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary)) continue;
                 if (item.Value.RootPath != null && item.Value.RootPath != rootPath)
@@ -1434,15 +1461,21 @@ namespace PvfCode.Services.PvfParsingNew
 
         public static Dictionary<string, List<CustomSectionFormatBase>> GetDic(string fileName)
         {
-            if (Config == null) return new();
-            if (Config.TryGetValue(fileName, out var val))
+            return GetDic(fileName, null);
+        }
+
+        public static Dictionary<string, List<CustomSectionFormatBase>> GetDic(string fileName, ScriptParserConfigSnapshot? snapshot)
+        {
+            var source = snapshot?.Config ?? Config;
+            if (source == null) return new();
+            if (source.TryGetValue(fileName, out var val))
             {
                 return val;
             }
             string dir = System.IO.Path.GetDirectoryName(fileName).Replace("\\", "/");
             if (dir == "etc/independentdrop")
             {
-                if (Config.TryGetValue(dir, out val))
+                if (source.TryGetValue(dir, out val))
                 {
                     return val;
                 }
@@ -1452,7 +1485,7 @@ namespace PvfCode.Services.PvfParsingNew
                 }
             }
             // -------- 第一轮：先匹配精准规则（不包含 *） --------
-            foreach (var item in Config)
+            foreach (var item in source)
             {
                 if (!item.Key.Contains("*") &&
                     LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
@@ -1462,7 +1495,7 @@ namespace PvfCode.Services.PvfParsingNew
             }
 
             // -------- 第二轮：再匹配通配符规则（包含 *） --------
-            foreach (var item in Config)
+            foreach (var item in source)
             {
                 if (item.Key.Contains("*") &&
                     LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))
@@ -1480,6 +1513,56 @@ namespace PvfCode.Services.PvfParsingNew
             //}
 
             return new();
+        }
+
+        /// <summary>
+        /// 创建当前脚本解析配置快照，已打开文档使用快照避免热重载影响现有内容。
+        /// </summary>
+        public static ScriptParserConfigSnapshot CreateSnapshot()
+        {
+            return new ScriptParserConfigSnapshot(CloneConfig(Config), CloneNotSectionFormatConfig(NotSectionFormatConfig));
+        }
+
+        private static Dictionary<string, Dictionary<string, List<CustomSectionFormatBase>>> CloneConfig(
+            Dictionary<string, Dictionary<string, List<CustomSectionFormatBase>>>? source)
+        {
+            var result = new Dictionary<string, Dictionary<string, List<CustomSectionFormatBase>>>();
+            if (source == null)
+            {
+                return result;
+            }
+
+            foreach (var fileConfig in source)
+            {
+                var sectionConfig = new Dictionary<string, List<CustomSectionFormatBase>>();
+                if (fileConfig.Value != null)
+                {
+                    foreach (var section in fileConfig.Value)
+                    {
+                        sectionConfig[section.Key] = section.Value == null
+                            ? new List<CustomSectionFormatBase>()
+                            : section.Value.Select(it => (CustomSectionFormatBase)it.Clone()).ToList();
+                    }
+                }
+                result[fileConfig.Key] = sectionConfig;
+            }
+
+            return result;
+        }
+
+        private static List<KeyValuePair<string, CustomNotSectionFormatBase>> CloneNotSectionFormatConfig(
+            List<KeyValuePair<string, CustomNotSectionFormatBase>>? source)
+        {
+            if (source == null)
+            {
+                return new();
+            }
+
+            return source
+                .Select(item => new KeyValuePair<string, CustomNotSectionFormatBase>(
+                    item.Key,
+                    (CustomNotSectionFormatBase)item.Value.Clone()))
+                .ToList();
         }
 
         public static CustomSectionFormatBase GetConfig(Dictionary<string, List<CustomSectionFormatBase>> dic, PvfFile file, PvfGroup pvf, string sectionName, string? parentSectionName)
