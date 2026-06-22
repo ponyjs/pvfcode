@@ -17,7 +17,6 @@ namespace PvfCode.Services.PvfParsingNew
 
         private List<ScriptItem> ScriptItems;
         private readonly PvfFile File;
-        private readonly ScriptParserConfigSnapshot? ConfigSnapshot;
         private Ilogger _Logger;
 
         private Ilogger Logger
@@ -32,11 +31,10 @@ namespace PvfCode.Services.PvfParsingNew
             }
         }
 
-        public ScriptFileParserNew(PvfFile file, PvfGroup pack, ScriptParserConfigSnapshot? configSnapshot = null)
+        public ScriptFileParserNew(PvfFile file, PvfGroup pack)
         {
             File = file;
             _pack = pack;
-            ConfigSnapshot = configSnapshot;
             ScriptItems = new List<ScriptItem>();
             if (AppSetting.Instance.PvfConfig.DefaultVersionType == Models.Pvf.Enums.PvfVersionType.V70_85)
             {
@@ -294,8 +292,8 @@ namespace PvfCode.Services.PvfParsingNew
             sb.Append(Environment.NewLine);
 
             string fileName = this.File.FileName;
-            var dic = PraserInfoProviderConfiger.GetDic(fileName, ConfigSnapshot);
-            var notSectionFormat = PraserInfoProviderConfiger.GetNotSectionFormatConfig(fileName, this.File.FilePathHeader, ConfigSnapshot);
+            var dic = PraserInfoProviderConfiger.GetDic(fileName);
+            var notSectionFormat = PraserInfoProviderConfiger.GetNotSectionFormatConfig(fileName, this.File.FilePathHeader);
 
             for (var i = 0; i < Sections.Count; i++)
             {

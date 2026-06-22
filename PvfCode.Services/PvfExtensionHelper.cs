@@ -69,7 +69,7 @@ namespace PvfCode
         /// <param name="file"></param>
         /// <param name="encoding"></param>
         /// <returns></returns>
-        public static string GetFileText(this PvfGroup group, PvfFile file, EncodingType? encoding = null, bool? useCompatibleDecompiler = null, bool showAniError = true, ScriptParserConfigSnapshot? configSnapshot = null)
+        public static string GetFileText(this PvfGroup group, PvfFile file, EncodingType? encoding = null, bool? useCompatibleDecompiler = null, bool showAniError = true)
         {
             if (encoding == null)
             {
@@ -104,7 +104,7 @@ namespace PvfCode
                         case "n_quest/dailyrandomquest.lst":
                             return useCompatibleDecompiler.Value
 ? new ScriptFileCompilerOl(group).Decompile(file)
-: new ScriptFileParserNew(file, group, configSnapshot).PraseText();
+: new ScriptFileParserNew(file, group).PraseText();
 
                         default:
                             return new ScriptFileCompilerOl(group).Decompile(file);
@@ -116,7 +116,7 @@ namespace PvfCode
                 {
                     return useCompatibleDecompiler.Value
                         ? new ScriptFileCompilerOl(group).Decompile(file)
-                        : new ScriptFileParserNew(file, group, configSnapshot).PraseText();
+                        : new ScriptFileParserNew(file, group).PraseText();
                 }
             }
             if (!file.IsBinaryAniFile)

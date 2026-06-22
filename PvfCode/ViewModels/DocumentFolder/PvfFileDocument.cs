@@ -5,7 +5,6 @@ using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using PvfCode.Controls.TextEditorFolder;
 using PvfCode.Models.Pvf.Enums;
-using PvfCode.Services.PvfParsingNew;
 using PvfCode.Services.PreviewPvfFileFolder;
 using PvfCode.ViewModels.DocumentFolder.BackgroundRenderers;
 using PvfCode.ViewModels.DocumentFolder.CodeCompletion;
@@ -181,11 +180,6 @@ namespace PvfCode.ViewModels.DocumentFolder
         }
 
         /// <summary>
-        /// 打开文档时固定脚本格式化配置，避免热重载影响已打开文件。
-        /// </summary>
-        private ScriptParserConfigSnapshot ScriptParserConfigSnapshot { get; }
-
-        /// <summary>
         /// 预览UI是否可见
         /// </summary>
         public bool TextEditorPrivewViewVisibility
@@ -286,7 +280,6 @@ namespace PvfCode.ViewModels.DocumentFolder
             }
 
             SetIHighlighting();
-            ScriptParserConfigSnapshot = PraserInfoProviderConfiger.CreateSnapshot();
 
             this.TextIsChanged = false;
         }
@@ -335,7 +328,7 @@ namespace PvfCode.ViewModels.DocumentFolder
                         AppCore.Logger.ErrorUploadDialog(new Exception("pvf已关闭"), "PvfFileDocument.RefDocumentText");
                         return;
                     }
-                    var text = this.FullPath == "stringtable.bin" ? await AppCore.ViewModelBase.PVF.Strtable.GetDocumentText() : pvf.GetFileText(this.File, this.NowEncoding, configSnapshot: ScriptParserConfigSnapshot);
+                    var text = this.FullPath == "stringtable.bin" ? await AppCore.ViewModelBase.PVF.Strtable.GetDocumentText() : pvf.GetFileText(this.File, this.NowEncoding);
 
                     if (FullPath == "stringtable.bin")
                     {

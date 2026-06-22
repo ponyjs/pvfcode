@@ -37,7 +37,6 @@ namespace PvfCode.ViewModels.DocumentFolder.EditorHoverTooltip
         private readonly TextEditorBase Editor;
         private GeneralHoverTooltip ToolTip;
         private readonly PvfFile File;
-        private readonly Dictionary<string, List<KeyValuePair<string, ItemCodeHoverInfoBase>>> ItemCodeHoverConfigSnapshot;
 
         private TextDocument Document
         {
@@ -59,7 +58,6 @@ namespace PvfCode.ViewModels.DocumentFolder.EditorHoverTooltip
         {
             this.File = file;
             Editor = editor;
-            ItemCodeHoverConfigSnapshot = AppSetting.Instance.EditConfig.ItemCodeConvertItemNameConfiger.CreateSnapshot();
             //ToolTip = new GeneralHoverTooltip();
             Editor.TextArea.TextView.MouseHover += TextView_MouseHover;
             Editor.TextArea.TextView.MouseHoverStopped += TextView_MouseHoverStopped;
@@ -391,7 +389,7 @@ namespace PvfCode.ViewModels.DocumentFolder.EditorHoverTooltip
                 }
                 errCode++;
 
-                var infos = ItemCodeConvertItemNameConfiger.Get(ItemCodeHoverConfigSnapshot, File.FileName, paSectionText, index, itemCode);
+                var infos = AppSetting.Instance.EditConfig.ItemCodeConvertItemNameConfiger.Get(File.FileName, paSectionText, index, itemCode);
                 if (infos == null)
                 {
                     return null;

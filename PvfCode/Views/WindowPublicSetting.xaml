@@ -940,32 +940,6 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <dxb:BarContainerControl>
-                    <dxb:ToolBarControl
-                        AllowCustomizationMenu="False"
-                        AllowQuickCustomization="False"
-                        ShowDragWidget="True"
-                        UseWholeRow="True">
-                        <dxb:BarButtonItem
-                            BarItemDisplayMode="ContentAndGlyph"
-                            Command="{Binding SaveScriptFileContentFormattingCommand}"
-                            Content="{DynamicResource ViewGlobalOptions_Share_Button_SaveAndReloadConfig}"
-                            Glyph="{DynamicResource Save_16x}" />
-                        <dxb:BarItemSeparator />
-                        <dxb:BarButtonItem
-                            BarItemDisplayMode="ContentAndGlyph"
-                            Command="{Binding HotReloadScriptFileContentFormattingCommand}"
-                            Content="{DynamicResource ViewGlobalOptions_Share_Button_ReloadConfig}"
-                            Glyph="{DynamicResource HotReload}" />
-                        <dxb:BarItemSeparator />
-                        <dxb:BarButtonItem
-                            BarItemDisplayMode="ContentAndGlyph"
-                            Command="{Binding OpenScriptFileContentFormattingCommand}"
-                            Content="{DynamicResource ViewGlobalOptions_Share_Button_OpenConfigFile}"
-                            Glyph="{DynamicResource ConfigurationFile}" />
-                    </dxb:ToolBarControl>
-                </dxb:BarContainerControl>
-
                 <Grid
                     Grid.Row="1"
                     Width="{Binding ElementName=gridScriptFileContentFormatting, Path=ActualWidth, Mode=OneWay}"
@@ -980,6 +954,15 @@
                         ShowLineNumbers="True"
                         SyntaxHighlighting="{Binding Highlighting}" />
                 </Grid>
+                <Label
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    FontSize="10"
+                    FontWeight="Bold"
+                    Foreground="Red">
+                    信息收集完毕功能已停用由pvfUtility内置！
+                </Label>
             </Grid>
         </DataTemplate>
 

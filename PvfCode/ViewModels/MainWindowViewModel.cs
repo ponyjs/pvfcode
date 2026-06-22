@@ -337,10 +337,8 @@ namespace PvfCode.ViewModels
                         _ = Task.Run(WebApiServer.Instance.Start);
 
                         Services.PvfParsingNew.PraserInfoProviderConfiger.Init();
-                        Services.PvfParsingNew.PraserInfoProviderConfiger.StartHotReload();
 
                         AppSetting.Instance.EditConfig.ItemCodeConvertItemNameConfiger.XmlToModel();
-                        AppSetting.Instance.EditConfig.ItemCodeConvertItemNameConfiger.StartHotReload();
 
                         AppSetting.Instance.InitMac();
 

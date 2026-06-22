@@ -12,7 +12,6 @@
     <PackageReference Include="coverlet.collector" Version="3.1.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
     <ProjectReference Include="..\PvfCode.NPK.Utils\PvfCode.NPK.Utils.csproj" />
     <ProjectReference Include="..\PvfCodeApi.Models\PvfCodeApi.Models.csproj" />
   </ItemGroup>

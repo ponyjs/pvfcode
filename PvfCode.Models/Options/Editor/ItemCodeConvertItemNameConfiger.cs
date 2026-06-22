@@ -7,14 +7,11 @@ using System.Xml;
 using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
 using PvfCode.Models.Options.Editor.ItemCodeHoverConfigModels;
-using PvfCode.Models.Options;
 
 namespace PvfCode.Models.Options.Editor
 {
     public class ItemCodeConvertItemNameConfiger
     {
-        private ConfigFileHotReloadWatcher? _hotReloadWatcher;
-
         public string SavePath { get; set; } = System.IO.Path.Combine(AppSetting.AppBasePath, "ItemCodeHoverConfig.xml");
 
         /// <summary>
@@ -28,59 +25,16 @@ namespace PvfCode.Models.Options.Editor
             DIC = new();
         }
 
-        public void StartHotReload()
-        {
-            if (_hotReloadWatcher != null)
-            {
-                _hotReloadWatcher.Start();
-                return;
-            }
-
-            _hotReloadWatcher = new ConfigFileHotReloadWatcher(
-                SavePath,
-                () => XmlToModel(false),
-                ex => AppSetting.Instance.GetIlogger()?.Error("代码智能提示热重载失败：" + ex.Message));
-            _hotReloadWatcher.Start();
-        }
-
         public List<KeyValuePair<string, ItemCodeHoverInfoBase>> Get(string fileName, string sectionName, int index, int itemCode)
         {
-            return Get(DIC, fileName, sectionName, index, itemCode);
-        }
-
-        /// <summary>
-        /// 创建当前配置快照，已打开编辑器继续使用打开时的配置，避免热重载影响现有文件。
-        /// </summary>
-        public Dictionary<string, List<KeyValuePair<string, ItemCodeHoverInfoBase>>> CreateSnapshot()
-        {
-            var source = DIC;
-            if (source == null)
-            {
-                return new();
-            }
-
-            return source.ToDictionary(
-                item => item.Key,
-                item => item.Value == null
-                    ? new List<KeyValuePair<string, ItemCodeHoverInfoBase>>()
-                    : new List<KeyValuePair<string, ItemCodeHoverInfoBase>>(item.Value));
-        }
-
-        public static List<KeyValuePair<string, ItemCodeHoverInfoBase>> Get(
-            Dictionary<string, List<KeyValuePair<string, ItemCodeHoverInfoBase>>> source,
-            string fileName,
-            string sectionName,
-            int index,
-            int itemCode)
-        {
             List<KeyValuePair<string, ItemCodeHoverInfoBase>> result = new();
-            if (source == null)
+            if (this.DIC == null)
             {
                 return null;
             }
-            if (System.IO.Path.GetDirectoryName(fileName)?.Replace("\\", "/") == "etc/independentdrop")
+            if (System.IO.Path.GetDirectoryName(fileName).Replace("\\", "/") == "etc/independentdrop")
             {
-                if (source.TryGetValue("etc/independentdrop", out var val))
+                if (DIC.TryGetValue("etc/independentdrop", out var val))
                 {
                     return val;
                 }
@@ -90,7 +44,7 @@ namespace PvfCode.Models.Options.Editor
                 }
             }
             //优先满足完整路径的
-            if (source.TryGetValue(fileName,out var val2))
+            if (DIC.TryGetValue(fileName,out var val2))
             {
            
                     foreach (var row in val2)
@@ -104,7 +58,7 @@ namespace PvfCode.Models.Options.Editor
            
             }
       
-            foreach (var item in source)
+            foreach (var item in DIC)
             {
 
                 if (LikeOperator.LikeString(fileName, item.Key, CompareMethod.Binary))

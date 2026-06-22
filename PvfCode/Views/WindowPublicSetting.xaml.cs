@@ -102,11 +102,11 @@ namespace PvfCode.Views
                 Data = (DataTemplate)this.FindResource("ItemCodeHoverConfig"),
                 Parname = AppSetting.Instance.GetIlogger().GetStr("ViewGlobalOptions_TreeMenu_Setting_TextEditor")//文本编辑器
             });
-            editor.Add("脚本文件格式化", new SettingMenuItem
-            {
-                Data = (DataTemplate)this.FindResource("ScriptFileContentFormatting"),
-                Parname = AppSetting.Instance.GetIlogger().GetStr("ViewGlobalOptions_TreeMenu_Setting_TextEditor")
-            });
+            //editor.Add("脚本文件格式化", new SettingMenuItem
+            //{
+            //    Data = (DataTemplate)this.FindResource("ScriptFileContentFormatting"),
+            //    Parname = "文本编辑器"
+            //});
             tree.Add(AppSetting.Instance.GetIlogger()?.GetStr("ViewGlobalOptions_TreeMenu_Setting_TextEditor"), new SettingMenuItem//文本编辑器
             {
                 Children = editor,
