@@ -197,6 +197,22 @@ namespace PvfCode.Services.PvfNkpi
 
         public static string DecompileLegacyView(PvfGroup group, PvfFile file, bool useCompatibleDecompiler)
         {
+            if (file.FileType == PvfFileType.lst)
+            {
+                switch (file.FileName)
+                {
+                    case "n_quest/epicquest.lst":
+                    case "n_quest/trainingquest.lst":
+                    case "n_quest/dailyrandomquest.lst":
+                        return useCompatibleDecompiler
+                            ? new ScriptFileCompilerOl(group).Decompile(file)
+                            : new PvfCode.Services.PvfParsingNew.ScriptFileParserNew(file, group).PraseText();
+
+                    default:
+                        return new ScriptFileCompilerOl(group).Decompile(file);
+                }
+            }
+
             return useCompatibleDecompiler
                 ? new ScriptFileCompilerOl(group).Decompile(file)
                 : new PvfCode.Services.PvfParsingNew.ScriptFileParserNew(file, group).PraseText();

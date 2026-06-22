@@ -160,23 +160,13 @@ namespace PvfCodeTest
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var archive = NewNkpiArchive.Open(FindSample("Script_new.pvf"));
-            var group = new PvfGroup();
-            group.ContainerFormat = PvfContainerFormat.NewNkpi;
-            archive.StringPool.InitStringtable(group.Strtable);
+            var group = CreateNewNkpiGroup(archive);
 
             foreach (var entry in archive.Entries.Where(e =>
                 e.DataType == 1 && FullPath(e).EndsWith(".equ", StringComparison.OrdinalIgnoreCase)).Take(200))
             {
                 var rawData = archive.GetFileRawData(entry);
-                var legacyData = NewNkpiScriptCodec.DecodeToLegacyScript(rawData, archive.StringPool);
-                var file = new PvfFile(FullPath(entry))
-                {
-                    ContainerFormat = PvfContainerFormat.NewNkpi,
-                    NewPvfDataType = 1,
-                    NewPvfOriginalIndex = entry.OriginalIndex
-                };
-                file.InitPlainFile(legacyData, legacyData.Length, false);
-                file.NewPvfRawData = rawData;
+                var file = CreateNewNkpiScriptFile(archive, entry, rawData);
 
                 var formattedText = group.GetFileText(file, useCompatibleDecompiler: false);
                 var rawText = NewNkpiScriptCodec.DecompileNewScript(rawData, archive.StringPool);
@@ -190,6 +180,31 @@ namespace PvfCodeTest
             }
 
             Assert.Fail("未找到能体现格式化差异的新版 equ 文件");
+        }
+
+        [TestMethod]
+        public void 新版Pvf查看Lst_普通列表保持旧版单行格式()
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            var archive = NewNkpiArchive.Open(FindSample("Script_new.pvf"));
+            var group = CreateNewNkpiGroup(archive);
+            var entry = archive.Entries.FirstOrDefault(e =>
+                e.DataType == 1 && FullPath(e).Equals("equipment/equipment.lst", StringComparison.OrdinalIgnoreCase));
+            Assert.IsNotNull(entry, "未找到 equipment/equipment.lst");
+
+            var file = CreateNewNkpiScriptFile(archive, entry!, archive.GetFileRawData(entry!));
+            var text = group.GetFileText(file, useCompatibleDecompiler: false);
+            StringAssert.StartsWith(text, "#PVF_File");
+
+            var lines = text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Where(line => !string.IsNullOrWhiteSpace(line) && line != "#PVF_File")
+                .Take(20)
+                .ToList();
+
+            Assert.IsTrue(lines.Any(line =>
+                line.Contains('\t') && line.Contains("`character/", StringComparison.OrdinalIgnoreCase) && line.Contains(".equ`", StringComparison.OrdinalIgnoreCase)),
+                "普通 lst 应显示为一行一个编号和路径");
+            Assert.IsFalse(lines.Any(line => int.TryParse(line.Trim(), out _)), "普通 lst 的编号不应单独占一行");
         }
 
         private static void AssertScriptEntryReadable(NewNkpiArchive archive, params string[] extensions)
@@ -213,6 +228,28 @@ namespace PvfCodeTest
                 DataType = e.DataType,
                 RawData = archive.GetFileRawData(e)
             }).ToList();
+        }
+
+        private static PvfGroup CreateNewNkpiGroup(NewNkpiArchive archive)
+        {
+            var group = new PvfGroup();
+            group.ContainerFormat = PvfContainerFormat.NewNkpi;
+            archive.StringPool.InitStringtable(group.Strtable);
+            return group;
+        }
+
+        private static PvfFile CreateNewNkpiScriptFile(NewNkpiArchive archive, NewNkpiFileEntry entry, byte[] rawData)
+        {
+            var legacyData = NewNkpiScriptCodec.DecodeToLegacyScript(rawData, archive.StringPool);
+            var file = new PvfFile(FullPath(entry))
+            {
+                ContainerFormat = PvfContainerFormat.NewNkpi,
+                NewPvfDataType = 1,
+                NewPvfOriginalIndex = entry.OriginalIndex
+            };
+            file.InitPlainFile(legacyData, legacyData.Length, false);
+            file.NewPvfRawData = rawData;
+            return file;
         }
 
         private static string FullPath(NewNkpiFileEntry entry)
