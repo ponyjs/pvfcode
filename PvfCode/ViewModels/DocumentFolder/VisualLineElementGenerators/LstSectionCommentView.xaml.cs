@@ -1,13 +1,8 @@
-﻿using DevExpress.Mvvm;
 using System;
-using System.CodeDom;
-using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using static DevExpress.XtraPrinting.Native.ExportOptionsPropertiesNames;
 
 namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 {
@@ -22,15 +17,16 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         private ICSharpCode.AvalonEdit.Document.TextSegment TextSeg;
 
         // 保存参数用于延迟加载
-        private readonly PvfFile _lstFile;
         private readonly string _lstRightPath;
+        private readonly Func<string, Task<LstSectionCommentData>> _loadDataAsync;
+        private bool _isUnloaded;
 
-        public LstSectionCommentView(PvfFile lstFile, string lstRightPath, Action<ICSharpCode.AvalonEdit.Document.TextSegment> act, ICSharpCode.AvalonEdit.Document.TextSegment textSeg)
+        public LstSectionCommentView(string lstRightPath, Action<ICSharpCode.AvalonEdit.Document.TextSegment> act, ICSharpCode.AvalonEdit.Document.TextSegment textSeg, Func<string, Task<LstSectionCommentData>> loadDataAsync)
         {
             this.SelectAct = act;
-            this._lstFile = lstFile;
             this._lstRightPath = lstRightPath;
             this.TextSeg = textSeg;
+            this._loadDataAsync = loadDataAsync;
 
             InitializeComponent();
 
@@ -39,6 +35,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             // 延迟加载内容
             this.Loaded += LstSectionCommentView_Loaded;
+            this.Unloaded += LstSectionCommentView_Unloaded;
+        }
+
+        private void LstSectionCommentView_Unloaded(object sender, RoutedEventArgs e)
+        {
+            _isUnloaded = true;
         }
 
         private async void LstSectionCommentView_Loaded(object sender, RoutedEventArgs e)
@@ -47,28 +49,15 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             try
             {
-                // 在后台线程执行耗时操作
-                var result = await Task.Run(() =>
+                var result = await _loadDataAsync(_lstRightPath);
+                if (_isUnloaded)
+                    return;
+
+                this.FilePath = result.FilePath;
+
+                if (result.FileExists)
                 {
-                    var pvf = AppCore.ViewModelBase.PVF;
-                    pvf.GetLstFullPath(_lstFile, _lstRightPath, out var filePath);
-
-                    bool fileExists = pvf.FileAny(filePath);
-                    string itemName = null;
-
-                    if (fileExists)
-                    {
-                        itemName = pvf.GetItemName(filePath);
-                    }
-
-                    return (filePath, fileExists, itemName);
-                });
-
-                this.FilePath = result.filePath;
-
-                if (result.fileExists)
-                {
-                    string itemName = result.itemName;
+                    string itemName = result.ItemName;
                     if (string.IsNullOrEmpty(itemName))
                     {
                         itemName = AppSetting.Instance.GetIlogger().GetStr("LstFileRightItemNameBtn_CannotFindItemName");
@@ -86,7 +75,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                 else
                 {
                     TestBlock.Content = AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExistTitle") + "...";
-                    this.TestBlock.Foreground = new SolidColorBrush(Colors.Red);
+                    this.TestBlock.Foreground = System.Windows.Media.Brushes.Red;
                 }
             }
             catch (Exception)

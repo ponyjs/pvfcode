@@ -1,11 +1,14 @@
-﻿using DevExpress.Mvvm;
+using DevExpress.Mvvm;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using PvfCode.Controls.TextEditorFolder;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Documents;
 
 namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
@@ -28,6 +31,9 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         public bool WorkLoading { get; set; }
 
         private string Header { get; set; }
+
+        private readonly ConcurrentDictionary<string, Lazy<Task<LstSectionCommentData>>> _commentCache =
+            new(StringComparer.OrdinalIgnoreCase);
 
         public LstFilePathElementGenerator(TextEditorBase textEditorBase, IHighlighter highlighter, PvfFile file)
         {
@@ -76,11 +82,39 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                             Length = line.Length
                         };
 
-                        return new InlineObjectElement(0, new LstSectionCommentView(this.File, lstRightPath, act, TextSeg));
+                        return new InlineObjectElement(0, new LstSectionCommentView(lstRightPath, act, TextSeg, GetCommentDataAsync));
                     }
                 }
             }
             return null;
+        }
+
+        private Task<LstSectionCommentData> GetCommentDataAsync(string lstRightPath)
+        {
+            lstRightPath ??= string.Empty;
+            return _commentCache.GetOrAdd(lstRightPath, key => new Lazy<Task<LstSectionCommentData>>(
+                () => Task.Run(() => ResolveCommentData(key)),
+                LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+        }
+
+        private LstSectionCommentData ResolveCommentData(string lstRightPath)
+        {
+            var pvf = AppCore.ViewModelBase.PVF;
+            pvf.GetLstFullPath(this.File, lstRightPath, out var filePath);
+
+            var fileExists = !string.IsNullOrEmpty(filePath) && pvf.FileAny(filePath);
+            string itemName = null;
+            if (fileExists)
+            {
+                itemName = pvf.GetItemName(filePath);
+            }
+
+            return new LstSectionCommentData
+            {
+                FilePath = filePath,
+                FileExists = fileExists,
+                ItemName = itemName
+            };
         }
 
         private void SelectedPath(ICSharpCode.AvalonEdit.Document.TextSegment TextSeg)
@@ -122,5 +156,14 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         public int EndOffSet { get; set; }
 
         public string FilePath { get; set; }
+    }
+
+    public class LstSectionCommentData
+    {
+        public string FilePath { get; set; }
+
+        public bool FileExists { get; set; }
+
+        public string ItemName { get; set; }
     }
 }
