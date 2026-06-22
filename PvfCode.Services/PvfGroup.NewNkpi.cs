@@ -181,9 +181,6 @@ namespace PvfCode
 
         internal string DecompileNewNkpiScript(PvfFile file, bool useCompatibleDecompiler)
         {
-            if (_newNkpiArchive?.StringPool != null && file.NewPvfRawData != null)
-                return NewNkpiScriptCodec.DecompileNewScript(file.NewPvfRawData, _newNkpiArchive.StringPool);
-
             return NewNkpiScriptCodec.DecompileLegacyView(this, file, useCompatibleDecompiler);
         }
     }

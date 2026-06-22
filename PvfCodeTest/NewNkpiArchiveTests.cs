@@ -1,4 +1,6 @@
 using System.Text;
+using PvfCode;
+using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services.PvfNkpi;
 
 namespace PvfCodeTest
@@ -151,6 +153,43 @@ namespace PvfCodeTest
             var compiledRaw = NewNkpiScriptCodec.CompileToNewScript(text, archive.StringPool);
             Assert.IsTrue(ContainsToken(compiledRaw, 5, commandMagic), "文本回写后未保留新版 token 5");
             Assert.IsTrue(ContainsToken(compiledRaw, 7, separatorMagic), "文本回写后未保留新版 token 7");
+        }
+
+        [TestMethod]
+        public void 新版Pvf查看Equ_默认使用格式化反编译()
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            var archive = NewNkpiArchive.Open(FindSample("Script_new.pvf"));
+            var group = new PvfGroup();
+            group.ContainerFormat = PvfContainerFormat.NewNkpi;
+            archive.StringPool.InitStringtable(group.Strtable);
+
+            foreach (var entry in archive.Entries.Where(e =>
+                e.DataType == 1 && FullPath(e).EndsWith(".equ", StringComparison.OrdinalIgnoreCase)).Take(200))
+            {
+                var rawData = archive.GetFileRawData(entry);
+                var legacyData = NewNkpiScriptCodec.DecodeToLegacyScript(rawData, archive.StringPool);
+                var file = new PvfFile(FullPath(entry))
+                {
+                    ContainerFormat = PvfContainerFormat.NewNkpi,
+                    NewPvfDataType = 1,
+                    NewPvfOriginalIndex = entry.OriginalIndex
+                };
+                file.InitPlainFile(legacyData, legacyData.Length, false);
+                file.NewPvfRawData = rawData;
+
+                var formattedText = group.GetFileText(file, useCompatibleDecompiler: false);
+                var rawText = NewNkpiScriptCodec.DecompileNewScript(rawData, archive.StringPool);
+                if (string.IsNullOrWhiteSpace(formattedText) || formattedText == rawText)
+                    continue;
+
+                StringAssert.StartsWith(formattedText, "#PVF_File");
+                Assert.AreEqual(NewNkpiScriptCodec.DecompileLegacyView(group, file, false), formattedText);
+                Assert.IsFalse(formattedText.Contains("{new:", StringComparison.Ordinal), "默认查看不应显示新版 raw token 标记");
+                return;
+            }
+
+            Assert.Fail("未找到能体现格式化差异的新版 equ 文件");
         }
 
         private static void AssertScriptEntryReadable(NewNkpiArchive archive, params string[] extensions)
