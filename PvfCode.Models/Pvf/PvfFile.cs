@@ -1,4 +1,4 @@
-﻿using Collections.Pooled;
+using Collections.Pooled;
 using DevExpress.Mvvm.Native;
 using Microsoft.IdentityModel.Tokens;
 using PvfCode.Models.Pvf;
@@ -20,6 +20,8 @@ namespace PvfCode
 {
     public class PvfFile : ModelBase, ICloneable
     {
+        private string? _fileNameOverride;
+
         public PvfFile()
         {
             this.IsNewFile = true;
@@ -73,6 +75,10 @@ namespace PvfCode
 
         public uint Checksum { get; set; }
         public uint FileNameBytesChecksum { get; set; }
+        public PvfContainerFormat ContainerFormat { get; set; } = PvfContainerFormat.Legacy;
+        public int NewPvfDataType { get; set; }
+        public int NewPvfOriginalIndex { get; set; } = -1;
+        public byte[]? NewPvfRawData { get; set; }
 
         private bool _IsUpdated;
 
@@ -98,11 +104,12 @@ namespace PvfCode
         /// </summary>
         public string FileName
         {
-            get => Encoding.GetEncoding(0x3b5).GetString(FileNameBytes)
+            get => _fileNameOverride ?? Encoding.GetEncoding(0x3b5).GetString(FileNameBytes)
                 .TrimEnd(new char[1]); // Replace('\\', '/').ToLower()
             set
             {
-                FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(value.Replace('\\', '/').ToLower());
+                _fileNameOverride = value.Replace('\\', '/').ToLower();
+                FileNameBytes = Encoding.GetEncoding(0x3b5).GetBytes(_fileNameOverride);
                 FileNameBytesChecksum = DataHelper.GetFileNameHashCode(FileNameBytes);
                 if (DataLen > 0)
                     Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
@@ -174,7 +181,9 @@ namespace PvfCode
         /// <summary>
         ///     判断文件是否为脚本文件
         /// </summary>
-        public bool IsScriptFile => Data?.Length >= 2 && BitConverter.ToUInt16(Data, 0) == 0xd0b0;
+        public bool IsScriptFile => ContainerFormat == PvfContainerFormat.NewNkpi
+            ? NewPvfDataType == 1
+            : Data?.Length >= 2 && BitConverter.ToUInt16(Data, 0) == 0xd0b0;
 
         /// <summary>
         ///     判断文件是否为二进制ANI文件
@@ -226,12 +235,31 @@ namespace PvfCode
 
         public void WriteFileData(byte[] fileData)
         {
+            NewPvfRawData = null;
             DataLen = fileData.Length;
             if (DataLen <= 0) return;
             Data = new byte[GetBlockLength()];
             Buffer.BlockCopy(fileData, 0, Data, 0, DataLen);
             Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
             IsUpdated = true;
+        }
+
+        public void InitPlainFile(byte[] fileData, int dataLen, bool isUpdated)
+        {
+            NewPvfRawData = null;
+            DataLen = dataLen;
+            if (fileData == null || dataLen <= 0)
+            {
+                Data = Array.Empty<byte>();
+                Checksum = FileNameBytesChecksum;
+                IsUpdated = isUpdated;
+                return;
+            }
+
+            Data = new byte[GetBlockLength()];
+            Buffer.BlockCopy(fileData, 0, Data, 0, Math.Min(dataLen, fileData.Length));
+            Checksum = PvfAlgorithmHelper.CreateBuffKey(Data, GetBlockLength(), FileNameBytesChecksum);
+            IsUpdated = isUpdated;
         }
 
         public void InitFile(byte[] bytes)

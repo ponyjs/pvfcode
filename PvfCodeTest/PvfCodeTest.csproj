@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net6.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -16,6 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PvfCode.Models\PvfCode.Models.csproj" />
+    <ProjectReference Include="..\PvfCode.Services\PvfCode.Services.csproj" />
     <ProjectReference Include="..\PvfCodeApi.Models\PvfCodeApi.Models.csproj" />
   </ItemGroup>
 

@@ -1,4 +1,4 @@
-﻿using Collections.Pooled;
+using Collections.Pooled;
 using DevExpress.Mvvm.POCO;
 using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
@@ -145,6 +145,33 @@ namespace PvfCode.Models.Pvf
         {
             _stringTable = new();
             _stringTableList = new();
+            NameLableOrSetNameLable = new();
+            FileTypeNameTabIndex = new();
+        }
+
+        public void InitFromStrings(IEnumerable<string> strings, EncodingType encoding)
+        {
+            NameLableOrSetNameLable = new();
+            _encodingType = encoding;
+            _stringTable = new();
+            _stringTableList = new();
+
+            foreach (var text in strings)
+            {
+                var value = text ?? string.Empty;
+                var item = new StringItem
+                {
+                    Index = _stringTableList.Count,
+                    StringContent = value,
+                    StringData = Encoding.GetEncoding((int)_encodingType).GetBytes(value)
+                };
+                _stringTableList.Add(item);
+                if (!_stringTable.ContainsKey(item.StringContent))
+                    _stringTable.TryAdd(item.StringContent, item);
+            }
+
+            IsStringTableUpdated = false;
+            LoadNameId();
         }
 
         public int GetNameLable(PvfFileType fileType)

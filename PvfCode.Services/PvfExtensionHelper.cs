@@ -1,4 +1,4 @@
-﻿using Collections.Pooled;
+using Collections.Pooled;
 using DevExpress.Mvvm;
 using PvfCode.Dot;
 using PvfCode.LoggerBase;
@@ -9,6 +9,7 @@ using PvfCode.Models.Pvf.ImportModels;
 using PvfCode.Models.Pvf.PvfFileDiffModels.Enums;
 using PvfCode.Services;
 using PvfCode.Services.ExtractFilesModel;
+using PvfCode.Services.PvfNkpi;
 using PvfCode.Services.PvfParsingNew;
 using PvfCode.Services.PvfParsingNew.EditorPrivew;
 using System.Collections.Concurrent;
@@ -80,6 +81,14 @@ namespace PvfCode
                 useCompatibleDecompiler = AppSetting.Instance.PvfConfig.UseCompatibleDecompiler;
             }
             if (file.Data == null) return string.Empty;
+            if (group.ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+            {
+                if (file.NewPvfDataType == 1)
+                    return group.DecompileNewNkpiScript(file, useCompatibleDecompiler.Value);
+
+                if (file.NewPvfDataType == 3)
+                    return Encoding.Unicode.GetString(file.Data, 0, file.DataLen).TrimEnd('\0');
+            }
             if (file.IsScriptFile)
             {
                 if (file.FileType == PvfFileType.lst)

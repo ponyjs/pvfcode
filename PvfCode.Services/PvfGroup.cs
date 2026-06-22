@@ -1,10 +1,11 @@
-﻿using Nito.AsyncEx;
+using Nito.AsyncEx;
 using PvfCode.Dot;
 using PvfCode.LoggerBase;
 using PvfCode.Models.Pvf;
 using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services;
 using PvfCode.Services.PreviewPvfFileFolder;
+using PvfCode.Services.PvfNkpi;
 using PvfCode.Services.PvfParsingNew;
 using pvfUtility.WebApi.Dto;
 using System.Collections.Concurrent;
@@ -16,7 +17,7 @@ using WinCopies.Util;
 
 namespace PvfCode
 {
-    public class PvfGroup : PvfPack
+    public partial class PvfGroup : PvfPack
     {
         private readonly Ilogger Logger;
 
@@ -43,6 +44,8 @@ namespace PvfCode
             this.Strview.Clear();
             this.PvfPackFilePath = null;
             this.PvfIsOpen = false;
+            this.ContainerFormat = PvfContainerFormat.Legacy;
+            this._newNkpiArchive = null;
             this.EquipmentPartSetTable.Clear();
         }
 
@@ -123,6 +126,11 @@ namespace PvfCode
             {
                 using (await _mutex2.LockAsync())
                 {
+                    if (ContainerFormat == PvfContainerFormat.NewNkpi)
+                    {
+                        return await SaveNewNkpiPvfPackTask(filePath, progress);
+                    }
+
                     //裁剪后无法进入游戏 取消此功能
                     //if (!notButtonClick)
                     //{
@@ -256,6 +264,13 @@ namespace PvfCode
             {
                 try
                 {
+                    if (NewNkpiArchive.IsNewNkpi(path))
+                    {
+                        return OpenNewNkpiPvfPack(path, progress);
+                    }
+
+                    ContainerFormat = PvfContainerFormat.Legacy;
+                    _newNkpiArchive = null;
                     PvfPackFilePath = path;
 
                     using (var reader = new BinaryReader(File.OpenRead(path)))
@@ -957,6 +972,11 @@ namespace PvfCode
         /// <returns></returns>
         public bool SaveFileAsScript(PvfFile file, string fileText)
         {
+            if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+            {
+                return SaveFileAsNewNkpiScript(file, fileText);
+            }
+
             var bytes = new ScriptFileCompilerOl(this).Compile(file, fileText);
             if (bytes != null)
             {
@@ -1004,6 +1024,17 @@ namespace PvfCode
 
         public bool SaveFileAsTextFile(PvfFile file, string fileText, EncodingType encoding)
         {
+            if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+            {
+                PrepareNewNkpiFile(file, file.NewPvfDataType == 1 ? 1 : 3);
+                if (file.NewPvfDataType == 3)
+                {
+                    var unicodeBytes = Encoding.Unicode.GetBytes(fileText);
+                    file.InitPlainFile(unicodeBytes, unicodeBytes.Length, true);
+                    return true;
+                }
+            }
+
             switch (encoding)
             {
                 case EncodingType.TW:
@@ -1073,6 +1104,8 @@ namespace PvfCode
             bool compileBinaryAni, bool convertChinese)
         {
             var file = new PvfFile(filePath);
+            if (ContainerFormat == PvfContainerFormat.NewNkpi)
+                PrepareNewNkpiFile(file, compileScript ? 1 : 3);
             var result = this.ImportUpdateFile(file, stream, filePath, compileScript, compileBinaryAni, convertChinese);
             if (result)
             {
@@ -1127,6 +1160,9 @@ namespace PvfCode
 
             if (compileScript && str.Length > 10 && str.Substring(0, 9).ToLower() == "#pvf_file")
             {
+                if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+                    return SaveFileAsNewNkpiScript(file, str);
+
                 var data = new ScriptFileCompilerOl(this).Compile(file, str, compileChinaScriptFile);
                 if (data == null)
                     return (false);

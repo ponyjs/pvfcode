@@ -1,4 +1,4 @@
-﻿using PvfCode.Models.Pvf.Enums;
+using PvfCode.Models.Pvf.Enums;
 using System.Text;
 using Utools;
 
@@ -42,6 +42,7 @@ namespace PvfCode.Models.Pvf
 
         public int FileVersion { get; set; }
         public byte[] Guid { get; set; }
+        public PvfContainerFormat ContainerFormat { get; set; } = PvfContainerFormat.Legacy;
         public EquipmentPartSetTable EquipmentPartSetTable { get; set; }
         //public bool Working { get; set; }
         public PvfPack()
