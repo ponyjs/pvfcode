@@ -17,6 +17,8 @@ namespace PvfCode.ViewModels
 {
     public class WindowPublicSettingViewModel : ViewModelBase, System.IDisposable
     {
+        private const string ScriptFileFormattingMenuName = "脚本文件格式化";
+
         public TextDocument ScriptFileContentFormattingDocument { get; set; }
         public IHighlightingDefinition Highlighting { get; set; }
 
@@ -77,12 +79,14 @@ namespace PvfCode.ViewModels
         /// </summary>
         private void SelectedItemChanged()
         {
-            if (this.TreeSelectedItem.Key == "代码智能提示" && this.TreeSelectedItem.Value.Parname == "文本编辑器")
+            if (this.TreeSelectedItem.Key == AppSetting.Instance.GetIlogger()?.GetStr("ViewGlobalOptions_TreeMenu_Setting_CodeIntelliSense")
+                && this.TreeSelectedItem.Value.Parname == AppSetting.Instance.GetIlogger()?.GetStr("ViewGlobalOptions_TreeMenu_Setting_TextEditor"))
             {
                 this.ShowSaveButton = false;
                 return;
             }
-            if (this.TreeSelectedItem.Key == "脚本文件格式化" && this.TreeSelectedItem.Value.Parname == "文本编辑器")
+            if (this.TreeSelectedItem.Key == ScriptFileFormattingMenuName
+                && this.TreeSelectedItem.Value.Parname == AppSetting.Instance.GetIlogger()?.GetStr("ViewGlobalOptions_TreeMenu_Setting_TextEditor"))
             {
                 this.ShowSaveButton = false;
                 return;
