@@ -68,7 +68,6 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             var line = document.GetLineByOffset(offset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;//如果该行已经折叠 则不要绘制
-            if (Editor?.IsScrolling == true) return null;
 
             if (line != null)
             {
@@ -101,7 +100,10 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
                         if (!_commentCache.TryGetValue(lstRightPath, out var cacheEntry) || !cacheEntry.TryGetCompletedData(out var commentData))
                         {
-                            QueueResolve(lstRightPath, line.Offset);
+                            if (Editor?.IsScrolling != true)
+                            {
+                                QueueResolve(lstRightPath, line.Offset);
+                            }
                             return null;
                         }
 
