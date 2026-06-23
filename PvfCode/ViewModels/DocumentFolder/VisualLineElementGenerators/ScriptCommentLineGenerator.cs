@@ -37,6 +37,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         // 缓存高亮结果，避免重复调用
         private int _cachedLineNumber = -1;
         private HighlightedLine _cachedHighlightLine = null;
+        private readonly Dictionary<int, LstPathSegmentCacheEntry> _lstPathSegmentCache = new();
 
         public ScriptCommentLineGenerator(TextEditorBase editorBase, DocumentHighlighter highlighter, PvfFile file)
         {
@@ -59,6 +60,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             // 文档变化时清除高亮缓存
             _cachedLineNumber = -1;
             _cachedHighlightLine = null;
+            _lstPathSegmentCache.Clear();
         }
 
         /// <summary>
@@ -139,7 +141,8 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             if (IsRegularLstFile)
             {
-                return TryGetLstFilePathSegment(line, out var pathOffset, out _) && pathOffset >= startOffset ? pathOffset : -1;
+                var segment = GetLstPathSegment(line);
+                return segment.HasPath && segment.PathOffset >= startOffset ? segment.PathOffset : -1;
             }
 
             if (line.Length > 0)
@@ -171,40 +174,48 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
         private VisualLineElement ConstructLstFilePathElement(DocumentLine line, int offset)
         {
-            if (!TryGetLstFilePathSegment(line, out var pathOffset, out var pathLength) || pathOffset != offset || pathLength <= 0)
+            var segment = GetLstPathSegment(line);
+            if (!segment.HasPath || segment.PathOffset != offset || segment.PathLength <= 0)
             {
                 return null;
             }
 
-            return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, pathLength);
+            return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, segment.PathLength);
         }
 
-        private bool TryGetLstFilePathSegment(DocumentLine line, out int pathOffset, out int pathLength)
+        private LstPathSegmentCacheEntry GetLstPathSegment(DocumentLine line)
         {
-            pathOffset = -1;
-            pathLength = 0;
+            if (_lstPathSegmentCache.TryGetValue(line.Offset, out var cache) && cache.LineLength == line.Length)
+            {
+                return cache;
+            }
 
+            cache = CreateLstPathSegment(line);
+            _lstPathSegmentCache[line.Offset] = cache;
+            return cache;
+        }
+
+        private LstPathSegmentCacheEntry CreateLstPathSegment(DocumentLine line)
+        {
             if (line == null || line.Length <= 0)
             {
-                return false;
+                return LstPathSegmentCacheEntry.Empty(line?.Length ?? 0);
             }
 
             var lineText = this.CurrentContext.Document.GetText(line);
             var startIndex = lineText.IndexOf('`');
             if (startIndex < 0)
             {
-                return false;
+                return LstPathSegmentCacheEntry.Empty(line.Length);
             }
 
             var endIndex = lineText.IndexOf('`', startIndex + 1);
             if (endIndex <= startIndex)
             {
-                return false;
+                return LstPathSegmentCacheEntry.Empty(line.Length);
             }
 
-            pathOffset = line.Offset + startIndex;
-            pathLength = endIndex - startIndex;
-            return true;
+            return new LstPathSegmentCacheEntry(line.Length, line.Offset + startIndex, endIndex - startIndex);
         }
 
         #region 跳转文件
@@ -451,6 +462,31 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             {
                 Editor.Document.Changed -= Document_Changed;
             }
+            _lstPathSegmentCache.Clear();
+        }
+    }
+
+    internal sealed class LstPathSegmentCacheEntry
+    {
+        public LstPathSegmentCacheEntry(int lineLength, int pathOffset, int pathLength)
+        {
+            LineLength = lineLength;
+            PathOffset = pathOffset;
+            PathLength = pathLength;
+            HasPath = pathOffset >= 0 && pathLength > 0;
+        }
+
+        public int LineLength { get; }
+
+        public int PathOffset { get; }
+
+        public int PathLength { get; }
+
+        public bool HasPath { get; }
+
+        public static LstPathSegmentCacheEntry Empty(int lineLength)
+        {
+            return new LstPathSegmentCacheEntry(lineLength, -1, 0);
         }
     }
 }

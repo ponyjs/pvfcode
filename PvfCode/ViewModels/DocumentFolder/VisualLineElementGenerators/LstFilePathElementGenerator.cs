@@ -36,9 +36,11 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         private readonly ConcurrentDictionary<string, LstSectionCommentCacheEntry> _commentCache =
             new(StringComparer.OrdinalIgnoreCase);
 
+        private readonly Dictionary<int, LstLinePathCacheEntry> _linePathCache = new();
         private readonly Dictionary<string, int> _pendingResolveOffsets = new(StringComparer.OrdinalIgnoreCase);
         private readonly object _pendingResolveLock = new();
         private readonly DispatcherTimer _resolveVisibleTimer;
+        private readonly Action<TextSegment> _selectedPathAction;
 
         private int _redrawRequested;
         private int _timerRestartRequested;
@@ -51,6 +53,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             Header = file.DirectoryName;
             this.File = file;
             LstFilePath = file.FileName;
+            _selectedPathAction = SelectedPath;
 
             _resolveVisibleTimer = new DispatcherTimer(DispatcherPriority.Background, textEditorBase.Dispatcher)
             {
@@ -58,6 +61,15 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             };
             _resolveVisibleTimer.Tick += ResolveVisibleTimer_Tick;
             Editor.ScrollIdle += Editor_ScrollIdle;
+            if (Editor.Document != null)
+            {
+                Editor.Document.Changed += Document_Changed;
+            }
+        }
+
+        private void Document_Changed(object sender, DocumentChangeEventArgs e)
+        {
+            _linePathCache.Clear();
         }
 
         public override VisualLineElement ConstructElement(int offset)
@@ -71,47 +83,66 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             if (line != null)
             {
-                var lineText = document.GetText(line);
-                if (!string.IsNullOrEmpty(lineText))
+                var linePath = GetLinePathCache(document, line);
+                if (linePath.HasPath)
                 {
-                    if (lineText.IndexOf('`') != -1)
+                    var lstRightPath = linePath.LstRightPath;
+                    ICSharpCode.AvalonEdit.Document.TextSegment TextSeg = new TextSegment
                     {
-                        var lstRightPath = Utools.StrHelper.GetMiddleStr(lineText, "`", "`");
+                        StartOffset = line.Offset,
+                        EndOffset = line.EndOffset,
+                        Length = line.Length
+                    };
 
-                        if (!string.IsNullOrEmpty(lstRightPath))
+                    if (!_commentCache.TryGetValue(lstRightPath, out var cacheEntry) || !cacheEntry.TryGetCompletedData(out var commentData))
+                    {
+                        if (Editor?.IsScrolling != true)
                         {
-                            if (this.LstFilePath != "n_string.lst")
-                            {
-                                lstRightPath = lstRightPath.ToLower();
-                            }
-                            else
-                            {
-                                lstRightPath = lstRightPath.ToLower();
-                            }
+                            QueueResolve(lstRightPath, line.Offset);
                         }
-                        Action<ICSharpCode.AvalonEdit.Document.TextSegment> act = SelectedPath;
-
-                        ICSharpCode.AvalonEdit.Document.TextSegment TextSeg = new TextSegment
-                        {
-                            StartOffset = line.Offset,
-                            EndOffset = line.EndOffset,
-                            Length = line.Length
-                        };
-
-                        if (!_commentCache.TryGetValue(lstRightPath, out var cacheEntry) || !cacheEntry.TryGetCompletedData(out var commentData))
-                        {
-                            if (Editor?.IsScrolling != true)
-                            {
-                                QueueResolve(lstRightPath, line.Offset);
-                            }
-                            return null;
-                        }
-
-                        return new LstSectionCommentLineElement(CreateCommentText(commentData), commentData.FilePath, commentData.FileExists, act, TextSeg);
+                        return null;
                     }
+
+                    return new LstSectionCommentLineElement(GetCommentText(commentData), commentData.FilePath, commentData.FileExists, _selectedPathAction, TextSeg);
                 }
             }
             return null;
+        }
+
+        private LstLinePathCacheEntry GetLinePathCache(TextDocument document, DocumentLine line)
+        {
+            if (_linePathCache.TryGetValue(line.Offset, out var cache) && cache.LineLength == line.Length)
+            {
+                return cache;
+            }
+
+            cache = CreateLinePathCache(document, line);
+            _linePathCache[line.Offset] = cache;
+            return cache;
+        }
+
+        private static LstLinePathCacheEntry CreateLinePathCache(TextDocument document, DocumentLine line)
+        {
+            var lineText = document.GetText(line);
+            if (string.IsNullOrEmpty(lineText))
+            {
+                return LstLinePathCacheEntry.Empty(line.Length);
+            }
+
+            var startIndex = lineText.IndexOf('`');
+            if (startIndex < 0)
+            {
+                return LstLinePathCacheEntry.Empty(line.Length);
+            }
+
+            var endIndex = lineText.IndexOf('`', startIndex + 1);
+            if (endIndex <= startIndex + 1)
+            {
+                return LstLinePathCacheEntry.Empty(line.Length);
+            }
+
+            var lstRightPath = lineText.Substring(startIndex + 1, endIndex - startIndex - 1).ToLowerInvariant();
+            return new LstLinePathCacheEntry(line.Length, lstRightPath);
         }
 
         private void Editor_ScrollIdle(object sender, EventArgs e)
@@ -294,6 +325,16 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             };
         }
 
+        private static string GetCommentText(LstSectionCommentData data)
+        {
+            if (data.CommentText == null)
+            {
+                data.CommentText = CreateCommentText(data);
+            }
+
+            return data.CommentText;
+        }
+
         private static string CreateCommentText(LstSectionCommentData data)
         {
             string text;
@@ -347,6 +388,10 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             if (Editor != null)
             {
                 Editor.ScrollIdle -= Editor_ScrollIdle;
+                if (Editor.Document != null)
+                {
+                    Editor.Document.Changed -= Document_Changed;
+                }
             }
             _resolveVisibleTimer.Stop();
             _resolveVisibleTimer.Tick -= ResolveVisibleTimer_Tick;
@@ -354,7 +399,29 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             {
                 _pendingResolveOffsets.Clear();
             }
+            _linePathCache.Clear();
             _commentCache.Clear();
+        }
+    }
+
+    internal sealed class LstLinePathCacheEntry
+    {
+        public LstLinePathCacheEntry(int lineLength, string lstRightPath)
+        {
+            LineLength = lineLength;
+            LstRightPath = lstRightPath;
+            HasPath = !string.IsNullOrEmpty(lstRightPath);
+        }
+
+        public int LineLength { get; }
+
+        public string LstRightPath { get; }
+
+        public bool HasPath { get; }
+
+        public static LstLinePathCacheEntry Empty(int lineLength)
+        {
+            return new LstLinePathCacheEntry(lineLength, null);
         }
     }
 
@@ -456,5 +523,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         public bool FileExists { get; set; }
 
         public string ItemName { get; set; }
+
+        public string CommentText { get; set; }
     }
 }
