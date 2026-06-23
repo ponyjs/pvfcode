@@ -1,4 +1,4 @@
-﻿using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using PvfCode.Controls.TextEditorFolder;
@@ -25,6 +25,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         private const string StringFlag = "String";
         private readonly PvfFile File;
         private readonly PvfFileType FileType;
+        private readonly bool IsRegularLstFile;
 
         private HashSet<string> SectionNames = new HashSet<string>
         {
@@ -41,6 +42,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         {
             this.File = file;
             this.FileType = file.FileType;
+            IsRegularLstFile = file.FileType == PvfFileType.lst && !AppSetting.Instance.PvfConfig.LstFileUseScriptFile.Contains(file.FileName);
             this.Hig = highlighter;
             this.Editor = editorBase;
             FilePathGoToDocument = new FilePathLinkGoToDocumentPathDelegate(FilePathLinkGoToFilePath);
@@ -78,6 +80,11 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         {
             var line = this.CurrentContext.Document.GetLineByOffset(offset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;
+
+            if (IsRegularLstFile)
+            {
+                return ConstructLstFilePathElement(line, offset);
+            }
 
             var higline = GetHighlightLine(line.LineNumber);
             if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
@@ -129,6 +136,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             //return -1;
             var line = this.CurrentContext.Document.GetLineByOffset(startOffset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return -1;//如果该行已经折叠 则不要绘制
+
+            if (IsRegularLstFile)
+            {
+                return TryGetLstFilePathSegment(line, out var pathOffset, out _) && pathOffset >= startOffset ? pathOffset : -1;
+            }
+
             if (line.Length > 0)
             {
                 var higline = GetHighlightLine(line.LineNumber);
@@ -154,6 +167,44 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                 }
             }
             return -1;
+        }
+
+        private VisualLineElement ConstructLstFilePathElement(DocumentLine line, int offset)
+        {
+            if (!TryGetLstFilePathSegment(line, out var pathOffset, out var pathLength) || pathOffset != offset || pathLength <= 0)
+            {
+                return null;
+            }
+
+            return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, pathLength);
+        }
+
+        private bool TryGetLstFilePathSegment(DocumentLine line, out int pathOffset, out int pathLength)
+        {
+            pathOffset = -1;
+            pathLength = 0;
+
+            if (line == null || line.Length <= 0)
+            {
+                return false;
+            }
+
+            var lineText = this.CurrentContext.Document.GetText(line);
+            var startIndex = lineText.IndexOf('`');
+            if (startIndex < 0)
+            {
+                return false;
+            }
+
+            var endIndex = lineText.IndexOf('`', startIndex + 1);
+            if (endIndex <= startIndex)
+            {
+                return false;
+            }
+
+            pathOffset = line.Offset + startIndex;
+            pathLength = endIndex - startIndex;
+            return true;
         }
 
         #region 跳转文件

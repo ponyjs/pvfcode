@@ -1,4 +1,4 @@
-﻿using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit;
 
 using ICSharpCode.AvalonEdit.Document;
 
@@ -27,6 +27,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace PvfCode.Controls.TextEditorFolder
 {
@@ -47,9 +48,17 @@ namespace PvfCode.Controls.TextEditorFolder
 
         private ScriptCodeCompletionBase ScriptCodeCompletion { get; set; }
 
+        private readonly DispatcherTimer _scrollIdleTimer;
+
         public TextEditorBase()
         {
             InitializeComponent();
+
+            _scrollIdleTimer = new DispatcherTimer(DispatcherPriority.Background, this.Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(140)
+            };
+            _scrollIdleTimer.Tick += ScrollIdleTimer_Tick;
 
             this.Encoding = System.Text.Encoding.GetEncoding((int)AppSetting.Instance.PvfConfig.DefaultEncoding);
             TextArea.TextView.ElementGenerators.Add(new TruncateLongLines());//超长文本省略
@@ -733,6 +742,11 @@ namespace PvfCode.Controls.TextEditorFolder
         }
 
         private bool IsLoadBar_ScrollChanged = false;
+        private const double ScrollOffsetChangeThreshold = 0.1d;
+
+        public bool IsScrolling { get; private set; }
+
+        public event EventHandler ScrollIdle;
 
         /// <summary>
         /// 滚动条改变事件
@@ -746,9 +760,12 @@ namespace PvfCode.Controls.TextEditorFolder
                 var bar = GetScrollViewer;
                 if (this.EditorType == TextEditLib.TextEditorType.Diff || this.EditorType == TextEditLib.TextEditorType.Editor)
                 {
-                    MaxNumEx = bar.ScrollableHeight;
-                    ViewportSizeEx = bar.ViewportHeight;
-                    VerticalOffsetEx = this.VerticalOffset;
+                    if (Math.Abs(e.VerticalChange) > ScrollOffsetChangeThreshold)
+                    {
+                        MarkScrolling();
+                    }
+
+                    UpdateScrollBindingValues(bar);
                 }
                 if (!IsLoadBar_ScrollChanged)
                 {
@@ -763,6 +780,47 @@ namespace PvfCode.Controls.TextEditorFolder
             {
                 AppCore.Logger.ErrorUploadDialog(ex, "滚动条改变事件：Bar_ScrollChanged");
             }
+        }
+
+        private void MarkScrolling()
+        {
+            IsScrolling = true;
+            _scrollIdleTimer.Stop();
+            _scrollIdleTimer.Start();
+        }
+
+        private void ScrollIdleTimer_Tick(object sender, EventArgs e)
+        {
+            _scrollIdleTimer.Stop();
+            if (!IsScrolling)
+            {
+                return;
+            }
+
+            IsScrolling = false;
+            ScrollIdle?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void UpdateScrollBindingValues(ScrollViewer bar)
+        {
+            if (bar == null)
+            {
+                return;
+            }
+
+            SetDoubleValueIfChanged(MaxNumExProperty, bar.ScrollableHeight);
+            SetDoubleValueIfChanged(ViewportSizeExProperty, bar.ViewportHeight);
+            SetDoubleValueIfChanged(VerticalOffsetExProperty, this.VerticalOffset);
+        }
+
+        private void SetDoubleValueIfChanged(DependencyProperty property, double value)
+        {
+            if (Math.Abs((double)GetValue(property) - value) <= ScrollOffsetChangeThreshold)
+            {
+                return;
+            }
+
+            SetValue(property, value);
         }
 
         /// <summary>
@@ -786,6 +844,11 @@ namespace PvfCode.Controls.TextEditorFolder
             if (e.NewValue != null)
             {
                 double value = (double)e.NewValue;
+                if (Math.Abs(control.VerticalOffset - value) <= ScrollOffsetChangeThreshold)
+                {
+                    return;
+                }
+
                 control.ScrollToVerticalOffset(value);
             }
         }
@@ -896,6 +959,9 @@ namespace PvfCode.Controls.TextEditorFolder
                 this.Document.TextChanged -= TextEditorBase_TextChanged;
 
                 this.TextArea.SelectionChanged -= TextArea_SelectionChanged;
+                _scrollIdleTimer.Stop();
+                _scrollIdleTimer.Tick -= ScrollIdleTimer_Tick;
+                ScrollIdle = null;
                 UnloadedFoldingTimer();
                 FoldingStrategyBaseHelper?.Dispose();
                 ScriptCodeCompletion?.Dispose();

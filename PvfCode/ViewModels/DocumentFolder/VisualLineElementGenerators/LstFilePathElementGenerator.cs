@@ -4,6 +4,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using PvfCode.Controls.TextEditorFolder;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -35,7 +36,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         private readonly ConcurrentDictionary<string, LstSectionCommentCacheEntry> _commentCache =
             new(StringComparer.OrdinalIgnoreCase);
 
+        private readonly Dictionary<string, int> _pendingResolveOffsets = new(StringComparer.OrdinalIgnoreCase);
+        private readonly object _pendingResolveLock = new();
+        private readonly DispatcherTimer _resolveVisibleTimer;
+
         private int _redrawRequested;
+        private int _timerRestartRequested;
         private bool _disposed;
 
         public LstFilePathElementGenerator(TextEditorBase textEditorBase, IHighlighter highlighter, PvfFile file)
@@ -45,6 +51,13 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             Header = file.DirectoryName;
             this.File = file;
             LstFilePath = file.FileName;
+
+            _resolveVisibleTimer = new DispatcherTimer(DispatcherPriority.Background, textEditorBase.Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(180)
+            };
+            _resolveVisibleTimer.Tick += ResolveVisibleTimer_Tick;
+            Editor.ScrollIdle += Editor_ScrollIdle;
         }
 
         public override VisualLineElement ConstructElement(int offset)
@@ -55,6 +68,7 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
             var line = document.GetLineByOffset(offset);
             if (CurrentContext.TextView.GetLineIsCollapsed(line.LineNumber)) return null;//如果该行已经折叠 则不要绘制
+            if (Editor?.IsScrolling == true) return null;
 
             if (line != null)
             {
@@ -85,9 +99,9 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                             Length = line.Length
                         };
 
-                        var cacheEntry = GetCommentEntry(lstRightPath);
-                        if (!cacheEntry.TryGetCompletedData(out var commentData))
+                        if (!_commentCache.TryGetValue(lstRightPath, out var cacheEntry) || !cacheEntry.TryGetCompletedData(out var commentData))
                         {
+                            QueueResolve(lstRightPath, line.Offset);
                             return null;
                         }
 
@@ -98,15 +112,121 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             return null;
         }
 
-        private LstSectionCommentCacheEntry GetCommentEntry(string lstRightPath)
+        private void Editor_ScrollIdle(object sender, EventArgs e)
         {
-            lstRightPath ??= string.Empty;
-            return _commentCache.GetOrAdd(lstRightPath, key =>
+            if (_disposed)
             {
-                var entry = new LstSectionCommentCacheEntry(Task.Run(() => ResolveCommentData(key)));
-                entry.DataTask.ContinueWith(_ => RequestRedraw(), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-                return entry;
-            });
+                return;
+            }
+
+            RequestResolveTimerRestart();
+            RequestRedraw();
+        }
+
+        private void QueueResolve(string lstRightPath, int lineOffset)
+        {
+            if (_disposed || string.IsNullOrEmpty(lstRightPath))
+            {
+                return;
+            }
+
+            lock (_pendingResolveLock)
+            {
+                if (_pendingResolveOffsets.Count > 200)
+                {
+                    _pendingResolveOffsets.Clear();
+                }
+                _pendingResolveOffsets[lstRightPath] = lineOffset;
+            }
+
+            RequestResolveTimerRestart();
+        }
+
+        private void RequestResolveTimerRestart()
+        {
+            if (_disposed || Interlocked.Exchange(ref _timerRestartRequested, 1) == 1)
+            {
+                return;
+            }
+
+            Editor?.Dispatcher?.BeginInvoke(new Action(() =>
+            {
+                Interlocked.Exchange(ref _timerRestartRequested, 0);
+                if (_disposed)
+                {
+                    return;
+                }
+
+                _resolveVisibleTimer.Stop();
+                _resolveVisibleTimer.Start();
+            }), DispatcherPriority.Background);
+        }
+
+        private void ResolveVisibleTimer_Tick(object sender, EventArgs e)
+        {
+            _resolveVisibleTimer.Stop();
+            if (_disposed)
+            {
+                return;
+            }
+
+            List<KeyValuePair<string, int>> requests;
+            lock (_pendingResolveLock)
+            {
+                requests = new List<KeyValuePair<string, int>>(_pendingResolveOffsets);
+                _pendingResolveOffsets.Clear();
+            }
+
+            var visibleOffset = Editor?.GetVisibleOffset();
+            var visibleRequests = new List<KeyValuePair<string, int>>();
+            foreach (var request in requests)
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                if (visibleOffset != null && (request.Value < visibleOffset.StartOffset || request.Value > visibleOffset.EndOffset))
+                {
+                    continue;
+                }
+
+                visibleRequests.Add(request);
+            }
+
+            if (visibleRequests.Count == 0)
+            {
+                return;
+            }
+
+            Task.Run(() =>
+            {
+                var needRedraw = false;
+                foreach (var request in visibleRequests)
+                {
+                    if (_disposed)
+                    {
+                        return needRedraw;
+                    }
+
+                    var entry = _commentCache.GetOrAdd(request.Key, _ => new LstSectionCommentCacheEntry());
+                    if (!entry.TryBeginResolve())
+                    {
+                        continue;
+                    }
+
+                    entry.SetData(ResolveCommentData(request.Key));
+                    needRedraw = true;
+                }
+
+                return needRedraw;
+            }).ContinueWith(task =>
+            {
+                if (task.Status == TaskStatus.RanToCompletion && task.Result)
+                {
+                    RequestRedraw();
+                }
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
 
         private void RequestRedraw()
@@ -158,13 +278,18 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
             }
             catch (Exception)
             {
-                return new LstSectionCommentData
-                {
-                    FilePath = null,
-                    FileExists = false,
-                    ItemName = null
-                };
+                return CreateMissingCommentData();
             }
+        }
+
+        private static LstSectionCommentData CreateMissingCommentData()
+        {
+            return new LstSectionCommentData
+            {
+                FilePath = null,
+                FileExists = false,
+                ItemName = null
+            };
         }
 
         private static string CreateCommentText(LstSectionCommentData data)
@@ -216,29 +341,46 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         public void Dispose()
         {
             _disposed = true;
+            Interlocked.Exchange(ref _timerRestartRequested, 0);
+            if (Editor != null)
+            {
+                Editor.ScrollIdle -= Editor_ScrollIdle;
+            }
+            _resolveVisibleTimer.Stop();
+            _resolveVisibleTimer.Tick -= ResolveVisibleTimer_Tick;
+            lock (_pendingResolveLock)
+            {
+                _pendingResolveOffsets.Clear();
+            }
             _commentCache.Clear();
         }
     }
 
     internal sealed class LstSectionCommentCacheEntry
     {
-        public LstSectionCommentCacheEntry(Task<LstSectionCommentData> dataTask)
-        {
-            DataTask = dataTask;
-        }
-
-        public Task<LstSectionCommentData> DataTask { get; }
+        private LstSectionCommentData _data;
+        private int _isResolving;
 
         public bool TryGetCompletedData(out LstSectionCommentData data)
         {
-            if (DataTask.Status == TaskStatus.RanToCompletion)
+            data = _data;
+            return data != null;
+        }
+
+        public bool TryBeginResolve()
+        {
+            if (_data != null)
             {
-                data = DataTask.Result;
-                return true;
+                return false;
             }
 
-            data = null;
-            return false;
+            return Interlocked.CompareExchange(ref _isResolving, 1, 0) == 0;
+        }
+
+        public void SetData(LstSectionCommentData data)
+        {
+            _data = data;
+            Interlocked.Exchange(ref _isResolving, 0);
         }
     }
 

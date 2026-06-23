@@ -38,7 +38,14 @@ namespace PvfCode.ViewModels.DocumentFolder.LinkFolder
             //this.TextRunProperties.SetForegroundBrush(AppSetting.Instance.EditConfig.NowEditorHighlightingColorOption.FilePath);
             //if (context.TextView.LinkTextUnderline)
             //    this.TextRunProperties.SetTextDecorations(TextDecorations.Underline);
-            CreateErrorMarker();
+            if (this.FileType == PvfFileType.lst)
+            {
+                CreateUnderline();
+            }
+            else
+            {
+                CreateErrorMarker();
+            }
 
             return base.CreateTextRun(startVisualColumn, context);
             //}
