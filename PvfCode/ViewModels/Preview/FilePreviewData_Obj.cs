@@ -325,7 +325,7 @@ namespace PvfCode.ViewModels.Preview
                 {
                     _aniImgFormatArgsByPath.TryGetValue(resolved, out var args);
                     _basicMotionData = new AniFileGroup();
-                    await Task.Run(() => _basicMotionData.LoadData(aniFile, imgPathFormatArgs: args));
+                    await Task.Run(() => _basicMotionData.LoadData(this.Pvf, aniFile, imgPathFormatArgs: args));
                 }
             }
 
@@ -337,7 +337,7 @@ namespace PvfCode.ViewModels.Preview
                 {
                     _aniImgFormatArgsByPath.TryGetValue(resolved, out var args);
                     var etcData = new AniFileGroup();
-                    if (await Task.Run(() => etcData.LoadData(aniFile, imgPathFormatArgs: args)))
+                    if (await Task.Run(() => etcData.LoadData(this.Pvf, aniFile, imgPathFormatArgs: args)))
                     {
                         _etcMotionData[resolved] = etcData;
                     }

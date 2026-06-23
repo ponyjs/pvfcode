@@ -250,7 +250,7 @@ namespace PvfCode.ViewModels.Preview
         {
             _aniData = new AniFileGroup();
 
-            bool success = await Task.Run(() => _aniData.LoadData(this.File, imgPathFormatArgs: _imgPathFormatArgs));
+            bool success = await Task.Run(() => _aniData.LoadData(this.Pvf, this.File, imgPathFormatArgs: _imgPathFormatArgs));
 
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null || _aniData.AniFileData.Items.Count == 0)
             {
@@ -355,7 +355,7 @@ namespace PvfCode.ViewModels.Preview
             }
 
             _aniData = new AniFileGroup();
-            bool success = await Task.Run(() => _aniData.LoadData(parentAniFile, imgPathFormatArgs: null));
+            bool success = await Task.Run(() => _aniData.LoadData(this.Pvf, parentAniFile, imgPathFormatArgs: null));
             if (!success || _aniData.AniFileData == null || _aniData.AniFileData.Items == null)
             {
                 Message = "父动画加载失败";
@@ -376,7 +376,7 @@ namespace PvfCode.ViewModels.Preview
                 if (Pvf.FileList.TryGetValue(fullAniPath, out var layerAniFile) && layerAniFile != null)
                 {
                     var layerAniGroup = new AniFileGroup();
-                    if (await Task.Run(() => layerAniGroup.LoadData(layerAniFile, imgPathFormatArgs: null)))
+                    if (await Task.Run(() => layerAniGroup.LoadData(this.Pvf, layerAniFile, imgPathFormatArgs: null)))
                     {
                         _layerAnimations[uniqueName] = layerAniGroup;
                     }

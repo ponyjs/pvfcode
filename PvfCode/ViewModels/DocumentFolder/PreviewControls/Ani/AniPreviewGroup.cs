@@ -1,5 +1,6 @@
-﻿using DevExpress.Mvvm;
+using DevExpress.Mvvm;
 using PvfCode.NPK.Utils.Models;
+using PvfCode.Services.PvfParsingNew;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,6 +51,17 @@ namespace PvfCode.ViewModels.DocumentFolder.PreviewControls.Ani
             _imgPathFormatArgs = imgPathFormatArgs;
             LoadImagePack(isDesigner);
             return Task.FromResult(true);
+        }
+
+        public Task<bool> LoadData(PvfGroup pvf, PvfFile file, bool isDesigner = false, IReadOnlyList<int> imgPathFormatArgs = null)
+        {
+            if (file?.IsScriptFile == true)
+            {
+                var fileText = new ScriptFileParserNew(file, pvf).PraseText();
+                return LoadData(file, fileText, isDesigner, imgPathFormatArgs);
+            }
+
+            return LoadData(file, isDesigner, imgPathFormatArgs);
         }
 
         /// <summary>
