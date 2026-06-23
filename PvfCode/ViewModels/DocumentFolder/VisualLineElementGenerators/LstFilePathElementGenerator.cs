@@ -1,15 +1,15 @@
-using DevExpress.Mvvm;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
-using ICSharpCode.AvalonEdit.Utils;
 using PvfCode.Controls.TextEditorFolder;
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.TextFormatting;
+using System.Windows.Threading;
 
 namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 {
@@ -32,8 +32,11 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
         private string Header { get; set; }
 
-        private readonly ConcurrentDictionary<string, Lazy<Task<LstSectionCommentData>>> _commentCache =
+        private readonly ConcurrentDictionary<string, LstSectionCommentCacheEntry> _commentCache =
             new(StringComparer.OrdinalIgnoreCase);
+
+        private int _redrawRequested;
+        private bool _disposed;
 
         public LstFilePathElementGenerator(TextEditorBase textEditorBase, IHighlighter highlighter, PvfFile file)
         {
@@ -82,39 +85,103 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                             Length = line.Length
                         };
 
-                        return new InlineObjectElement(0, new LstSectionCommentView(lstRightPath, act, TextSeg, GetCommentDataAsync));
+                        var cacheEntry = GetCommentEntry(lstRightPath);
+                        if (!cacheEntry.TryGetCompletedData(out var commentData))
+                        {
+                            return null;
+                        }
+
+                        return new LstSectionCommentLineElement(CreateCommentText(commentData), commentData.FilePath, commentData.FileExists, act, TextSeg);
                     }
                 }
             }
             return null;
         }
 
-        private Task<LstSectionCommentData> GetCommentDataAsync(string lstRightPath)
+        private LstSectionCommentCacheEntry GetCommentEntry(string lstRightPath)
         {
             lstRightPath ??= string.Empty;
-            return _commentCache.GetOrAdd(lstRightPath, key => new Lazy<Task<LstSectionCommentData>>(
-                () => Task.Run(() => ResolveCommentData(key)),
-                LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+            return _commentCache.GetOrAdd(lstRightPath, key =>
+            {
+                var entry = new LstSectionCommentCacheEntry(Task.Run(() => ResolveCommentData(key)));
+                entry.DataTask.ContinueWith(_ => RequestRedraw(), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                return entry;
+            });
+        }
+
+        private void RequestRedraw()
+        {
+            if (_disposed || Interlocked.Exchange(ref _redrawRequested, 1) == 1)
+            {
+                return;
+            }
+
+            try
+            {
+                Editor?.Dispatcher?.BeginInvoke(new Action(() =>
+                {
+                    Interlocked.Exchange(ref _redrawRequested, 0);
+                    if (_disposed)
+                    {
+                        return;
+                    }
+
+                    Editor?.TextArea?.TextView?.Redraw();
+                }), DispatcherPriority.Background);
+            }
+            catch (Exception)
+            {
+                Interlocked.Exchange(ref _redrawRequested, 0);
+            }
         }
 
         private LstSectionCommentData ResolveCommentData(string lstRightPath)
         {
-            var pvf = AppCore.ViewModelBase.PVF;
-            pvf.GetLstFullPath(this.File, lstRightPath, out var filePath);
-
-            var fileExists = !string.IsNullOrEmpty(filePath) && pvf.FileAny(filePath);
-            string itemName = null;
-            if (fileExists)
+            try
             {
-                itemName = pvf.GetItemName(filePath);
+                var pvf = AppCore.ViewModelBase.PVF;
+                pvf.GetLstFullPath(this.File, lstRightPath, out var filePath);
+
+                var fileExists = !string.IsNullOrEmpty(filePath) && pvf.FileAny(filePath);
+                string itemName = null;
+                if (fileExists)
+                {
+                    itemName = pvf.GetItemName(filePath);
+                }
+
+                return new LstSectionCommentData
+                {
+                    FilePath = filePath,
+                    FileExists = fileExists,
+                    ItemName = itemName
+                };
+            }
+            catch (Exception)
+            {
+                return new LstSectionCommentData
+                {
+                    FilePath = null,
+                    FileExists = false,
+                    ItemName = null
+                };
+            }
+        }
+
+        private static string CreateCommentText(LstSectionCommentData data)
+        {
+            string text;
+            if (data.FileExists)
+            {
+                text = string.IsNullOrEmpty(data.ItemName)
+                    ? AppSetting.Instance.GetIlogger().GetStr("LstFileRightItemNameBtn_CannotFindItemName")
+                    : data.ItemName;
+            }
+            else
+            {
+                text = AppSetting.Instance.GetIlogger()?.GetStr("mess_FileNotExistTitle") + "...";
             }
 
-            return new LstSectionCommentData
-            {
-                FilePath = filePath,
-                FileExists = fileExists,
-                ItemName = itemName
-            };
+            return "     " + (text ?? string.Empty).Replace("\r\n", string.Empty).Replace("\n", string.Empty).Replace("\r", string.Empty);
         }
 
         private void SelectedPath(ICSharpCode.AvalonEdit.Document.TextSegment TextSeg)
@@ -148,6 +215,86 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
 
         public void Dispose()
         {
+            _disposed = true;
+            _commentCache.Clear();
+        }
+    }
+
+    internal sealed class LstSectionCommentCacheEntry
+    {
+        public LstSectionCommentCacheEntry(Task<LstSectionCommentData> dataTask)
+        {
+            DataTask = dataTask;
+        }
+
+        public Task<LstSectionCommentData> DataTask { get; }
+
+        public bool TryGetCompletedData(out LstSectionCommentData data)
+        {
+            if (DataTask.Status == TaskStatus.RanToCompletion)
+            {
+                data = DataTask.Result;
+                return true;
+            }
+
+            data = null;
+            return false;
+        }
+    }
+
+    internal sealed class LstSectionCommentLineElement : FormattedTextElement
+    {
+        private readonly string _filePath;
+        private readonly bool _fileExists;
+        private readonly Action<TextSegment> _selectAct;
+        private readonly TextSegment _textSeg;
+
+        public LstSectionCommentLineElement(string text, string filePath, bool fileExists, Action<TextSegment> selectAct, TextSegment textSeg) : base(text, 0)
+        {
+            _filePath = filePath;
+            _fileExists = fileExists;
+            _selectAct = selectAct;
+            _textSeg = textSeg;
+        }
+
+        public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
+        {
+            TextRunProperties.SetForegroundBrush(_fileExists
+                ? AppSetting.Instance.EditConfig.NowEditorHighlightingColorOption.LstItemNameForeBrush
+                : Brushes.Red);
+            return base.CreateTextRun(startVisualColumn, context);
+        }
+
+        public override void OnQueryCursor(QueryCursorEventArgs e)
+        {
+            e.Cursor = _fileExists ? Cursors.Hand : Cursors.IBeam;
+            e.Handled = true;
+        }
+
+        public override void OnMouseUp(MouseButtonEventArgs e)
+        {
+            TryOpenFile(e);
+        }
+
+        public override void OnPreviewUp(MouseButtonEventArgs e)
+        {
+            TryOpenFile(e);
+        }
+
+        private void TryOpenFile(MouseButtonEventArgs e)
+        {
+            _selectAct?.Invoke(_textSeg);
+            if (!_fileExists || string.IsNullOrEmpty(_filePath))
+            {
+                return;
+            }
+
+            var isCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+            if (!AppSetting.Instance.EditConfig.LstDocumentNameGoFileNeedCtrl || isCtrl)
+            {
+                AppCore.ViewModelBase.RootDocument.AddDocument(_filePath, true);
+                e.Handled = true;
+            }
         }
     }
 

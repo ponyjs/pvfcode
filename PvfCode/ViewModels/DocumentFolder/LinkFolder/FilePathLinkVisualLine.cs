@@ -1,15 +1,11 @@
-﻿using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using System;
-using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.TextFormatting;
-
-using ViewModels.DocumentFolder.OffsetColorizers;
-using WinCopies.Collections;
 
 namespace PvfCode.ViewModels.DocumentFolder.LinkFolder
 {
@@ -338,28 +334,10 @@ namespace PvfCode.ViewModels.DocumentFolder.LinkFolder
             try
             {
                 var docu = AppCore.ViewModelBase.RootDocument.GetDocument(this.File.FileName);
-
-                if (docu != null && docu is PvfFileDocument doc)
+                if (docu != null)
                 {
-                    var editor = doc?.GetEditor();
-                    if (editor == null) return;
                     var isCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
-                    if (isCtrl)
-                    {
-                        e.Cursor = Cursors.Hand;
-
-                        if (editor != null)
-                        {
-                            AddStyle(editor);
-                        }
-                    }
-                    else
-                    {
-                        e.Cursor = Cursors.IBeam;
-                        //if (editor != null)
-                        //    RemoveStyle(editor);
-                    }
-            ((TextView)e.Source).Redraw(this.ParentVisualLine, redrawPriority: System.Windows.Threading.DispatcherPriority.Input);
+                    e.Cursor = isCtrl ? Cursors.Hand : Cursors.IBeam;
                     e.Handled = true;
                 }
             }
@@ -390,15 +368,6 @@ namespace PvfCode.ViewModels.DocumentFolder.LinkFolder
 
         public override void OnMouseHoverStopped(MouseEventArgs e)
         {
-            var docu = AppCore.ViewModelBase.RootDocument.GetDocument(this.File.FileName);
-            if (docu != null && docu is PvfFileDocument doc)
-            {
-                var editor = doc?.GetEditor();
-                if (editor != null)
-                {
-                    RemoveStyle(editor);
-                }
-            }
         }
 
         public string GetFilePath()
@@ -416,42 +385,6 @@ namespace PvfCode.ViewModels.DocumentFolder.LinkFolder
             };
         }
 
-        private void AddStyle(TextEditLib.TextEdit editor)
-        {
-            if (editor == null) return;
-
-            var newSeg = GetSegment();
-            bool add = true;
-            foreach (IVisualLineTransformer item in editor.TextArea.TextView.LineTransformers.ToArray())
-            {
-                if (item is LinkHoverStyle style)
-                {
-                    if (style.TextSeg.StartOffset == newSeg.StartOffset && style.TextSeg.Length == newSeg.Length)
-                    {
-                        add = false;
-                    }
-                    else
-                    {
-                        editor.TextArea.TextView.LineTransformers.Remove(item);
-                    }
-                }
-            }
-            if (add)
-            {
-                editor.TextArea.TextView.LineTransformers.Add(new LinkHoverStyle(newSeg));
-            }
-        }
-
-        private void RemoveStyle(TextEditLib.TextEdit editor)
-        {
-            foreach (IVisualLineTransformer item in editor.TextArea.TextView.LineTransformers.ToArray())
-            {
-                if (item is LinkHoverStyle)
-                {
-                    editor.TextArea.TextView.LineTransformers.Remove(item);
-                }
-            }
-        }
     }
 
     public delegate void FilePathLinkGoToDocumentPathDelegate(TextSegment textSegment, string? fullPath = null);
