@@ -166,6 +166,16 @@ namespace PvfCode.ViewModels.Preview
             set { SetProperty(() => FrameInfo, value); }
         }
 
+        /// <summary>
+        /// 文件类型标识（ANI 或 ALS）
+        /// </summary>
+        public string FileTypeLabel => _isAlsFile ? "ALS" : "ANI";
+
+        /// <summary>
+        /// 文件类型图标背景色
+        /// </summary>
+        public string FileTypeColor => _isAlsFile ? "#FF8A5A2D" : "#FF2D8A5A";
+
         public FilePreviewData_Ani(PvfGroup pvf, PvfFile file, ImageSource imageSource = null, bool isAlsFile = false, IReadOnlyList<int> imgPathFormatArgs = null)
             : base(pvf, file, imageSource)
         {

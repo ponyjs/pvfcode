@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm.DataAnnotations;
+using DevExpress.Mvvm.DataAnnotations;
 using PvfCode.Models.Pvf.Enums;
 using PvfCode.Services.PreviewPvfFileFolder;
 using PvfCode.ViewModels.TreeFolder;
@@ -246,6 +246,10 @@ namespace PvfCode
                     // ANI文件使用专用的预览类，并缓存实例
                     if (this.File.FileType == PvfFileType.ani)
                     {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableAniHoverPreview)
+                        {
+                            return null;
+                        }
                         if (_aniPreviewDataCache == null)
                         {
                             _aniPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image);
@@ -255,6 +259,10 @@ namespace PvfCode
                     // ALS文件（动画层脚本）使用ANI预览类，支持合成动画
                     if (this.File.FileType == PvfFileType.als)
                     {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableAlsHoverPreview)
+                        {
+                            return null;
+                        }
                         if (_alsPreviewDataCache == null)
                         {
                             _alsPreviewDataCache = new ViewModels.Preview.FilePreviewData_Ani(this.Pvf, this.File, this.Image, isAlsFile: true);
@@ -264,6 +272,10 @@ namespace PvfCode
                     // OBJ文件（被动对象脚本）预览：解析并播放引用的ANI
                     if (this.File.FileType == PvfFileType.obj)
                     {
+                        if (!AppSetting.Instance.PvfFilePreviewOptions.EnableObjHoverPreview)
+                        {
+                            return null;
+                        }
                         if (_objPreviewDataCache == null)
                         {
                             _objPreviewDataCache = new ViewModels.Preview.FilePreviewData_Obj(this.Pvf, this.File, this.Image);

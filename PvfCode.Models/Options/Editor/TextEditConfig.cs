@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using PvfCode.Models.CodeCompletionModels;
 using PvfCode.Models.Enums;
 using PvfCode.Models.Options.Enums;
@@ -167,7 +167,20 @@ namespace PvfCode.Models.Options.Editor
         [JsonIgnore]
         public bool ShowAniPreviewPanel
         {
-            get { return _ShowAniPreviewPanel == null ? true : _ShowAniPreviewPanel.Value; }
+            get
+            {
+                if (_ShowAniPreviewPanel == null)
+                {
+                    // 如果ANI悬浮预览开启，则编辑器内ANI预览默认关闭
+                    if (!AppSetting.Instance.PvfFilePreviewOptions.ForbidShowToolTip
+                        && AppSetting.Instance.PvfFilePreviewOptions.EnableAniHoverPreview)
+                    {
+                        return false;
+                    }
+                    return true;
+                }
+                return _ShowAniPreviewPanel.Value;
+            }
             set { _ShowAniPreviewPanel = value; this.DoNotify(nameof(ShowAniPreviewPanel)); }
         }
 

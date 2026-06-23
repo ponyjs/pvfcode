@@ -1,12 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ReactorLocation>"C:\Program Files (x86)\Eziriz\.NET Reactor\dotNET_Reactor.Console.exe"</ReactorLocation>
-    <ReactorProject>""</ReactorProject>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="13.0.1" />
@@ -22,9 +18,7 @@
     <ProjectReference Include="..\SevenZip\SevenZip.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="DevExpress.Xpf.Core.v24.1">
-      
-    </Reference>
+    <Reference Include="DevExpress.Xpf.Core.v24.1"></Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Update="PvfParsingNew\Resource1.Designer.cs">
@@ -39,7 +33,5 @@
       <LastGenOutput>Resource1.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ProjectExtensions>
-    <VisualStudio><UserProperties Reactor_Commands="" Reactor_Configuration="Release" Reactor_Deploy="0" Reactor_Enabled="1" Reactor_Output="&lt;AssemblyLocation&gt;\&lt;AssemblyFileName&gt;" Reactor_Project="" /></VisualStudio>
-  </ProjectExtensions>
+  <Import Project="PvfCode.Services.dotnet_reactor.targets" Condition="Exists('PvfCode.Services.dotnet_reactor.targets')" />
 </Project>

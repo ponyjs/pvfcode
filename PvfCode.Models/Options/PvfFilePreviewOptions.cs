@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm;
+using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using Newtonsoft.Json;
 using PvfCode.Models.Enums;
@@ -79,6 +79,36 @@ namespace PvfCode.Models.Options
         {
             get { return GetProperty(() => ForbidShowToolTip); }
             set { SetProperty(() => ForbidShowToolTip, value); }
+        }
+
+        private bool? _EnableAniHoverPreview;
+        /// <summary>
+        /// 启用ANI文件悬浮预览
+        /// </summary>
+        public bool EnableAniHoverPreview
+        {
+            get { return _EnableAniHoverPreview ?? true; }
+            set { _EnableAniHoverPreview = value; RaisePropertyChanged(nameof(EnableAniHoverPreview)); }
+        }
+
+        private bool? _EnableAlsHoverPreview;
+        /// <summary>
+        /// 启用ALS文件悬浮预览
+        /// </summary>
+        public bool EnableAlsHoverPreview
+        {
+            get { return _EnableAlsHoverPreview ?? true; }
+            set { _EnableAlsHoverPreview = value; RaisePropertyChanged(nameof(EnableAlsHoverPreview)); }
+        }
+
+        private bool? _EnableObjHoverPreview;
+        /// <summary>
+        /// 启用OBJ文件悬浮预览
+        /// </summary>
+        public bool EnableObjHoverPreview
+        {
+            get { return _EnableObjHoverPreview ?? true; }
+            set { _EnableObjHoverPreview = value; RaisePropertyChanged(nameof(EnableObjHoverPreview)); }
         }
     }
 
