@@ -1,10 +1,13 @@
 using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.Xpf.Core;
+using DevExpress.Xpf.Grid;
 using PvfCode.ViewModels.Tools;
 using Swordfish.NET.Collections;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -20,6 +23,20 @@ namespace PvfCode.Views.Tools
         {
             this.DataContext = new WorlddropToolViewModel();
             InitializeComponent();
+        }
+
+        private void ItemTableView_RowDoubleClick(object sender, RowDoubleClickEventArgs e)
+        {
+            if (sender is not TableView view || view.FocusedColumn == null)
+            {
+                return;
+            }
+
+            var fieldName = view.FocusedColumn.FieldName;
+            if (fieldName == nameof(WorlddropItemData.ItemCode) || fieldName == nameof(WorlddropItemData.DropWeight))
+            {
+                view.ShowEditor();
+            }
         }
     }
 
@@ -37,6 +54,17 @@ namespace PvfCode.Views.Tools
         { get { return GetService<IMessageBoxService>(ServiceSearchMode.PreferParents); } }
 
         private PvfGroup Pvf => AppCore.ViewModelBase.PVF;
+
+        private readonly Stack<WorlddropSnapshot> _undoStack = new();
+        private readonly Stack<WorlddropSnapshot> _redoStack = new();
+        private readonly HashSet<WorlddropLevelData> _attachedLevels = new();
+        private readonly HashSet<WorlddropItemData> _attachedItems = new();
+        private WorlddropSnapshot _lastSnapshot;
+        private bool _ignoreHistoryChanges;
+
+        public bool CanUndo => _undoStack.Count > 0;
+
+        public bool CanRedo => _redoStack.Count > 0;
 
         /// <summary>
         /// 等级列表
@@ -74,6 +102,7 @@ namespace PvfCode.Views.Tools
         public WorlddropToolViewModel()
         {
             LevelList = new ConcurrentObservableCollection<WorlddropLevelData>();
+            LevelList.CollectionChanged += LevelList_CollectionChanged;
             SelectedItems = new List<WorlddropItemData>();
             BatchWeightValue = 1000;
         }
@@ -106,10 +135,15 @@ namespace PvfCode.Views.Tools
         /// </summary>
         private void LoadData()
         {
+            _ignoreHistoryChanges = true;
+            DetachAllHistoryHandlers();
             LevelList.Clear();
+            SelectedLevel = null;
+            _ignoreHistoryChanges = false;
 
             if (!Pvf.FileAny(WorlddropFileName))
             {
+                ResetHistory();
                 AppCore.ShowMsg(MessageBoxService, AppSetting.Instance.GetIlogger()?.GetStr("mess_WorlddropFileNotExist"), true);
                 return;
             }
@@ -117,13 +151,16 @@ namespace PvfCode.Views.Tools
             var file = Pvf.GetFile(WorlddropFileName);
             if (!file.GetSectionIntArray(Pvf, "[world drop]", out var arr))
             {
+                ResetHistory();
                 AppCore.ShowMsg(MessageBoxService, AppSetting.Instance.GetIlogger()?.GetStr("mess_WorlddropSectionNotExist"), true);
                 return;
             }
 
             // 解析数据
             var levelDataList = ParseWorlddropData(arr);
+            _ignoreHistoryChanges = true;
             LevelList.AddRange(levelDataList);
+            _ignoreHistoryChanges = false;
 
             if (LevelList.Count > 0)
             {
@@ -131,6 +168,7 @@ namespace PvfCode.Views.Tools
             }
 
             RaisePropertyChanged(nameof(LevelCount));
+            ResetHistory();
         }
 
         /// <summary>
@@ -182,6 +220,363 @@ namespace PvfCode.Views.Tools
 
             return result;
         }
+
+        #region 撤销恢复
+
+        [Command]
+        public void OnUndo()
+        {
+            if (!CanUndo)
+            {
+                return;
+            }
+
+            var current = CaptureSnapshot();
+            var previous = _undoStack.Pop();
+            _redoStack.Push(current);
+            ApplySnapshot(previous);
+            _lastSnapshot = CaptureSnapshot();
+            RaiseHistoryStateChanged();
+        }
+
+        [Command]
+        public void OnRedo()
+        {
+            if (!CanRedo)
+            {
+                return;
+            }
+
+            var current = CaptureSnapshot();
+            var next = _redoStack.Pop();
+            _undoStack.Push(current);
+            ApplySnapshot(next);
+            _lastSnapshot = CaptureSnapshot();
+            RaiseHistoryStateChanged();
+        }
+
+        private void ExecuteHistoryAction(Action action)
+        {
+            var before = CaptureSnapshot();
+            _ignoreHistoryChanges = true;
+            try
+            {
+                action();
+            }
+            finally
+            {
+                _ignoreHistoryChanges = false;
+            }
+
+            var after = CaptureSnapshot();
+            if (SnapshotEquals(before, after))
+            {
+                _lastSnapshot = after;
+                return;
+            }
+
+            _undoStack.Push(before);
+            _redoStack.Clear();
+            _lastSnapshot = after;
+            RaiseHistoryStateChanged();
+        }
+
+        private void RegisterHistoryChange()
+        {
+            if (_ignoreHistoryChanges)
+            {
+                return;
+            }
+
+            var current = CaptureSnapshot();
+            if (_lastSnapshot == null)
+            {
+                _lastSnapshot = current;
+                return;
+            }
+
+            if (SnapshotEquals(_lastSnapshot, current))
+            {
+                return;
+            }
+
+            _undoStack.Push(_lastSnapshot);
+            _redoStack.Clear();
+            _lastSnapshot = current;
+            RaiseHistoryStateChanged();
+        }
+
+        private void ResetHistory()
+        {
+            _undoStack.Clear();
+            _redoStack.Clear();
+            _lastSnapshot = CaptureSnapshot();
+            RaiseHistoryStateChanged();
+        }
+
+        private void RaiseHistoryStateChanged()
+        {
+            RaisePropertyChanged(nameof(CanUndo));
+            RaisePropertyChanged(nameof(CanRedo));
+        }
+
+        private WorlddropSnapshot CaptureSnapshot()
+        {
+            return new WorlddropSnapshot
+            {
+                SelectedLevelIndex = SelectedLevel == null ? -1 : LevelList.IndexOf(SelectedLevel),
+                Levels = LevelList
+                    .Select(level => new WorlddropLevelSnapshot
+                    {
+                        Level = level.Level,
+                        Items = level.Items
+                            .Select(item => new WorlddropItemSnapshot
+                            {
+                                ItemCode = item.ItemCode,
+                                DropWeight = item.DropWeight
+                            })
+                            .ToList()
+                    })
+                    .ToList()
+            };
+        }
+
+        private void ApplySnapshot(WorlddropSnapshot snapshot)
+        {
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            _ignoreHistoryChanges = true;
+            try
+            {
+                DetachAllHistoryHandlers();
+                LevelList.Clear();
+                foreach (var level in snapshot.Levels)
+                {
+                    var levelData = new WorlddropLevelData(level.Level);
+                    foreach (var item in level.Items)
+                    {
+                        levelData.Items.Add(new WorlddropItemData(item.ItemCode, item.DropWeight));
+                    }
+                    LevelList.Add(levelData);
+                }
+
+                SelectedLevel = snapshot.SelectedLevelIndex >= 0 && snapshot.SelectedLevelIndex < LevelList.Count
+                    ? LevelList[snapshot.SelectedLevelIndex]
+                    : LevelList.FirstOrDefault();
+                RaisePropertyChanged(nameof(LevelCount));
+            }
+            finally
+            {
+                _ignoreHistoryChanges = false;
+            }
+        }
+
+        private bool SnapshotEquals(WorlddropSnapshot left, WorlddropSnapshot right)
+        {
+            if (left == null || right == null)
+            {
+                return left == right;
+            }
+
+            if (left.SelectedLevelIndex != right.SelectedLevelIndex || left.Levels.Count != right.Levels.Count)
+            {
+                return false;
+            }
+
+            for (int levelIndex = 0; levelIndex < left.Levels.Count; levelIndex++)
+            {
+                var leftLevel = left.Levels[levelIndex];
+                var rightLevel = right.Levels[levelIndex];
+                if (leftLevel.Level != rightLevel.Level || leftLevel.Items.Count != rightLevel.Items.Count)
+                {
+                    return false;
+                }
+
+                for (int itemIndex = 0; itemIndex < leftLevel.Items.Count; itemIndex++)
+                {
+                    var leftItem = leftLevel.Items[itemIndex];
+                    var rightItem = rightLevel.Items[itemIndex];
+                    if (leftItem.ItemCode != rightItem.ItemCode || leftItem.DropWeight != rightItem.DropWeight)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private void LevelList_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                DetachAllHistoryHandlers();
+                foreach (var level in LevelList)
+                {
+                    AttachLevel(level);
+                }
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (WorlddropLevelData level in e.OldItems)
+                {
+                    DetachLevel(level);
+                }
+            }
+
+            if (e.NewItems != null)
+            {
+                foreach (WorlddropLevelData level in e.NewItems)
+                {
+                    AttachLevel(level);
+                }
+            }
+
+            RaisePropertyChanged(nameof(LevelCount));
+            RegisterHistoryChange();
+        }
+
+        private void AttachLevel(WorlddropLevelData level)
+        {
+            if (level == null || !_attachedLevels.Add(level))
+            {
+                return;
+            }
+
+            level.PropertyChanged += Level_PropertyChanged;
+            level.Items.CollectionChanged += Items_CollectionChanged;
+            foreach (var item in level.Items)
+            {
+                AttachItem(item);
+            }
+        }
+
+        private void DetachLevel(WorlddropLevelData level)
+        {
+            if (level == null || !_attachedLevels.Remove(level))
+            {
+                return;
+            }
+
+            level.PropertyChanged -= Level_PropertyChanged;
+            level.Items.CollectionChanged -= Items_CollectionChanged;
+            foreach (var item in level.Items)
+            {
+                DetachItem(item);
+            }
+        }
+
+        private void AttachItem(WorlddropItemData item)
+        {
+            if (item == null || !_attachedItems.Add(item))
+            {
+                return;
+            }
+
+            item.PropertyChanged += Item_PropertyChanged;
+        }
+
+        private void DetachItem(WorlddropItemData item)
+        {
+            if (item == null || !_attachedItems.Remove(item))
+            {
+                return;
+            }
+
+            item.PropertyChanged -= Item_PropertyChanged;
+        }
+
+        private void DetachAllHistoryHandlers()
+        {
+            foreach (var item in _attachedItems.ToList())
+            {
+                DetachItem(item);
+            }
+
+            foreach (var level in _attachedLevels.ToList())
+            {
+                DetachLevel(level);
+            }
+        }
+
+        private void Level_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(WorlddropLevelData.Level))
+            {
+                RegisterHistoryChange();
+            }
+        }
+
+        private void Items_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                foreach (var item in _attachedItems.ToList())
+                {
+                    DetachItem(item);
+                }
+                foreach (var level in _attachedLevels)
+                {
+                    foreach (var item in level.Items)
+                    {
+                        AttachItem(item);
+                    }
+                }
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (WorlddropItemData item in e.OldItems)
+                {
+                    DetachItem(item);
+                }
+            }
+
+            if (e.NewItems != null)
+            {
+                foreach (WorlddropItemData item in e.NewItems)
+                {
+                    AttachItem(item);
+                }
+            }
+
+            RegisterHistoryChange();
+        }
+
+        private void Item_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(WorlddropItemData.ItemCode) || e.PropertyName == nameof(WorlddropItemData.DropWeight))
+            {
+                RegisterHistoryChange();
+            }
+        }
+
+        private class WorlddropSnapshot
+        {
+            public int SelectedLevelIndex { get; set; }
+
+            public List<WorlddropLevelSnapshot> Levels { get; set; }
+        }
+
+        private class WorlddropLevelSnapshot
+        {
+            public int Level { get; set; }
+
+            public List<WorlddropItemSnapshot> Items { get; set; }
+        }
+
+        private class WorlddropItemSnapshot
+        {
+            public int ItemCode { get; set; }
+
+            public int DropWeight { get; set; }
+        }
+
+        #endregion
 
         /// <summary>
         /// 保存数据
@@ -252,20 +647,23 @@ namespace PvfCode.Views.Tools
                 var sortedLevels = dialog.ResultLevels.OrderBy(x => x).ToList();
                 WorlddropLevelData lastInserted = null;
 
-                foreach (var level in sortedLevels)
+                ExecuteHistoryAction(() =>
                 {
-                    var levelData = new WorlddropLevelData(level);
-                    LevelList.Add(levelData);
-                    lastInserted = levelData;
-                }
+                    foreach (var level in sortedLevels)
+                    {
+                        var levelData = new WorlddropLevelData(level);
+                        LevelList.Add(levelData);
+                        lastInserted = levelData;
+                    }
 
-                // 选中最后插入的等级
-                if (lastInserted != null)
-                {
-                    SelectedLevel = lastInserted;
-                }
+                    // 选中最后插入的等级
+                    if (lastInserted != null)
+                    {
+                        SelectedLevel = lastInserted;
+                    }
 
-                RaisePropertyChanged(nameof(LevelCount));
+                    RaisePropertyChanged(nameof(LevelCount));
+                });
 
                 if (sortedLevels.Count == 1)
                 {
@@ -299,9 +697,12 @@ namespace PvfCode.Views.Tools
                 return;
             }
 
-            LevelList.Remove(SelectedLevel);
-            SelectedLevel = LevelList.FirstOrDefault();
-            RaisePropertyChanged(nameof(LevelCount));
+            ExecuteHistoryAction(() =>
+            {
+                LevelList.Remove(SelectedLevel);
+                SelectedLevel = LevelList.FirstOrDefault();
+                RaisePropertyChanged(nameof(LevelCount));
+            });
         }
 
         /// <summary>
@@ -343,17 +744,21 @@ namespace PvfCode.Views.Tools
                     }
                 }
 
-                // 将物品添加到所有目标等级
-                var targetLevels = LevelList.Where(x => dialog.TargetLevels.Contains(x.Level)).ToList();
-                foreach (var targetLevel in targetLevels)
+                List<WorlddropLevelData> targetLevels = null;
+                ExecuteHistoryAction(() =>
                 {
-                    foreach (var item in itemsToAdd)
+                    // 将物品添加到所有目标等级
+                    targetLevels = LevelList.Where(x => dialog.TargetLevels.Contains(x.Level)).ToList();
+                    foreach (var targetLevel in targetLevels)
                     {
-                        targetLevel.Items.Add(item.Clone());
-                        totalItemsAdded++;
+                        foreach (var item in itemsToAdd)
+                        {
+                            targetLevel.Items.Add(item.Clone());
+                            totalItemsAdded++;
+                        }
+                        targetLevel.UpdateItemCount();
                     }
-                    targetLevel.UpdateItemCount();
-                }
+                });
 
                 // 显示成功消息
                 AppCore.Logger.Success(string.Format(
@@ -386,9 +791,12 @@ namespace PvfCode.Views.Tools
 
             if (code != null)
             {
-                var item = new WorlddropItemData(code.Value, BatchWeightValue);
-                SelectedLevel.Items.Add(item);
-                SelectedLevel.UpdateItemCount();
+                ExecuteHistoryAction(() =>
+                {
+                    var item = new WorlddropItemData(code.Value, BatchWeightValue);
+                    SelectedLevel.Items.Add(item);
+                    SelectedLevel.UpdateItemCount();
+                });
             }
         }
 
@@ -425,15 +833,18 @@ namespace PvfCode.Views.Tools
                         return;
                     }
 
-                    foreach (var level in levelsInRange)
+                    ExecuteHistoryAction(() =>
                     {
-                        foreach (var item in dialog.Result)
+                        foreach (var level in levelsInRange)
                         {
-                            level.Items.Add(item.Clone());
-                            addedCount++;
+                            foreach (var item in dialog.Result)
+                            {
+                                level.Items.Add(item.Clone());
+                                addedCount++;
+                            }
+                            level.UpdateItemCount();
                         }
-                        level.UpdateItemCount();
-                    }
+                    });
 
                     AppCore.Logger.Success(string.Format(
                         AppSetting.Instance.GetIlogger()?.GetStr("mess_BatchAddToRangeSuccess") ?? "成功向等级 {0}-{1} 的 {2} 个等级添加了 {3} 个物品（共 {4} 条记录）",
@@ -442,11 +853,14 @@ namespace PvfCode.Views.Tools
                 else
                 {
                     // 仅添加到当前等级
-                    foreach (var item in dialog.Result)
+                    ExecuteHistoryAction(() =>
                     {
-                        SelectedLevel.Items.Add(item);
-                    }
-                    SelectedLevel.UpdateItemCount();
+                        foreach (var item in dialog.Result)
+                        {
+                            SelectedLevel.Items.Add(item);
+                        }
+                        SelectedLevel.UpdateItemCount();
+                    });
                     AppCore.Logger.Success(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BatchAddSuccess"), dialog.Result.Count));
                 }
             }
@@ -470,10 +884,13 @@ namespace PvfCode.Views.Tools
             }
 
             var itemsToRemove = SelectedItems.ToList();
-            foreach (var item in itemsToRemove)
+            ExecuteHistoryAction(() =>
             {
-                SelectedLevel.Items.Remove(item);
-            }
+                foreach (var item in itemsToRemove)
+                {
+                    SelectedLevel.Items.Remove(item);
+                }
+            });
         }
 
         /// <summary>
@@ -487,12 +904,16 @@ namespace PvfCode.Views.Tools
                 return;
             }
 
-            foreach (var item in SelectedItems)
+            var selectedItems = SelectedItems.ToList();
+            ExecuteHistoryAction(() =>
             {
-                item.DropWeight = BatchWeightValue;
-            }
+                foreach (var item in selectedItems)
+                {
+                    item.DropWeight = BatchWeightValue;
+                }
+            });
 
-            AppCore.Logger.Success(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BatchSetWeightSuccess"), SelectedItems.Count, BatchWeightValue));
+            AppCore.Logger.Success(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BatchSetWeightSuccess"), selectedItems.Count, BatchWeightValue));
         }
 
         #endregion

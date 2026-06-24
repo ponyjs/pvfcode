@@ -494,6 +494,7 @@
                 <!--  PVF编码 选择框  -->
                 <dxb:BarEditItem EditValue="{Binding PVF.OverAllEncodingType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     EditWidth="75"
+                    IsEnabled="{Binding PVF.IsEncodingSwitchEnabled}"
                     ToolTip="{DynamicResource mainWin_bar_ToolBar_subItem_SwitchPvfGlobalEncodingToolTip}">
                     <dxb:BarEditItem.Style>
                         <Style TargetType="dxb:BarEditItem">

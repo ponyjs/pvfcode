@@ -42,7 +42,27 @@ namespace PvfCode.Models.Pvf
 
         public int FileVersion { get; set; }
         public byte[] Guid { get; set; }
-        public PvfContainerFormat ContainerFormat { get; set; } = PvfContainerFormat.Legacy;
+        private PvfContainerFormat _containerFormat = PvfContainerFormat.Legacy;
+
+        public PvfContainerFormat ContainerFormat
+        {
+            get
+            {
+                return _containerFormat;
+            }
+            set
+            {
+                _containerFormat = value;
+                this.DoNotify(nameof(ContainerFormat));
+                this.DoNotify(nameof(IsEncodingSwitchEnabled));
+            }
+        }
+
+        /// <summary>
+        /// 新版 PVF 不使用旧版全局编码切换
+        /// </summary>
+        public bool IsEncodingSwitchEnabled => ContainerFormat != PvfContainerFormat.NewNkpi;
+
         public EquipmentPartSetTable EquipmentPartSetTable { get; set; }
         //public bool Working { get; set; }
         public PvfPack()

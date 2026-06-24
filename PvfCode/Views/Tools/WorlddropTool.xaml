@@ -21,6 +21,17 @@
         <dxmvvm:EventToCommand Command="{Binding LoadedCommand}" Event="Loaded" />
     </dxmvvm:Interaction.Behaviors>
 
+    <dx:ThemedWindow.InputBindings>
+        <KeyBinding
+            Key="Z"
+            Command="{Binding OnUndoCommand}"
+            Modifiers="Control" />
+        <KeyBinding
+            Key="Y"
+            Command="{Binding OnRedoCommand}"
+            Modifiers="Control" />
+    </dx:ThemedWindow.InputBindings>
+
     <dx:ThemedWindow.HeaderItems>
         <dxb:ToolBarControl AllowCustomizationMenu="False" AllowQuickCustomization="False">
             <dxb:BarButtonItem
@@ -28,6 +39,17 @@
                 Command="{Binding OnSaveCommand}"
                 Content="{DynamicResource common_Save}"
                 Glyph="{DynamicResource Save_16x}" />
+            <dxb:BarItemSeparator />
+            <dxb:BarButtonItem
+                Command="{Binding OnUndoCommand}"
+                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Undo}"
+                IsEnabled="{Binding CanUndo}"
+                KeyGesture="Ctrl+Z" />
+            <dxb:BarButtonItem
+                Command="{Binding OnRedoCommand}"
+                Content="{DynamicResource DocumentTextEditor_RightClickMenu_Redo}"
+                IsEnabled="{Binding CanRedo}"
+                KeyGesture="Ctrl+Y" />
             <dxb:BarItemSeparator />
             <dxb:BarButtonItem
                 BarItemDisplayMode="ContentAndGlyph"
@@ -65,7 +87,7 @@
                                 Header="{DynamicResource WorlddropTool_Column_Level}"
                                 HorizontalHeaderContentAlignment="Center">
                                 <dxg:GridColumn.EditSettings>
-                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" />
+                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" MaskType="Numeric" />
                                 </dxg:GridColumn.EditSettings>
                             </dxg:GridColumn>
                             <dxg:GridColumn
@@ -181,7 +203,7 @@
                                 Header="{DynamicResource WorlddropTool_Column_ItemCode}"
                                 HorizontalHeaderContentAlignment="Center">
                                 <dxg:GridColumn.EditSettings>
-                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" />
+                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" MaskType="Numeric" />
                                 </dxg:GridColumn.EditSettings>
                             </dxg:GridColumn>
                             <dxg:GridColumn
@@ -191,7 +213,7 @@
                                 Header="{DynamicResource WorlddropTool_Column_DropWeight}"
                                 HorizontalHeaderContentAlignment="Center">
                                 <dxg:GridColumn.EditSettings>
-                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" />
+                                    <dxe:TextEditSettings HorizontalContentAlignment="Center" MaskType="Numeric" />
                                 </dxg:GridColumn.EditSettings>
                             </dxg:GridColumn>
                             <dxg:GridColumn
@@ -217,9 +239,12 @@
                         </dxg:GridControl.Columns>
                         <dxg:GridControl.View>
                             <dxg:TableView
+                                x:Name="ItemTableView"
                                 AllowEditing="True"
+                                EditorShowMode="MouseDownFocused"
                                 EnableImmediatePosting="True"
-                                NavigationStyle="Row"
+                                NavigationStyle="Cell"
+                                RowDoubleClick="ItemTableView_RowDoubleClick"
                                 RowMinHeight="28"
                                 ShowAutoFilterRow="True"
                                 ShowGroupPanel="False"
