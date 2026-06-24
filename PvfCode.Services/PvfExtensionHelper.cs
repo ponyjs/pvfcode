@@ -700,12 +700,14 @@ namespace PvfCode
                 var lstName = file.GetLstPathHeader();
                 if (string.IsNullOrEmpty(lstName))
                 {
-                    re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniReadError6"), lstName);
+                    var format = AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniReadError6");
+                    re.Msg = string.IsNullOrEmpty(format) ? "注册 lst 失败：无法识别文件路径头" : string.Format(format, lstName);
                     return re;
                 }
                 if (!pvf.ListFileTable.LstFilePaths.TryGetValue(lstName, out string? lstFilePath))
                 {
-                    re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniReadError7"), lstName);
+                    var format = AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniReadError7");
+                    re.Msg = string.IsNullOrEmpty(format) ? "注册 lst 失败：找不到对应的 lst 文件：" + lstName : string.Format(format, lstName);
                     return re;
                 }
 
@@ -717,12 +719,13 @@ namespace PvfCode
                 text += $"\r\n{index}\t`{rightPath}`";
                 if (!pvf.SaveFileText(lstFilePath, text))
                 {
-                    re.Msg = AppSetting.Instance.GetIlogger().GetStr("mess_BinaryAniReadError8");
+                    re.Msg = AppSetting.Instance.GetIlogger()?.GetStr("mess_BinaryAniReadError8") ?? "注册 lst 失败：保存 lst 文件失败";
                 }
             }
             catch (Exception ex)
             {
-                re.Msg = string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_FailedToRegisterTheLst"), ex.Message);
+                var format = AppSetting.Instance.GetIlogger()?.GetStr("mess_FailedToRegisterTheLst");
+                re.Msg = string.IsNullOrEmpty(format) ? "注册 lst 失败：" + ex.Message : string.Format(format, ex.Message);
             }
 
             return re;

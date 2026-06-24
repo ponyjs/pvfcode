@@ -229,11 +229,18 @@ namespace PvfCode
 
         private bool SaveFileAsNewNkpiScript(PvfFile file, string fileText)
         {
+            if (string.IsNullOrWhiteSpace(fileText) || !fileText.TrimStart().StartsWith("#PVF_File", StringComparison.OrdinalIgnoreCase))
+            {
+                Logger?.Error("新版脚本保存失败：DataType=1 文件必须以 #PVF_File 开头：" + file.FileName);
+                return false;
+            }
+
             var stringPool = _newNkpiArchive?.StringPool ?? new NewNkpiStringPool(null);
             byte[] rawBytes;
             try
             {
                 rawBytes = NewNkpiScriptCodec.CompileToNewScript(fileText, stringPool);
+                stringPool.SyncStringtable(Strtable);
             }
             catch (Exception ex)
             {
@@ -259,13 +266,22 @@ namespace PvfCode
 
         private int GetNewNkpiDataType(PvfFile file)
         {
-            if (file.NewPvfDataType == 1 || file.NewPvfDataType == 3)
+            if (file.NewPvfDataType == 1 || file.NewPvfDataType == 3 || file.NewPvfDataType == 4)
                 return file.NewPvfDataType;
             if (file.Data != null && file.DataLen >= 2 && file.Data[0] == 0xB0 && file.Data[1] == 0xD0)
                 return 1;
-            if (file.IsScriptFile)
-                return 1;
-            return 3;
+            return InferNewNkpiDataType(file.FileName);
+        }
+
+        private static int InferNewNkpiDataType(string filePath)
+        {
+            var extension = Path.GetExtension(filePath ?? string.Empty).ToLowerInvariant();
+            return extension switch
+            {
+                ".lua" or ".xui" or ".str" or ".cos" or ".atlas" or ".json" => 3,
+                ".ctp" or ".skel" => 4,
+                _ => 1
+            };
         }
 
         private byte[] GetNewNkpiRawData(PvfFile file, int dataType, NewNkpiStringPool stringPool)
@@ -288,6 +304,52 @@ namespace PvfCode
             var raw = new byte[file.DataLen];
             Buffer.BlockCopy(file.Data, 0, raw, 0, file.DataLen);
             return raw;
+        }
+
+        private bool SaveNewNkpiRawScript(PvfFile file, byte[] rawData)
+        {
+            rawData ??= Array.Empty<byte>();
+            if (!IsValidNewNkpiRawScript(rawData))
+            {
+                Logger?.Error("新版脚本导入失败：DataType=1 文件必须是 #PVF_File 文本或有效新版 token 数据：" + file.FileName);
+                return false;
+            }
+
+            var stringPool = _newNkpiArchive?.StringPool ?? new NewNkpiStringPool(null);
+            var legacyBytes = NewNkpiScriptCodec.DecodeToLegacyScript(rawData, stringPool);
+            stringPool.SyncStringtable(Strtable);
+            file.ContainerFormat = PvfContainerFormat.NewNkpi;
+            file.NewPvfDataType = 1;
+            file.InitPlainFile(legacyBytes, legacyBytes.Length, true);
+            file.NewPvfRawData = rawData.ToArray();
+            return true;
+        }
+
+        private static bool IsValidNewNkpiRawScript(byte[] rawData)
+        {
+            if (rawData == null || rawData.Length == 0)
+                return true;
+            if (rawData.Length % 5 != 0)
+                return false;
+
+            for (var i = 0; i < rawData.Length; i += 5)
+            {
+                switch (rawData[i])
+                {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                        break;
+                    default:
+                        return false;
+                }
+            }
+            return true;
         }
 
         private void PrepareNewNkpiFile(PvfFile file, int dataType)

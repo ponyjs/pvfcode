@@ -174,6 +174,40 @@ namespace PvfCode.Models.Pvf
             LoadNameId();
         }
 
+        public void AppendFromStrings(IReadOnlyList<string> strings, EncodingType encoding)
+        {
+            if (strings == null)
+                return;
+
+            if (_stringTable == null || _stringTableList == null || NameLableOrSetNameLable == null || FileTypeNameTabIndex == null)
+            {
+                InitFromStrings(strings, encoding);
+                return;
+            }
+
+            if (_stringTableList.Count >= strings.Count)
+                return;
+
+            _encodingType = encoding;
+            var textEncoding = Encoding.GetEncoding((int)_encodingType);
+            lock (this)
+            {
+                for (var i = _stringTableList.Count; i < strings.Count; i++)
+                {
+                    var value = strings[i] ?? string.Empty;
+                    var item = new StringItem
+                    {
+                        Index = i,
+                        StringContent = value,
+                        StringData = textEncoding.GetBytes(value)
+                    };
+                    _stringTableList.Add(item);
+                    if (!_stringTable.ContainsKey(item.StringContent))
+                        _stringTable.TryAdd(item.StringContent, item);
+                }
+            }
+        }
+
         public int GetNameLable(PvfFileType fileType)
         {
             if (this.FileTypeNameTabIndex.TryGetValue(fileType, out int val))

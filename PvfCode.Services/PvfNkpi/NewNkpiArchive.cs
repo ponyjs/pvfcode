@@ -13,6 +13,7 @@ namespace PvfCode.Services.PvfNkpi
         private readonly int _bodyOffset;
         private readonly int _bodyLength;
         private readonly List<NewNkpiGroupEntry> _groups = new();
+        private readonly List<int> _hashLookupOffsets = new();
         private readonly Dictionary<int, byte[]> _chunkCache = new();
 
         private NewNkpiArchive(
@@ -89,6 +90,7 @@ namespace PvfCode.Services.PvfNkpi
                 bodyOffset,
                 header.BodySize);
             archive.ParseFileTable(tableOffset, header.FileCount);
+            archive.ParseHashLookupOffsets();
             archive.ParseGroupTable(grpiOffset, grpiSize, header.GroupCount);
             return archive;
         }
@@ -146,7 +148,7 @@ namespace PvfCode.Services.PvfNkpi
                         Name = split.name,
                         Path = split.path,
                         NameOffset = pathChanged ? stringPool.GetOrAddMagic(split.name) : original.NameOffset,
-                        PathOffset = pathChanged ? stringPool.GetOrAddMagic(split.path) : original.PathOffset,
+                        PathOffset = pathChanged ? GetPathOffset(split.path, stringPool) : original.PathOffset,
                         ChunkIndex = original.ChunkIndex,
                         DataOffset = original.DataOffset,
                         DataSize = original.DataSize,
@@ -167,7 +169,7 @@ namespace PvfCode.Services.PvfNkpi
                     Name = split.name,
                     Path = split.path,
                     NameOffset = stringPool.GetOrAddMagic(split.name),
-                    PathOffset = stringPool.GetOrAddMagic(split.path),
+                    PathOffset = GetPathOffset(split.path, stringPool),
                     ChunkIndex = -1,
                     DataOffset = 0,
                     DataSize = file.RawData?.Length ?? 0,
@@ -188,7 +190,7 @@ namespace PvfCode.Services.PvfNkpi
             var bodyBytes = BuildTemplateBody(tableEntries, modifiedRawByOriginalIndex, newChunks, out var groups, progress);
             var tableBytes = BuildTableBytes(tableEntries);
             var hashBytes = indexChanged
-                ? BuildHashBytesFromExistingOffsets(tableEntries, stringPool)
+                ? BuildHashBytesFromExistingOffsets(tableEntries, stringPool, _hashLookupOffsets)
                 : Slice(_allBytes, _hashOffset, _hashLength);
             var nameBytes = stringPool.IsModified
                 ? stringPool.ToNameBytes()
@@ -519,14 +521,14 @@ namespace PvfCode.Services.PvfNkpi
             foreach (var entry in entries)
             {
                 entry.NameOffset = stringPool.GetOrAddMagic(entry.Name);
-                entry.PathOffset = stringPool.GetOrAddMagic(entry.Path);
+                entry.PathOffset = GetPathOffset(entry.Path, stringPool);
             }
 
             var uniqueOffsets = new HashSet<int>();
             foreach (var entry in entries)
             {
-                uniqueOffsets.Add(entry.NameOffset);
-                uniqueOffsets.Add(entry.PathOffset);
+                AddValidHashOffset(uniqueOffsets, entry.NameOffset);
+                AddValidHashOffset(uniqueOffsets, entry.PathOffset);
             }
 
             var sortedOffsets = uniqueOffsets.ToList();
@@ -545,13 +547,19 @@ namespace PvfCode.Services.PvfNkpi
             return stream.ToArray();
         }
 
-        private static byte[] BuildHashBytesFromExistingOffsets(List<NewNkpiFileEntry> entries, NewNkpiStringPool stringPool)
+        private static byte[] BuildHashBytesFromExistingOffsets(List<NewNkpiFileEntry> entries, NewNkpiStringPool stringPool, IEnumerable<int> originalLookupOffsets)
         {
             var uniqueOffsets = new HashSet<int>();
+            if (originalLookupOffsets != null)
+            {
+                foreach (var offset in originalLookupOffsets)
+                    AddValidHashOffset(uniqueOffsets, offset);
+            }
+
             foreach (var entry in entries)
             {
-                uniqueOffsets.Add(entry.NameOffset);
-                uniqueOffsets.Add(entry.PathOffset);
+                AddValidHashOffset(uniqueOffsets, entry.NameOffset);
+                AddValidHashOffset(uniqueOffsets, entry.PathOffset);
             }
 
             var sortedOffsets = uniqueOffsets.ToList();
@@ -633,6 +641,31 @@ namespace PvfCode.Services.PvfNkpi
             }
         }
 
+        private void ParseHashLookupOffsets()
+        {
+            if (_hashLength < 8)
+                return;
+
+            var hashBytes = Slice(_allBytes, _hashOffset, _hashLength);
+            NewNkpiDecryptor.Decrypt("HASH", hashBytes);
+            var fileOffsetCount = BitConverter.ToInt32(hashBytes, 0);
+            var lookupCountOffset = 4 + fileOffsetCount * 8;
+            if (fileOffsetCount < 0 || lookupCountOffset + 4 > hashBytes.Length)
+                return;
+
+            var lookupCount = BitConverter.ToInt32(hashBytes, lookupCountOffset);
+            var offset = lookupCountOffset + 4;
+            if (lookupCount < 0 || offset + lookupCount * 4 > hashBytes.Length)
+                return;
+
+            for (var i = 0; i < lookupCount; i++)
+            {
+                var value = BitConverter.ToInt32(hashBytes, offset + i * 4);
+                if (value >= 0)
+                    _hashLookupOffsets.Add(value);
+            }
+        }
+
         private void ParseGroupTable(int grpiOffset, int grpiSize, int groupCount)
         {
             var grpiBytes = Slice(_allBytes, grpiOffset, grpiSize);
@@ -668,6 +701,17 @@ namespace PvfCode.Services.PvfNkpi
             return index < 0
                 ? (string.Empty, normalized)
                 : (normalized.Substring(0, index), normalized.Substring(index + 1));
+        }
+
+        private static int GetPathOffset(string path, NewNkpiStringPool stringPool)
+        {
+            return string.IsNullOrWhiteSpace(path) ? -1 : stringPool.GetOrAddMagic(path);
+        }
+
+        private static void AddValidHashOffset(HashSet<int> offsets, int offset)
+        {
+            if (offset >= 0)
+                offsets.Add(offset);
         }
 
         public static string NormalizePath(string path)

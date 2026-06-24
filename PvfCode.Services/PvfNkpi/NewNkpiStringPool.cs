@@ -12,33 +12,29 @@ namespace PvfCode.Services.PvfNkpi
         private readonly Dictionary<string, int> _stringToOldId = new(StringComparer.Ordinal);
         private readonly List<string> _oldStrings = new();
         private readonly List<byte> _strA;
-        private readonly byte[] _strW;
-        private readonly byte[] _nameHeader;
-        private readonly int _strASecondField;
-        private readonly int _strWSecondField;
+        private readonly List<byte> _strW;
 
         public NewNkpiStringPool(byte[] nameBytes)
         {
             if (nameBytes == null || nameBytes.Length < 24)
             {
-                _nameHeader = new byte[8];
                 _strA = new List<byte> { 0 };
-                _strW = Array.Empty<byte>();
-                _strASecondField = 1;
-                _strWSecondField = 0;
+                _strW = new List<byte>();
                 RegisterAllStrings();
                 return;
             }
 
-            _nameHeader = nameBytes.Take(8).ToArray();
             var index = 8;
-            var strA = ReadStringBuffer(nameBytes, ref index, "sTrA", 0xAA74472E, out _strASecondField);
-            var strW = ReadStringBuffer(nameBytes, ref index, "sTrW", 0x9A82F037, out _strWSecondField);
+            var strA = ReadStringBuffer(nameBytes, ref index, "sTrA", 0xAA74472E);
+            var strW = ReadStringBuffer(nameBytes, ref index, "sTrW", 0x9A82F037);
             _strA = new List<byte>(strA.Length + 1024);
             _strA.AddRange(strA);
             if (_strA.Count == 0 || _strA[_strA.Count - 1] != 0)
                 _strA.Add(0);
-            _strW = strW;
+            _strW = new List<byte>(strW.Length + 1024);
+            _strW.AddRange(strW);
+            if (_strW.Count % 2 != 0)
+                _strW.Add(0);
             RegisterAllStrings();
         }
 
@@ -78,12 +74,25 @@ namespace PvfCode.Services.PvfNkpi
             if (_stringToMagic.TryGetValue(text, out var magic))
                 return magic;
 
-            var offset = _strA.Count;
-            var bytes = Encoding.UTF8.GetBytes(text);
-            _strA.AddRange(bytes);
-            _strA.Add(0);
+            if (IsAscii(text))
+            {
+                var offset = _strA.Count;
+                var bytes = Encoding.UTF8.GetBytes(text);
+                _strA.AddRange(bytes);
+                _strA.Add(0);
+                IsModified = true;
+                magic = offset << 1;
+                RegisterMagicString(magic, text);
+                return magic;
+            }
+
+            var charOffset = _strW.Count / 2;
+            var unicodeBytes = Encoding.Unicode.GetBytes(text);
+            _strW.AddRange(unicodeBytes);
+            _strW.Add(0);
+            _strW.Add(0);
             IsModified = true;
-            magic = offset << 1;
+            magic = (charOffset << 1) | 1;
             RegisterMagicString(magic, text);
             return magic;
         }
@@ -93,39 +102,43 @@ namespace PvfCode.Services.PvfNkpi
             stringtable.InitFromStrings(_oldStrings, PvfCode.Models.Pvf.Enums.EncodingType.UTF8);
         }
 
+        public void SyncStringtable(Stringtable stringtable)
+        {
+            stringtable.AppendFromStrings(_oldStrings, PvfCode.Models.Pvf.Enums.EncodingType.UTF8);
+        }
+
         public byte[] ToNameBytes()
         {
             var strARaw = _strA.ToArray();
-            var strWRaw = _strW ?? Array.Empty<byte>();
+            var strWRaw = _strW.ToArray();
             var strAEncrypted = NewNkpiDecryptor.ZlibCompress(strARaw);
             NewNkpiDecryptor.Decrypt2("sTrA", strAEncrypted);
             var strWEncrypted = NewNkpiDecryptor.ZlibCompress(strWRaw);
             NewNkpiDecryptor.Decrypt2("sTrW", strWEncrypted);
 
             using var stream = new MemoryStream();
-            stream.Write(_nameHeader, 0, _nameHeader.Length);
-            WriteStringBufferHeader(stream, strAEncrypted.Length, 0xAA74472E, _strASecondField);
+            WriteStringBufferHeader(stream, strAEncrypted.Length, strARaw.Length, 0xAA74472E);
+            WriteStringBufferHeader(stream, strAEncrypted.Length, strARaw.Length, 0xAA74472E);
             stream.Write(strAEncrypted, 0, strAEncrypted.Length);
-            WriteStringBufferHeader(stream, strWEncrypted.Length, 0x9A82F037, _strWSecondField);
+            WriteStringBufferHeader(stream, strWEncrypted.Length, strWRaw.Length, 0x9A82F037);
             stream.Write(strWEncrypted, 0, strWEncrypted.Length);
             return stream.ToArray();
         }
 
-        private static void WriteStringBufferHeader(Stream stream, int encryptedSize, uint xorConst, int secondField)
+        private static void WriteStringBufferHeader(Stream stream, int encryptedSize, int decompressedSize, uint xorConst)
         {
             stream.Write(BitConverter.GetBytes(unchecked((int)((uint)encryptedSize ^ xorConst))), 0, 4);
-            stream.Write(BitConverter.GetBytes(secondField), 0, 4);
+            stream.Write(BitConverter.GetBytes(decompressedSize ^ encryptedSize), 0, 4);
         }
 
-        private static byte[] ReadStringBuffer(byte[] nameBytes, ref int index, string key, uint xorConst, out int secondField)
+        private static byte[] ReadStringBuffer(byte[] nameBytes, ref int index, string key, uint xorConst)
         {
-            secondField = 0;
             if (index + 8 > nameBytes.Length)
                 return Array.Empty<byte>();
 
             var first = BitConverter.ToInt32(nameBytes, index);
             index += 4;
-            secondField = BitConverter.ToInt32(nameBytes, index);
+            var second = BitConverter.ToInt32(nameBytes, index);
             index += 4;
             var encryptedSize = unchecked((int)((uint)first ^ xorConst));
             if (encryptedSize <= 0 || index + encryptedSize > nameBytes.Length)
@@ -135,7 +148,11 @@ namespace PvfCode.Services.PvfNkpi
             Buffer.BlockCopy(nameBytes, index, encrypted, 0, encryptedSize);
             index += encryptedSize;
             NewNkpiDecryptor.Decrypt2(key, encrypted);
-            return NewNkpiDecryptor.ZlibDecompress(encrypted);
+            var decompressed = NewNkpiDecryptor.ZlibDecompress(encrypted);
+            var expectedSize = second ^ encryptedSize;
+            return expectedSize >= 0 && expectedSize != decompressed.Length
+                ? decompressed.Take(Math.Min(expectedSize, decompressed.Length)).ToArray()
+                : decompressed;
         }
 
         private void RegisterAllStrings()
@@ -162,14 +179,15 @@ namespace PvfCode.Services.PvfNkpi
 
         private void RegisterUnicodeStrings()
         {
-            if (_strW == null || _strW.Length == 0) return;
+            if (_strW.Count == 0) return;
             var start = 0;
-            for (var i = 0; i + 1 < _strW.Length; i += 2)
+            var buffer = _strW.ToArray();
+            for (var i = 0; i + 1 < buffer.Length; i += 2)
             {
-                if (_strW[i] != 0 || _strW[i + 1] != 0) continue;
+                if (buffer[i] != 0 || buffer[i + 1] != 0) continue;
                 if (i > start)
                 {
-                    var text = Encoding.Unicode.GetString(_strW, start, i - start);
+                    var text = Encoding.Unicode.GetString(buffer, start, i - start);
                     RegisterMagicString(((start / 2) << 1) | 1, text);
                 }
                 start = i + 2;
@@ -224,17 +242,27 @@ namespace PvfCode.Services.PvfNkpi
 
         private string ReadUnicodeString(int start)
         {
-            if (_strW == null || start < 0 || start >= _strW.Length)
+            if (start < 0 || start >= _strW.Count)
                 return string.Empty;
 
             var end = start;
-            while (end + 1 < _strW.Length)
+            while (end + 1 < _strW.Count)
             {
                 if (_strW[end] == 0 && _strW[end + 1] == 0)
                     break;
                 end += 2;
             }
-            return end <= start ? string.Empty : Encoding.Unicode.GetString(_strW, start, end - start);
+            return end <= start ? string.Empty : Encoding.Unicode.GetString(_strW.GetRange(start, end - start).ToArray());
+        }
+
+        private static bool IsAscii(string text)
+        {
+            foreach (var ch in text)
+            {
+                if (ch > 127)
+                    return false;
+            }
+            return true;
         }
     }
 }

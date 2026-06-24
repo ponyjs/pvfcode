@@ -1,6 +1,7 @@
 using System.Text;
 using PvfCode;
 using PvfCode.Models.Pvf.Enums;
+using PvfCode.Services;
 using PvfCode.Services.PvfNkpi;
 
 namespace PvfCodeTest
@@ -238,6 +239,131 @@ namespace PvfCodeTest
             Assert.IsFalse(lines.Any(line => int.TryParse(line.Trim(), out _)), "普通 lst 的编号不应单独占一行");
         }
 
+        [TestMethod]
+        public void 新版Pvf保存_新增文件后NameHash结构符合客户端查找规则()
+        {
+            var archive = NewNkpiArchive.Open(FindSample("Script_new.pvf"));
+            var files = BuildFiles(archive);
+            files.Add(new NewNkpiBuildFile
+            {
+                FullPath = "root_added.lua",
+                OriginalIndex = -1,
+                DataType = 3,
+                RawData = Encoding.Unicode.GetBytes("-- root\r\nreturn 1\r\n"),
+                IsUpdated = true
+            });
+            files.Add(new NewNkpiBuildFile
+            {
+                FullPath = "__codex_test__/中文文件.equ",
+                OriginalIndex = -1,
+                DataType = 1,
+                RawData = NewNkpiScriptCodec.CompileToNewScript("#PVF_File\r\n[name]\r\n`中文名称`\r\n", archive.StringPool),
+                IsUpdated = true
+            });
+
+            var tempPath = Path.Combine(Path.GetTempPath(), "PvfCodeTest_" + Guid.NewGuid().ToString("N") + ".pvf");
+            try
+            {
+                archive.SaveWithTemplate(tempPath, files, archive.StringPool, archive.Header.Guid, null);
+                var saved = ReadSavedStructure(tempPath);
+                var rootEntry = saved.Entries.First(e => FullPath(e).Equals("root_added.lua", StringComparison.OrdinalIgnoreCase));
+                var chineseEntry = saved.Entries.First(e => FullPath(e).Equals("__codex_test__/中文文件.equ", StringComparison.OrdinalIgnoreCase));
+
+                Assert.AreEqual(-1, rootEntry.PathOffset, "根目录新增文件应写 PathOffset=-1");
+                Assert.AreEqual(3, rootEntry.DataType);
+                Assert.AreEqual(1, chineseEntry.DataType);
+                Assert.IsTrue((chineseEntry.NameOffset & 1) == 1, "中文文件名应写入 stringW");
+                AssertHashLookupValid(saved.HashLookupOffsets, saved.StringPool);
+                Assert.IsTrue(saved.HashLookupOffsets.Contains(chineseEntry.NameOffset));
+                Assert.IsFalse(saved.HashLookupOffsets.Contains(-1));
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+        }
+
+        [TestMethod]
+        public async Task 新版Pvf导入新增文件_按扩展名推断DataType并拒绝无效脚本()
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            var group = new PvfGroup();
+            Assert.IsTrue(await group.OpenPvfPack(FindSample("Script_new.pvf"), null));
+
+            Assert.IsTrue(group.ImportNewFile("__codex_test__/added.equ", Utf8Stream("#PVF_File\r\n[name]\r\n`导入装备`\r\n"), true, false, false));
+            Assert.IsTrue(group.ImportNewFile("__codex_test__/added.lua", Utf8Stream("-- lua\r\nreturn 1\r\n"), true, false, false));
+            Assert.IsTrue(group.ImportNewFile("__codex_test__/added.ctp", BytesStream(new byte[] { 1, 2, 3, 4 }), true, false, false));
+            Assert.IsFalse(group.ImportNewFile("__codex_test__/bad.equ", Utf8Stream("普通文本"), true, false, false));
+
+            var tempPath = Path.Combine(Path.GetTempPath(), "PvfCodeTest_" + Guid.NewGuid().ToString("N") + ".pvf");
+            try
+            {
+                var result = await group.SavePvfPack(tempPath, false, null);
+                Assert.IsFalse(result.IsError, result.Msg);
+                var reopened = NewNkpiArchive.Open(tempPath);
+
+                Assert.AreEqual(1, reopened.Entries.First(e => FullPath(e).Equals("__codex_test__/added.equ", StringComparison.OrdinalIgnoreCase)).DataType);
+                Assert.AreEqual(3, reopened.Entries.First(e => FullPath(e).Equals("__codex_test__/added.lua", StringComparison.OrdinalIgnoreCase)).DataType);
+                Assert.AreEqual(4, reopened.Entries.First(e => FullPath(e).Equals("__codex_test__/added.ctp", StringComparison.OrdinalIgnoreCase)).DataType);
+                Assert.IsFalse(reopened.Entries.Any(e => FullPath(e).Equals("__codex_test__/bad.equ", StringComparison.OrdinalIgnoreCase)));
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+        }
+
+        [TestMethod]
+        public async Task 新版Pvf新建文件注册Lst_新增路径字符串可立即显示并回写()
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            var sample = FindSample("Script_new.pvf");
+            var archive = NewNkpiArchive.Open(sample);
+            var lstEntry = archive.Entries.First(e => FullPath(e).Equals("equipment/equipment.lst", StringComparison.OrdinalIgnoreCase));
+            var group = CreateNewNkpiGroupWithArchive(archive, sample);
+            var lstFile = CreateNewNkpiScriptFile(archive, lstEntry, archive.GetFileRawData(lstEntry));
+            group.FileList.Add(lstFile.FileName, lstFile);
+            group.Init();
+
+            var newPath = "equipment/character/common/amulet/__codex_reg_lst.equ";
+            Assert.IsFalse(group.FileAny(newPath), "测试文件已存在");
+
+            var file = new PvfFile
+            {
+                FileName = newPath,
+                ContainerFormat = PvfContainerFormat.NewNkpi,
+                NewPvfDataType = 1
+            };
+            group.FileList.Add(file.FileName, file);
+
+            var result = group.RegLst(newPath);
+            Assert.IsFalse(result.IsError, result.Msg);
+
+            var lstText = group.GetFileText("equipment/equipment.lst");
+            StringAssert.Contains(lstText, "character/common/amulet/__codex_reg_lst.equ");
+            Assert.IsFalse(lstText.Contains("错误的字符串引用", StringComparison.Ordinal), "注册进 lst 后不应显示错误的字符串引用");
+
+            var tempPath = Path.Combine(Path.GetTempPath(), "PvfCodeTest_" + Guid.NewGuid().ToString("N") + ".pvf");
+            try
+            {
+                var saveResult = await group.SavePvfPack(tempPath, false, null);
+                Assert.IsFalse(saveResult.IsError, saveResult.Msg);
+
+                var reopened = NewNkpiArchive.Open(tempPath);
+                var entry = reopened.Entries.First(e => FullPath(e).Equals("equipment/equipment.lst", StringComparison.OrdinalIgnoreCase));
+                var reopenedText = NewNkpiScriptCodec.DecompileNewScript(reopened.GetFileRawData(entry), reopened.StringPool);
+                StringAssert.Contains(reopenedText, "character/common/amulet/__codex_reg_lst.equ");
+                Assert.IsFalse(reopenedText.Contains("错误的字符串引用", StringComparison.Ordinal));
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+        }
+
         private static void AssertScriptEntryReadable(NewNkpiArchive archive, params string[] extensions)
         {
             var entry = archive.Entries.FirstOrDefault(e =>
@@ -267,6 +393,18 @@ namespace PvfCodeTest
             var group = new PvfGroup();
             group.ContainerFormat = PvfContainerFormat.NewNkpi;
             archive.StringPool.InitStringtable(group.Strtable);
+            return group;
+        }
+
+        private static PvfGroup CreateNewNkpiGroupWithArchive(NewNkpiArchive archive, string filePath)
+        {
+            var group = CreateNewNkpiGroup(archive);
+            group.PvfPackFilePath = filePath;
+            group.Guid = archive.Header.Guid;
+            group.FileList = new Dictionary<string, PvfFile>(StringComparer.OrdinalIgnoreCase);
+            var field = typeof(PvfGroup).GetField("_newNkpiArchive", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "未找到新版 PVF 模板字段");
+            field!.SetValue(group, archive);
             return group;
         }
 
@@ -341,6 +479,113 @@ namespace PvfCodeTest
             Buffer.BlockCopy(BitConverter.GetBytes(value), 0, data, offset, 4);
         }
 
+        private static SavedNkpiStructure ReadSavedStructure(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            var headerBytes = bytes.Take(0x30).ToArray();
+            NewNkpiDecryptor.ApplyHeaderGuard(headerBytes);
+            NewNkpiDecryptor.Decrypt("HeaD", headerBytes);
+            var fileCount = BitConverter.ToInt32(headerBytes, 24);
+            var hashSize = BitConverter.ToInt32(headerBytes, 40);
+            var nameSize = BitConverter.ToInt32(headerBytes, 44);
+            var tableOffset = 0x30;
+            var hashOffset = tableOffset + fileCount * 0x18;
+            var nameOffset = hashOffset + hashSize;
+
+            var nameBytes = bytes.Skip(nameOffset).Take(nameSize).ToArray();
+            ValidateNameBytes(nameBytes);
+            var stringPool = new NewNkpiStringPool(nameBytes);
+
+            var entries = new List<NewNkpiFileEntry>();
+            for (var i = 0; i < fileCount; i++)
+            {
+                var offset = tableOffset + i * 0x18;
+                var entry = new NewNkpiFileEntry
+                {
+                    NameOffset = BitConverter.ToInt32(bytes, offset),
+                    PathOffset = BitConverter.ToInt32(bytes, offset + 4),
+                    ChunkIndex = BitConverter.ToInt32(bytes, offset + 8),
+                    DataOffset = BitConverter.ToInt32(bytes, offset + 12),
+                    DataSize = BitConverter.ToInt32(bytes, offset + 16),
+                    DataType = BitConverter.ToInt32(bytes, offset + 20)
+                };
+                entry.Name = stringPool.Resolve(entry.NameOffset);
+                entry.Path = stringPool.Resolve(entry.PathOffset);
+                entries.Add(entry);
+            }
+
+            var hashBytes = bytes.Skip(hashOffset).Take(hashSize).ToArray();
+            NewNkpiDecryptor.Decrypt("HASH", hashBytes);
+            var firstCount = BitConverter.ToInt32(hashBytes, 0);
+            Assert.AreEqual(fileCount, firstCount, "HASH 第一段数量必须等于文件数");
+            var lookupCountOffset = 4 + firstCount * 8;
+            var lookupCount = BitConverter.ToInt32(hashBytes, lookupCountOffset);
+            var lookupOffsets = new List<int>(lookupCount);
+            for (var i = 0; i < lookupCount; i++)
+                lookupOffsets.Add(BitConverter.ToInt32(hashBytes, lookupCountOffset + 4 + i * 4));
+
+            return new SavedNkpiStructure(entries, lookupOffsets, stringPool);
+        }
+
+        private static void ValidateNameBytes(byte[] nameBytes)
+        {
+            var index = 0;
+            var firstA = ReadStringSegmentHeader(nameBytes, ref index, 0xAA74472E);
+            var secondA = ReadStringSegmentHeader(nameBytes, ref index, 0xAA74472E);
+            Assert.AreEqual(firstA.encryptedSize, secondA.encryptedSize, "stringA 两份压缩长度头必须一致");
+            Assert.AreEqual(firstA.decompressedSize, secondA.decompressedSize, "stringA 两份解压长度头必须一致");
+            ValidateStringSegmentData(nameBytes, ref index, "sTrA", firstA.encryptedSize, firstA.decompressedSize);
+
+            var stringW = ReadStringSegmentHeader(nameBytes, ref index, 0x9A82F037);
+            ValidateStringSegmentData(nameBytes, ref index, "sTrW", stringW.encryptedSize, stringW.decompressedSize);
+            Assert.AreEqual(nameBytes.Length, index, "NAME 段长度字段应覆盖完整数据");
+        }
+
+        private static (int encryptedSize, int decompressedSize) ReadStringSegmentHeader(byte[] nameBytes, ref int index, uint xorConst)
+        {
+            Assert.IsTrue(index + 8 <= nameBytes.Length, "NAME 字符串段头长度不足");
+            var encryptedSize = unchecked((int)((uint)BitConverter.ToInt32(nameBytes, index) ^ xorConst));
+            var decompressedSize = BitConverter.ToInt32(nameBytes, index + 4) ^ encryptedSize;
+            index += 8;
+            return (encryptedSize, decompressedSize);
+        }
+
+        private static void ValidateStringSegmentData(byte[] nameBytes, ref int index, string key, int encryptedSize, int decompressedSize)
+        {
+            Assert.IsTrue(encryptedSize > 0 && index + encryptedSize <= nameBytes.Length, "NAME 字符串段压缩长度异常");
+            var encrypted = nameBytes.Skip(index).Take(encryptedSize).ToArray();
+            index += encryptedSize;
+            NewNkpiDecryptor.Decrypt2(key, encrypted);
+            Assert.AreEqual(decompressedSize, NewNkpiDecryptor.ZlibDecompress(encrypted).Length, "NAME 字符串段解压长度字段不匹配");
+        }
+
+        private static void AssertHashLookupValid(List<int> offsets, NewNkpiStringPool stringPool)
+        {
+            Assert.IsTrue(offsets.Count > 0, "HASH 第二段不能为空");
+            for (var i = 0; i < offsets.Count; i++)
+            {
+                Assert.IsTrue(offsets[i] >= 0, "HASH 第二段不能包含负 offset");
+                if (i > 0)
+                {
+                    var previous = stringPool.Resolve(offsets[i - 1]);
+                    var current = stringPool.Resolve(offsets[i]);
+                    Assert.IsTrue(string.Compare(previous, current, StringComparison.Ordinal) <= 0, "HASH 第二段必须按字符串排序");
+                }
+            }
+        }
+
+        private static MemoryStream Utf8Stream(string text)
+        {
+            return BytesStream(Encoding.UTF8.GetBytes(text));
+        }
+
+        private static MemoryStream BytesStream(byte[] bytes)
+        {
+            return new MemoryStream(bytes, writable: false);
+        }
+
+        private sealed record SavedNkpiStructure(List<NewNkpiFileEntry> Entries, List<int> HashLookupOffsets, NewNkpiStringPool StringPool);
+
         private static string LeafName(string path)
         {
             var normalized = NewNkpiArchive.NormalizePath(path);
@@ -350,18 +595,29 @@ namespace PvfCodeTest
 
         private static string FindSample(string fileName)
         {
+            var candidates = GetSampleCandidates(fileName);
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                var sample = Path.Combine(dir.FullName, fileName);
-                if (File.Exists(sample))
-                    return sample;
+                foreach (var candidate in candidates)
+                {
+                    var sample = Path.Combine(dir.FullName, candidate);
+                    if (File.Exists(sample))
+                        return sample;
+                }
 
                 dir = dir.Parent;
             }
 
             Assert.Inconclusive("找不到测试样本：" + fileName);
             return string.Empty;
+        }
+
+        private static string[] GetSampleCandidates(string fileName)
+        {
+            return fileName.Equals("Script_new.pvf", StringComparison.OrdinalIgnoreCase)
+                ? new[] { "Script_new.pvf", "Script_new原版.pvf", "Script.pvf" }
+                : new[] { fileName };
         }
     }
 }

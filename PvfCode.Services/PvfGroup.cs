@@ -105,7 +105,7 @@ namespace PvfCode
             {
             }
             AppSetting.Instance.MainWindowIsEnabled = true;
-            Logger.CloseLoadingWindow(loadingWin);
+            Logger?.CloseLoadingWindow(loadingWin);
             return re;
         }
 
@@ -921,6 +921,15 @@ namespace PvfCode
                 encoding = this.OverAllEncodingType;
             }
 
+            if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+            {
+                var dataType = GetNewNkpiDataType(file);
+                PrepareNewNkpiFile(file, dataType);
+                if (dataType == 1)
+                    return SaveFileAsNewNkpiScript(file, fileText);
+                return SaveFileAsTextFile(file, fileText, encoding.Value);
+            }
+
             if (file.FileType == PvfFileType.str)
             {
                 fileText = AppSetting.Instance.PvfConfig.StrTableAndStrViewConvertStrContent(fileText);
@@ -1026,11 +1035,19 @@ namespace PvfCode
         {
             if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
             {
-                PrepareNewNkpiFile(file, file.NewPvfDataType == 1 ? 1 : 3);
+                PrepareNewNkpiFile(file, GetNewNkpiDataType(file));
                 if (file.NewPvfDataType == 3)
                 {
                     var unicodeBytes = Encoding.Unicode.GetBytes(fileText);
                     file.InitPlainFile(unicodeBytes, unicodeBytes.Length, true);
+                    return true;
+                }
+                if (file.NewPvfDataType == 4)
+                {
+                    var bytes = encoding == EncodingType.Unicode
+                        ? Encoding.Unicode.GetBytes(fileText)
+                        : Encoding.GetEncoding((int)encoding).GetBytes(fileText);
+                    file.InitPlainFile(bytes, bytes.Length, true);
                     return true;
                 }
             }
@@ -1092,7 +1109,8 @@ namespace PvfCode
             var status = this.UpdateFile(file, stream,
              compileScript, compileBinaryAni, convertChinese, compileChinaScriptFile, compile70PlusAni);
             if (status) return true;
-            Logger.Warning(string.Format(AppSetting.Instance.GetIlogger()?.GetStr("mess_ImportError"), fileName));
+            var importErrorFormat = AppSetting.Instance.GetIlogger()?.GetStr("mess_ImportError");
+            Logger?.Warning(string.IsNullOrEmpty(importErrorFormat) ? "导入失败：" + fileName : string.Format(importErrorFormat, fileName));
             return false;
         }
 
@@ -1105,7 +1123,7 @@ namespace PvfCode
         {
             var file = new PvfFile(filePath);
             if (ContainerFormat == PvfContainerFormat.NewNkpi)
-                PrepareNewNkpiFile(file, compileScript ? 1 : 3);
+                PrepareNewNkpiFile(file, InferNewNkpiDataType(filePath));
             var result = this.ImportUpdateFile(file, stream, filePath, compileScript, compileBinaryAni, convertChinese);
             if (result)
             {
@@ -1137,6 +1155,22 @@ namespace PvfCode
             stream.Seek(0, SeekOrigin.Begin); //7z 导入问题修复
             stream.Read(buffer, 0, buffer.Length);
             var str = Encoding.UTF8.GetString(buffer).TrimEnd(new char[1]);
+
+            if (ContainerFormat == PvfContainerFormat.NewNkpi || file.ContainerFormat == PvfContainerFormat.NewNkpi)
+            {
+                var dataType = GetNewNkpiDataType(file);
+                PrepareNewNkpiFile(file, dataType);
+                if (dataType == 1)
+                {
+                    if (str.Length >= 9 && str.Substring(0, 9).Equals("#pvf_file", StringComparison.OrdinalIgnoreCase))
+                        return SaveFileAsNewNkpiScript(file, str);
+                    return SaveNewNkpiRawScript(file, buffer);
+                }
+
+                file.NewPvfRawData = null;
+                file.InitPlainFile(buffer, buffer.Length, true);
+                return true;
+            }
 
             if (convertChinese)
             {
