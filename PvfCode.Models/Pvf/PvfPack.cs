@@ -131,10 +131,18 @@ namespace PvfCode.Models.Pvf
                 }
                 if (Strtable == null)
                     return;
+                if (ContainerFormat == PvfContainerFormat.NewNkpi)
+                    return;
+
+                var stringtableFile = GetFile("stringtable.bin");
                 if (Strtable.IsStringTableUpdated) //update string table if updated
-                    GetFile("stringtable.bin")?.WriteFileData(Strtable.CreateStringTable());
-                Strtable?.Loadstringtable(GetFile("stringtable.bin").Data, value, this);
-                Strview?.InitStringData(GetFile("n_string.lst"), this, value);
+                    stringtableFile?.WriteFileData(Strtable.CreateStringTable());
+                if (stringtableFile != null)
+                    Strtable?.Loadstringtable(stringtableFile.Data, value, this);
+
+                var stringViewFile = GetFile("n_string.lst");
+                if (stringViewFile != null)
+                    Strview?.InitStringData(stringViewFile, this, value);
             }
         }
 

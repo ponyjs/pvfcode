@@ -128,6 +128,7 @@ namespace PvfCode.ViewModels
             }
             set
             {
+                value = NormalizeProgressValue(value);
                 progress = value;
                 this.RaisePropertyChanged(nameof(Progress));
 
@@ -154,23 +155,41 @@ namespace PvfCode.ViewModels
 
         public void ProgressBarShow(int nValue, int nMaxValue)
         {
-            var num = nValue * 100 / nMaxValue;
-            if (num != Progress)
+            var num = nMaxValue <= 0 ? 1 : nValue / (double)nMaxValue;
+            if (Math.Abs(num - Progress) > 0.000001d)
             {
                 App.Current.Dispatcher.Invoke(new Action(() =>
                 {
-                    Progress = num / 100;
+                    Progress = num;
                 }));
             }
         }
 
         private void SetProgress(double value)
         {
-            if (value != this.progress)
+            value = NormalizeProgressValue(value);
+            if (Math.Abs(value - this.progress) > 0.000001d)
             {
                 this.Progress = value;
                 //AppCore.Logger.Error(progress.ToString());
             }
+        }
+
+        private static double NormalizeProgressValue(double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                return 1;
+            }
+            if (value > 1)
+            {
+                value = value <= 100 ? value / 100 : 1;
+            }
+            if (value < 0)
+            {
+                return 0;
+            }
+            return value > 1 ? 1 : value;
         }
 
         #endregion 全局进度条

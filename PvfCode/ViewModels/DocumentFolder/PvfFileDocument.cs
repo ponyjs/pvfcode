@@ -38,6 +38,8 @@ namespace PvfCode.ViewModels.DocumentFolder
     /// </summary>
     public class PvfFileDocument : DocumentBase
     {
+        private bool _isInitializingEncoding = true;
+
         /// <summary>
         /// 当前PVF编码
         /// </summary>
@@ -271,6 +273,8 @@ namespace PvfCode.ViewModels.DocumentFolder
             SetIHighlighting();
 
             this.TextIsChanged = false;
+            _isInitializingEncoding = false;
+            RefDocumentText();
         }
 
         /// <summary>
@@ -333,11 +337,14 @@ namespace PvfCode.ViewModels.DocumentFolder
                     });
                 });
                 this.TextIsChanged = false;//刷新文本后应设定为未修改
-                this.IsLoading = false;
             }
             catch (Exception ex)
             {
                 AppCore.Logger.ErrorUploadDialog(ex, "PvfFileDocument.RefDocumentText");
+            }
+            finally
+            {
+                this.IsLoading = false;
             }
         }
 
@@ -511,7 +518,22 @@ namespace PvfCode.ViewModels.DocumentFolder
         /// </summary>
         private void EncodingChanged()
         {
+            if (_isInitializingEncoding)
+            {
+                return;
+            }
+            if (IsNewNkpiDocument() && this.Document?.TextLength > 0)
+            {
+                return;
+            }
+
             RefDocumentText();
+        }
+
+        private bool IsNewNkpiDocument()
+        {
+            return this.File?.ContainerFormat == PvfContainerFormat.NewNkpi
+                || AppCore.ViewModelBase?.PVF?.ContainerFormat == PvfContainerFormat.NewNkpi;
         }
 
         #region Events

@@ -6,16 +6,33 @@ namespace PvfCode.Services.PvfNkpi
     {
         private const uint MagicSignature = 0x69706B6E;
         private readonly byte[] _allBytes;
+        private readonly int _hashOffset;
+        private readonly int _hashLength;
+        private readonly int _nameOffset;
+        private readonly int _nameLength;
         private readonly int _bodyOffset;
         private readonly int _bodyLength;
         private readonly List<NewNkpiGroupEntry> _groups = new();
         private readonly Dictionary<int, byte[]> _chunkCache = new();
 
-        private NewNkpiArchive(byte[] allBytes, NewNkpiHeader header, NewNkpiStringPool stringPool, int bodyOffset, int bodyLength)
+        private NewNkpiArchive(
+            byte[] allBytes,
+            NewNkpiHeader header,
+            NewNkpiStringPool stringPool,
+            int hashOffset,
+            int hashLength,
+            int nameOffset,
+            int nameLength,
+            int bodyOffset,
+            int bodyLength)
         {
             _allBytes = allBytes;
             Header = header;
             StringPool = stringPool;
+            _hashOffset = hashOffset;
+            _hashLength = hashLength;
+            _nameOffset = nameOffset;
+            _nameLength = nameLength;
             _bodyOffset = bodyOffset;
             _bodyLength = bodyLength;
         }
@@ -61,7 +78,16 @@ namespace PvfCode.Services.PvfNkpi
                 throw new InvalidDataException("新版 PVF 索引区长度异常");
 
             var nameBytes = Slice(allBytes, nameOffset, header.NameTableSize);
-            var archive = new NewNkpiArchive(allBytes, header, new NewNkpiStringPool(nameBytes), bodyOffset, header.BodySize);
+            var archive = new NewNkpiArchive(
+                allBytes,
+                header,
+                new NewNkpiStringPool(nameBytes),
+                hashOffset,
+                header.HashTableSize,
+                nameOffset,
+                header.NameTableSize,
+                bodyOffset,
+                header.BodySize);
             archive.ParseFileTable(tableOffset, header.FileCount);
             archive.ParseGroupTable(grpiOffset, grpiSize, header.GroupCount);
             return archive;
@@ -79,12 +105,132 @@ namespace PvfCode.Services.PvfNkpi
             return Slice(chunk, entry.DataOffset, entry.DataSize);
         }
 
+        public void SaveOriginal(string outputPath, IProgress<double>? progress)
+        {
+            EnsureDirectory(outputPath);
+            progress?.Report(0.01);
+            using var stream = File.Create(outputPath);
+            const int copyBlockSize = 1024 * 1024;
+            for (var offset = 0; offset < _allBytes.Length; offset += copyBlockSize)
+            {
+                var count = Math.Min(copyBlockSize, _allBytes.Length - offset);
+                stream.Write(_allBytes, offset, count);
+                progress?.Report(0.05 + (offset + count) * 0.90 / Math.Max(1, _allBytes.Length));
+            }
+            progress?.Report(1);
+        }
+
+        public void SaveWithTemplate(string outputPath, IEnumerable<NewNkpiBuildFile> files, NewNkpiStringPool stringPool, byte[] guid, IProgress<double>? progress)
+        {
+            progress?.Report(0.01);
+            var orderedFiles = OrderBuildFiles(files);
+            var tableEntries = new List<NewNkpiFileEntry>(orderedFiles.Count);
+            var newFiles = new List<(NewNkpiBuildFile File, NewNkpiFileEntry Entry)>();
+            var modifiedRawByOriginalIndex = new Dictionary<int, byte[]>();
+            var indexChanged = orderedFiles.Count != Entries.Count;
+
+            foreach (var file in orderedFiles)
+            {
+                var normalizedPath = NormalizePath(file.FullPath);
+                var split = SplitPath(normalizedPath);
+                if (file.OriginalIndex >= 0 && file.OriginalIndex < Entries.Count)
+                {
+                    var original = Entries[file.OriginalIndex];
+                    var originalPath = CombinePath(original.Path, original.Name);
+                    var pathChanged = !normalizedPath.Equals(originalPath, StringComparison.OrdinalIgnoreCase);
+                    var dataTypeChanged = file.DataType != original.DataType;
+                    indexChanged |= pathChanged || dataTypeChanged;
+
+                    var entry = new NewNkpiFileEntry
+                    {
+                        Name = split.name,
+                        Path = split.path,
+                        NameOffset = pathChanged ? stringPool.GetOrAddMagic(split.name) : original.NameOffset,
+                        PathOffset = pathChanged ? stringPool.GetOrAddMagic(split.path) : original.PathOffset,
+                        ChunkIndex = original.ChunkIndex,
+                        DataOffset = original.DataOffset,
+                        DataSize = original.DataSize,
+                        DataType = file.DataType,
+                        OriginalIndex = file.OriginalIndex
+                    };
+
+                    if (file.IsUpdated && IsRawDataChanged(original, file.RawData))
+                        modifiedRawByOriginalIndex[file.OriginalIndex] = file.RawData ?? Array.Empty<byte>();
+
+                    tableEntries.Add(entry);
+                    continue;
+                }
+
+                indexChanged = true;
+                var newEntry = new NewNkpiFileEntry
+                {
+                    Name = split.name,
+                    Path = split.path,
+                    NameOffset = stringPool.GetOrAddMagic(split.name),
+                    PathOffset = stringPool.GetOrAddMagic(split.path),
+                    ChunkIndex = -1,
+                    DataOffset = 0,
+                    DataSize = file.RawData?.Length ?? 0,
+                    DataType = file.DataType,
+                    OriginalIndex = -1
+                };
+                tableEntries.Add(newEntry);
+                newFiles.Add((file, newEntry));
+            }
+
+            if (!indexChanged && modifiedRawByOriginalIndex.Count == 0 && !stringPool.IsModified)
+            {
+                SaveOriginal(outputPath, progress);
+                return;
+            }
+
+            var newChunks = BuildNewFileChunks(newFiles, _groups.Count, progress);
+            var bodyBytes = BuildTemplateBody(tableEntries, modifiedRawByOriginalIndex, newChunks, out var groups, progress);
+            var tableBytes = BuildTableBytes(tableEntries);
+            var hashBytes = indexChanged
+                ? BuildHashBytesFromExistingOffsets(tableEntries, stringPool)
+                : Slice(_allBytes, _hashOffset, _hashLength);
+            var nameBytes = stringPool.IsModified
+                ? stringPool.ToNameBytes()
+                : Slice(_allBytes, _nameOffset, _nameLength);
+            var grpiBytes = BuildGroupBytes(groups);
+
+            if (indexChanged)
+                NewNkpiDecryptor.Decrypt("HASH", hashBytes);
+            NewNkpiDecryptor.Decrypt("GRPI", grpiBytes);
+
+            var header = new NewNkpiHeader
+            {
+                Signature = MagicSignature,
+                Guid = NormalizeGuid(guid),
+                FileCount = tableEntries.Count,
+                Padding = Header.Padding,
+                BodySize = bodyBytes.Length,
+                GroupCount = groups.Count,
+                HashTableSize = hashBytes.Length,
+                NameTableSize = nameBytes.Length
+            };
+
+            var headerBytes = BuildHeaderBytes(header);
+            NewNkpiDecryptor.Decrypt("HeaD", headerBytes);
+            NewNkpiDecryptor.ApplyHeaderGuard(headerBytes);
+
+            EnsureDirectory(outputPath);
+            progress?.Report(0.96);
+            using var stream = File.Create(outputPath);
+            stream.Write(headerBytes, 0, headerBytes.Length);
+            stream.Write(tableBytes, 0, tableBytes.Length);
+            stream.Write(hashBytes, 0, hashBytes.Length);
+            stream.Write(nameBytes, 0, nameBytes.Length);
+            stream.Write(grpiBytes, 0, grpiBytes.Length);
+            stream.Write(bodyBytes, 0, bodyBytes.Length);
+            progress?.Report(1);
+        }
+
         public static void Save(string outputPath, IEnumerable<NewNkpiBuildFile> files, NewNkpiStringPool stringPool, byte[] guid, IProgress<double>? progress)
         {
-            var orderedFiles = files
-                .OrderBy(f => f.OriginalIndex < 0 ? int.MaxValue : f.OriginalIndex)
-                .ThenBy(f => f.OriginalIndex < 0 ? f.FullPath : string.Empty, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            progress?.Report(0.01);
+            var orderedFiles = OrderBuildFiles(files);
 
             var tableEntries = new List<NewNkpiFileEntry>(orderedFiles.Count);
             var chunks = BuildChunks(orderedFiles, tableEntries, progress);
@@ -112,9 +258,8 @@ namespace PvfCode.Services.PvfNkpi
             NewNkpiDecryptor.Decrypt("HeaD", headerBytes);
             NewNkpiDecryptor.ApplyHeaderGuard(headerBytes);
 
-            var dir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
+            EnsureDirectory(outputPath);
+            progress?.Report(0.96);
 
             using var stream = File.Create(outputPath);
             stream.Write(headerBytes, 0, headerBytes.Length);
@@ -123,7 +268,7 @@ namespace PvfCode.Services.PvfNkpi
             stream.Write(nameBytes, 0, nameBytes.Length);
             stream.Write(grpiBytes, 0, grpiBytes.Length);
             stream.Write(bodyBytes, 0, bodyBytes.Length);
-            progress?.Report(100);
+            progress?.Report(1);
         }
 
         private static List<byte[]> BuildChunks(List<NewNkpiBuildFile> files, List<NewNkpiFileEntry> tableEntries, IProgress<double>? progress)
@@ -162,7 +307,7 @@ namespace PvfCode.Services.PvfNkpi
                 tableEntries.Add(entry);
 
                 if (i % 2048 == 0)
-                    progress?.Report(Math.Min(70, i * 70.0 / Math.Max(1, files.Count)));
+                    progress?.Report(Math.Min(0.70, i * 0.70 / Math.Max(1, files.Count)));
             }
 
             if (current.Length > 0 || chunks.Count == 0)
@@ -183,9 +328,174 @@ namespace PvfCode.Services.PvfNkpi
                 cumulative += compressed.Length;
                 groups.Add(new NewNkpiGroupEntry(cumulative, chunks[i].Length));
                 if (i % 128 == 0)
-                    progress?.Report(70 + i * 20.0 / Math.Max(1, chunks.Count));
+                    progress?.Report(0.70 + i * 0.20 / Math.Max(1, chunks.Count));
             }
             return body.ToArray();
+        }
+
+        private List<byte[]> BuildNewFileChunks(List<(NewNkpiBuildFile File, NewNkpiFileEntry Entry)> newFiles, int firstChunkIndex, IProgress<double>? progress)
+        {
+            const int targetChunkSize = 64 * 1024;
+            var chunks = new List<byte[]>();
+            if (newFiles.Count == 0)
+                return chunks;
+
+            using var current = new MemoryStream(targetChunkSize);
+            var currentChunkIndex = firstChunkIndex;
+            for (var i = 0; i < newFiles.Count; i++)
+            {
+                var raw = newFiles[i].File.RawData ?? Array.Empty<byte>();
+                if (current.Length > 0 && current.Length + raw.Length > targetChunkSize)
+                {
+                    chunks.Add(current.ToArray());
+                    current.SetLength(0);
+                    currentChunkIndex++;
+                }
+
+                newFiles[i].Entry.ChunkIndex = raw.Length > 0 ? currentChunkIndex : 0;
+                newFiles[i].Entry.DataOffset = (int)current.Position;
+                newFiles[i].Entry.DataSize = raw.Length;
+                if (raw.Length > 0)
+                    current.Write(raw, 0, raw.Length);
+
+                if (i % 512 == 0)
+                    progress?.Report(0.65 + i * 0.05 / Math.Max(1, newFiles.Count));
+            }
+
+            if (current.Length > 0)
+                chunks.Add(current.ToArray());
+            return chunks;
+        }
+
+        private byte[] BuildTemplateBody(
+            List<NewNkpiFileEntry> tableEntries,
+            Dictionary<int, byte[]> modifiedRawByOriginalIndex,
+            List<byte[]> newChunks,
+            out List<NewNkpiGroupEntry> groups,
+            IProgress<double>? progress)
+        {
+            var modifiedChunks = new HashSet<int>();
+            foreach (var originalIndex in modifiedRawByOriginalIndex.Keys)
+            {
+                if (originalIndex >= 0 && originalIndex < Entries.Count)
+                    modifiedChunks.Add(Entries[originalIndex].ChunkIndex);
+            }
+
+            groups = new List<NewNkpiGroupEntry>(_groups.Count + newChunks.Count);
+            using var body = new MemoryStream(Math.Max(0, _bodyLength));
+            var cumulative = 0;
+            for (var chunkIndex = 0; chunkIndex < _groups.Count; chunkIndex++)
+            {
+                if (!modifiedChunks.Contains(chunkIndex))
+                {
+                    var rawEncrypted = GetChunkRawEncrypted(chunkIndex);
+                    body.Write(rawEncrypted, 0, rawEncrypted.Length);
+                    cumulative += rawEncrypted.Length;
+                    groups.Add(new NewNkpiGroupEntry(cumulative, _groups[chunkIndex].OriginalSize));
+                }
+                else
+                {
+                    var rebuiltChunk = RebuildTemplateChunk(chunkIndex, GetChunkData(chunkIndex), tableEntries, modifiedRawByOriginalIndex);
+                    var compressed = NewNkpiDecryptor.ZlibCompress(rebuiltChunk);
+                    NewNkpiDecryptor.Decrypt("BodY", compressed);
+                    body.Write(compressed, 0, compressed.Length);
+                    cumulative += compressed.Length;
+                    groups.Add(new NewNkpiGroupEntry(cumulative, rebuiltChunk.Length));
+                }
+
+                if (chunkIndex % 128 == 0)
+                    progress?.Report(0.70 + chunkIndex * 0.20 / Math.Max(1, _groups.Count + newChunks.Count));
+            }
+
+            for (var i = 0; i < newChunks.Count; i++)
+            {
+                var compressed = NewNkpiDecryptor.ZlibCompress(newChunks[i]);
+                NewNkpiDecryptor.Decrypt("BodY", compressed);
+                body.Write(compressed, 0, compressed.Length);
+                cumulative += compressed.Length;
+                groups.Add(new NewNkpiGroupEntry(cumulative, newChunks[i].Length));
+                if (i % 128 == 0)
+                    progress?.Report(0.90 + i * 0.05 / Math.Max(1, newChunks.Count));
+            }
+
+            return body.ToArray();
+        }
+
+        private byte[] RebuildTemplateChunk(
+            int chunkIndex,
+            byte[] originalChunk,
+            List<NewNkpiFileEntry> tableEntries,
+            Dictionary<int, byte[]> modifiedRawByOriginalIndex)
+        {
+            var segments = new List<(int OriginalOffset, int OriginalSize, NewNkpiFileEntry Entry, byte[]? NewData)>();
+            foreach (var entry in tableEntries)
+            {
+                if (entry.OriginalIndex < 0 || entry.OriginalIndex >= Entries.Count)
+                    continue;
+
+                var original = Entries[entry.OriginalIndex];
+                if (original.ChunkIndex != chunkIndex)
+                    continue;
+
+                modifiedRawByOriginalIndex.TryGetValue(entry.OriginalIndex, out var newData);
+                if (original.DataSize <= 0 && newData == null)
+                    continue;
+
+                segments.Add((original.DataOffset, original.DataSize, entry, newData));
+            }
+
+            segments.Sort((a, b) => a.OriginalOffset.CompareTo(b.OriginalOffset));
+
+            using var stream = new MemoryStream(originalChunk.Length);
+            var sourcePosition = 0;
+            foreach (var segment in segments)
+            {
+                if (segment.OriginalOffset > sourcePosition && originalChunk.Length >= segment.OriginalOffset)
+                    stream.Write(originalChunk, sourcePosition, segment.OriginalOffset - sourcePosition);
+
+                segment.Entry.DataOffset = (int)stream.Position;
+                if (segment.NewData != null)
+                {
+                    stream.Write(segment.NewData, 0, segment.NewData.Length);
+                    segment.Entry.DataSize = segment.NewData.Length;
+                }
+                else if (segment.OriginalOffset >= 0 && segment.OriginalOffset + segment.OriginalSize <= originalChunk.Length)
+                {
+                    stream.Write(originalChunk, segment.OriginalOffset, segment.OriginalSize);
+                    segment.Entry.DataSize = segment.OriginalSize;
+                }
+
+                sourcePosition = Math.Max(sourcePosition, segment.OriginalOffset + segment.OriginalSize);
+            }
+
+            if (sourcePosition < originalChunk.Length)
+                stream.Write(originalChunk, sourcePosition, originalChunk.Length - sourcePosition);
+
+            return stream.ToArray();
+        }
+
+        private byte[] GetChunkRawEncrypted(int chunkIndex)
+        {
+            if (chunkIndex < 0 || chunkIndex >= _groups.Count)
+                return Array.Empty<byte>();
+
+            var previousCompressedSize = chunkIndex > 0 ? _groups[chunkIndex - 1].CompressedSize : 0;
+            var currentCompressedSize = _groups[chunkIndex].CompressedSize;
+            var size = currentCompressedSize - previousCompressedSize;
+            if (size <= 0 || previousCompressedSize + size > _bodyLength)
+                return Array.Empty<byte>();
+
+            return Slice(_allBytes, _bodyOffset + previousCompressedSize, size);
+        }
+
+        private bool IsRawDataChanged(NewNkpiFileEntry original, byte[]? newData)
+        {
+            newData ??= Array.Empty<byte>();
+            if (newData.Length != original.DataSize)
+                return true;
+
+            var oldData = GetFileRawData(original);
+            return !oldData.AsSpan().SequenceEqual(newData);
         }
 
         private static byte[] BuildTableBytes(List<NewNkpiFileEntry> entries)
@@ -212,6 +522,31 @@ namespace PvfCode.Services.PvfNkpi
                 entry.PathOffset = stringPool.GetOrAddMagic(entry.Path);
             }
 
+            var uniqueOffsets = new HashSet<int>();
+            foreach (var entry in entries)
+            {
+                uniqueOffsets.Add(entry.NameOffset);
+                uniqueOffsets.Add(entry.PathOffset);
+            }
+
+            var sortedOffsets = uniqueOffsets.ToList();
+            sortedOffsets.Sort((a, b) => string.Compare(stringPool.Resolve(a), stringPool.Resolve(b), StringComparison.Ordinal));
+
+            using var stream = new MemoryStream();
+            stream.Write(BitConverter.GetBytes(entries.Count), 0, 4);
+            foreach (var entry in entries)
+            {
+                stream.Write(BitConverter.GetBytes(entry.NameOffset), 0, 4);
+                stream.Write(BitConverter.GetBytes(entry.PathOffset), 0, 4);
+            }
+            stream.Write(BitConverter.GetBytes(sortedOffsets.Count), 0, 4);
+            foreach (var offset in sortedOffsets)
+                stream.Write(BitConverter.GetBytes(offset), 0, 4);
+            return stream.ToArray();
+        }
+
+        private static byte[] BuildHashBytesFromExistingOffsets(List<NewNkpiFileEntry> entries, NewNkpiStringPool stringPool)
+        {
             var uniqueOffsets = new HashSet<int>();
             foreach (var entry in entries)
             {
@@ -352,6 +687,21 @@ namespace PvfCode.Services.PvfNkpi
             if (string.IsNullOrWhiteSpace(name))
                 return NormalizePath(path);
             return NormalizePath(path + "/" + name);
+        }
+
+        private static List<NewNkpiBuildFile> OrderBuildFiles(IEnumerable<NewNkpiBuildFile> files)
+        {
+            return files
+                .OrderBy(f => f.OriginalIndex < 0 ? int.MaxValue : f.OriginalIndex)
+                .ThenBy(f => f.OriginalIndex < 0 ? f.FullPath : string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private static void EnsureDirectory(string outputPath)
+        {
+            var dir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
         }
 
         private static byte[] NormalizeGuid(byte[] guid)

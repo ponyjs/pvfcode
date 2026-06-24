@@ -41,6 +41,33 @@ namespace PvfCodeTest
         }
 
         [TestMethod]
+        public void 新版Pvf保存_未修改时保持原始字节不变()
+        {
+            var sample = FindSample("Script_new.pvf");
+            var archive = NewNkpiArchive.Open(sample);
+            var files = archive.Entries.Select(e => new NewNkpiBuildFile
+            {
+                FullPath = FullPath(e),
+                OriginalIndex = e.OriginalIndex,
+                DataType = e.DataType,
+                RawData = Array.Empty<byte>(),
+                IsUpdated = false
+            }).ToList();
+
+            var tempPath = Path.Combine(Path.GetTempPath(), "PvfCodeTest_" + Guid.NewGuid().ToString("N") + ".pvf");
+            try
+            {
+                archive.SaveWithTemplate(tempPath, files, archive.StringPool, archive.Header.Guid, null);
+                CollectionAssert.AreEqual(File.ReadAllBytes(sample), File.ReadAllBytes(tempPath));
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+        }
+
+        [TestMethod]
         public void 新版Pvf保存_重建后可重新读取修改内容()
         {
             var archive = NewNkpiArchive.Open(FindSample("Script_new.pvf"));
@@ -59,6 +86,7 @@ namespace PvfCodeTest
             var addedString = "codex新增字符串_" + Guid.NewGuid().ToString("N");
             var addedMagic = archive.StringPool.GetOrAddMagic(addedString);
             scriptFile.RawData = AppendToken(scriptRaw, 6, addedMagic);
+            scriptFile.IsUpdated = true;
 
             var luaFile = files.FirstOrDefault(f =>
                 f.DataType == 3 && f.FullPath.EndsWith(".lua", StringComparison.OrdinalIgnoreCase));
@@ -66,11 +94,13 @@ namespace PvfCodeTest
 
             var luaText = "-- 新版 PVF Lua 写回测试\r\nreturn 2026\r\n";
             luaFile!.RawData = Encoding.Unicode.GetBytes(luaText);
+            luaFile.IsUpdated = true;
 
             var renameFile = files.First(f => f != scriptFile && f != luaFile);
             var oldRenamePath = renameFile.FullPath;
             var renamedPath = "__codex_test__/renamed_" + LeafName(oldRenamePath);
             renameFile.FullPath = renamedPath;
+            renameFile.IsUpdated = true;
 
             var deleteFile = files.First(f => f != scriptFile && f != luaFile && f != renameFile);
             var deletedPath = deleteFile.FullPath;
@@ -83,13 +113,14 @@ namespace PvfCodeTest
                 FullPath = addedPath,
                 OriginalIndex = -1,
                 DataType = 3,
-                RawData = Encoding.Unicode.GetBytes(addedLuaText)
+                RawData = Encoding.Unicode.GetBytes(addedLuaText),
+                IsUpdated = true
             });
 
             var tempPath = Path.Combine(Path.GetTempPath(), "PvfCodeTest_" + Guid.NewGuid().ToString("N") + ".pvf");
             try
             {
-                NewNkpiArchive.Save(tempPath, files, archive.StringPool, archive.Header.Guid, null);
+                archive.SaveWithTemplate(tempPath, files, archive.StringPool, archive.Header.Guid, null);
                 var reopened = NewNkpiArchive.Open(tempPath);
                 var reopenedPaths = reopened.Entries.Select(FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -226,7 +257,8 @@ namespace PvfCodeTest
                 FullPath = FullPath(e),
                 OriginalIndex = e.OriginalIndex,
                 DataType = e.DataType,
-                RawData = archive.GetFileRawData(e)
+                RawData = archive.GetFileRawData(e),
+                IsUpdated = false
             }).ToList();
         }
 

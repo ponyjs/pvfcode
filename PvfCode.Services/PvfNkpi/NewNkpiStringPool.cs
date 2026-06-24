@@ -43,6 +43,7 @@ namespace PvfCode.Services.PvfNkpi
         }
 
         public IReadOnlyList<string> OldStrings => _oldStrings;
+        public bool IsModified { get; private set; }
 
         public string Resolve(int magicOffset)
         {
@@ -81,6 +82,7 @@ namespace PvfCode.Services.PvfNkpi
             var bytes = Encoding.UTF8.GetBytes(text);
             _strA.AddRange(bytes);
             _strA.Add(0);
+            IsModified = true;
             magic = offset << 1;
             RegisterMagicString(magic, text);
             return magic;

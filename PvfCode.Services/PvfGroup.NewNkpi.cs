@@ -55,7 +55,7 @@ namespace PvfCode
                         progress?.Report(Utools.ProgressHelper.GetProgressNum(i, _newNkpiArchive.Entries.Count));
                 }
 
-                progress?.Report(100);
+                progress?.Report(1);
                 Task.Run(() =>
                 {
                     Task.Run(() =>
@@ -81,8 +81,23 @@ namespace PvfCode
             var result = new ResultData();
             try
             {
+                progress?.Report(0.01);
                 var stringPool = _newNkpiArchive?.StringPool ?? new NewNkpiStringPool(null);
+
+                if (_newNkpiArchive != null && !HasNewNkpiPackChanged())
+                {
+                    _newNkpiArchive.SaveOriginal(filePath, new ScaledProgress(progress, 0.02, 0.84));
+                    PvfPackFilePath = filePath;
+                    progress?.Report(0.88);
+                    ReloadNewNkpiArchiveAfterSave(filePath);
+                    progress?.Report(0.96);
+                    ResetNewNkpiSaveState();
+                    progress?.Report(1);
+                    return Task.FromResult(result);
+                }
+
                 var files = new List<NewNkpiBuildFile>(FileList.Count);
+                var nValue = 0;
                 foreach (var file in FileList.Values)
                 {
                     file.ContainerFormat = PvfContainerFormat.NewNkpi;
@@ -92,22 +107,124 @@ namespace PvfCode
                         FullPath = file.FileName,
                         OriginalIndex = file.NewPvfOriginalIndex,
                         DataType = dataType,
-                        RawData = GetNewNkpiRawData(file, dataType, stringPool)
+                        RawData = GetNewNkpiRawData(file, dataType, stringPool),
+                        IsUpdated = file.IsUpdated || file.IsNewFile
                     });
+
+                    if (nValue % 2048 == 0)
+                        progress?.Report(0.02 + nValue * 0.13 / Math.Max(1, FileList.Count));
+                    nValue++;
                 }
 
-                NewNkpiArchive.Save(filePath, files, stringPool, Guid, progress);
-                foreach (var file in FileList.Values)
-                {
-                    file.IsUpdated = false;
-                    file.IsNewFile = false;
-                }
+                if (_newNkpiArchive != null)
+                    _newNkpiArchive.SaveWithTemplate(filePath, files, stringPool, Guid, new ScaledProgress(progress, 0.15, 0.75));
+                else
+                    NewNkpiArchive.Save(filePath, files, stringPool, Guid, new ScaledProgress(progress, 0.15, 0.75));
+
+                PvfPackFilePath = filePath;
+                progress?.Report(0.90);
+                ReloadNewNkpiArchiveAfterSave(filePath);
+                progress?.Report(0.94);
+                RefreshNewNkpiOriginalIndexes(progress);
+                ResetNewNkpiSaveState();
+                progress?.Report(1);
             }
             catch (Exception ex)
             {
                 result.Msg = ex.Message;
             }
             return Task.FromResult(result);
+        }
+
+        private sealed class ScaledProgress : IProgress<double>
+        {
+            private readonly IProgress<double>? _inner;
+            private readonly double _start;
+            private readonly double _length;
+
+            public ScaledProgress(IProgress<double>? inner, double start, double length)
+            {
+                _inner = inner;
+                _start = start;
+                _length = length;
+            }
+
+            public void Report(double value)
+            {
+                if (_inner == null)
+                    return;
+
+                if (value > 1)
+                    value = value <= 100 ? value / 100 : 1;
+                if (value < 0)
+                    value = 0;
+                if (value > 1)
+                    value = 1;
+
+                _inner.Report(_start + value * _length);
+            }
+        }
+
+        private bool HasNewNkpiPackChanged()
+        {
+            if (_newNkpiArchive == null || FileList.Count != _newNkpiArchive.Entries.Count)
+                return true;
+
+            for (var i = 0; i < _newNkpiArchive.Entries.Count; i++)
+            {
+                var entry = _newNkpiArchive.Entries[i];
+                var fullPath = NewNkpiArchive.CombinePath(entry.Path, entry.Name);
+                if (!FileList.TryGetValue(fullPath, out var file))
+                    return true;
+                if (file.IsUpdated || file.IsNewFile)
+                    return true;
+                if (file.NewPvfOriginalIndex != i || file.NewPvfDataType != entry.DataType)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void RefreshNewNkpiOriginalIndexes(IProgress<double>? progress)
+        {
+            if (_newNkpiArchive == null)
+                return;
+
+            for (var i = 0; i < _newNkpiArchive.Entries.Count; i++)
+            {
+                var entry = _newNkpiArchive.Entries[i];
+                var fullPath = NewNkpiArchive.CombinePath(entry.Path, entry.Name);
+                if (!FileList.TryGetValue(fullPath, out var file))
+                    continue;
+
+                file.NewPvfOriginalIndex = i;
+                file.NewPvfDataType = entry.DataType;
+                if (entry.DataType == 1)
+                    file.NewPvfRawData = _newNkpiArchive.GetFileRawData(entry);
+
+                if (i % 2048 == 0)
+                    progress?.Report(0.94 + i * 0.05 / Math.Max(1, _newNkpiArchive.Entries.Count));
+            }
+
+            progress?.Report(0.99);
+        }
+
+        private void ReloadNewNkpiArchiveAfterSave(string filePath)
+        {
+            _newNkpiArchive = NewNkpiArchive.Open(filePath);
+            Guid = _newNkpiArchive.Header.Guid;
+            _newNkpiArchive.StringPool.InitStringtable(Strtable);
+            Strview.InitDefault();
+        }
+
+        private void ResetNewNkpiSaveState()
+        {
+            foreach (var file in FileList.Values)
+            {
+                file.ContainerFormat = PvfContainerFormat.NewNkpi;
+                file.IsUpdated = false;
+                file.IsNewFile = false;
+            }
         }
 
         private bool SaveFileAsNewNkpiScript(PvfFile file, string fileText)
@@ -144,6 +261,8 @@ namespace PvfCode
         {
             if (file.NewPvfDataType == 1 || file.NewPvfDataType == 3)
                 return file.NewPvfDataType;
+            if (file.Data != null && file.DataLen >= 2 && file.Data[0] == 0xB0 && file.Data[1] == 0xD0)
+                return 1;
             if (file.IsScriptFile)
                 return 1;
             return 3;

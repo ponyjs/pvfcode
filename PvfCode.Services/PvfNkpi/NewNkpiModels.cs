@@ -43,5 +43,6 @@ namespace PvfCode.Services.PvfNkpi
         public int OriginalIndex { get; set; }
         public int DataType { get; set; }
         public byte[] RawData { get; set; } = Array.Empty<byte>();
+        public bool IsUpdated { get; set; }
     }
 }
