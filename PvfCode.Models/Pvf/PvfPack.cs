@@ -703,7 +703,7 @@ namespace PvfCode.Models.Pvf
         }
         private async Task InitPvfKeysInfile()
         {
-            string url = "http://114.132.122.223:9797/pvfkeys.json";
+            string url = "http://175.178.1.82:9797/pvfkeys.json";
 
             using (HttpClient client = new HttpClient())
             {
