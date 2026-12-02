@@ -1,4 +1,4 @@
-﻿using AutoUpdaterDotNET;
+using AutoUpdaterDotNET;
 using DevExpress.Mvvm;
 using DevExpress.Mvvm.Native;
 using DevExpress.Mvvm.UI;
@@ -128,7 +128,6 @@ namespace PvfCode
                 ExceptionlessClient.Default.Startup(CloudOptionsService.Options.Log_API_KEY_HERE);
             }
             AppSetting.Instance.TreeSetting.EventTreeShowNpkIconChanged += TreeSetting_EventTreeShowNpkIconChanged;
-            AppCore.ViewModelBase.RootDocument.AddControl(ViewModels.DocumentFolder.Enums.PvfFileDocumentType.起始页);
         }
 
         /// <summary>
@@ -715,8 +714,6 @@ namespace PvfCode
                 var memStream = Utools.BytesHelper.BytesToStream(Utools.BytesHelper.StringToBytes(Utools.StrHelper.TextDecrypt(text, AppSetting.ConfigPwd)));
                 memStream.Seek(0, System.IO.SeekOrigin.Begin);
                 DemoDockContainer.RestoreLayoutFromStream(memStream);
-                //打开起始页
-                AppCore.ViewModelBase.RootDocument.AddControl(ViewModels.DocumentFolder.Enums.PvfFileDocumentType.起始页);
                 this.SaveDockLayout();
             }
             catch (Exception ex)

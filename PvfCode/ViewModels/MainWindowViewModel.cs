@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm;
+using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using PvfCode.LoggerBase;
 using PvfCode.ViewModels.Bars;
@@ -287,7 +287,6 @@ namespace PvfCode.ViewModels
                 {
                 }
                 await Task.Run(Clear2);
-                this.RootDocument.AddControl(DocumentFolder.Enums.PvfFileDocumentType.起始页);
             }
             catch (Exception ex)
             {

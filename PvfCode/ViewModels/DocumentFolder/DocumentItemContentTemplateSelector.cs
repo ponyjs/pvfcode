@@ -1,4 +1,4 @@
-﻿using Microsoft.WindowsAPICodePack;
+using Microsoft.WindowsAPICodePack;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,11 +26,6 @@ namespace PvfCode.ViewModels.DocumentFolder
         /// 书签商店
         /// </summary>
         public DataTemplate BookMarkStoreTemplate { get; set; }
-
-        /// <summary>
-        /// 首页
-        /// </summary>
-        public DataTemplate DocumentIndex { get; set; }
 
         /// <summary>
         /// 商店
@@ -64,9 +59,6 @@ namespace PvfCode.ViewModels.DocumentFolder
 
                 case Enums.PvfFileDocumentType.书签商店:
                     return BookMarkStoreTemplate;
-
-                case Enums.PvfFileDocumentType.起始页:
-                    return this.DocumentIndex;
 
                 case Enums.PvfFileDocumentType.PVF差异比较器:
                     return this.PvfDiffToolDataTemplate;

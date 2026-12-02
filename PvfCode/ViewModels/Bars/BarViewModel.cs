@@ -1,4 +1,4 @@
-﻿using Collections.Pooled;
+using Collections.Pooled;
 using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.Xpf.Bars.Native;
@@ -243,12 +243,6 @@ namespace PvfCode.ViewModels.Bars
                 Owner = App.Current.MainWindow,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             }.Show();
-        }
-
-        [Command]
-        public void OnOpenDocumentIndex()
-        {
-            AppCore.ViewModelBase.RootDocument.AddControl(DocumentFolder.Enums.PvfFileDocumentType.起始页);
         }
 
         /// <summary>

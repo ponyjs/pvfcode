@@ -1,4 +1,4 @@
-﻿using DevExpress.Mvvm;
+using DevExpress.Mvvm;
 using DevExpress.Mvvm.DataAnnotations;
 using DevExpress.Utils.Extensions;
 using DevExpress.Xpf.Docking;
@@ -119,10 +119,6 @@ namespace PvfCode.ViewModels.DocumentFolder
                     doc = OpenStoreListView(StoreType.书签);
                     break;
 
-                case PvfFileDocumentType.起始页:
-                    doc = new DocumentIndexViewModel();
-                    break;
-
                 case PvfFileDocumentType.PVF差异比较器:
                     doc = new PvfDiffToolViewModel();
                     break;
@@ -168,10 +164,6 @@ namespace PvfCode.ViewModels.DocumentFolder
                 case PvfFileDocumentType.商店:
                 case PvfFileDocumentType.书签商店:
                     return AppSetting.Instance.GetIlogger()?.GetStr("DocumentName_ExtensionStore");
-
-                case PvfFileDocumentType.起始页:
-
-                    return AppSetting.Instance.GetIlogger()?.GetStr("DocumentName_StartPage");
 
                 case PvfFileDocumentType.PVF差异比较器:
                     return AppSetting.Instance.GetIlogger()?.GetStr("DocumentName_PvfDiff");
