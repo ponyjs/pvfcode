@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -71,7 +71,21 @@ namespace ICSharpCode.AvalonEdit.Rendering
 		{
 			if (action == null)
 				throw new ArgumentNullException("action");
-			for (int i = 0; i < CurrentElements.Count; i++) {
+			// 视觉元素有序且长度为正，先二分跳过着色范围左侧的元素。
+			int start = 0;
+			int end = CurrentElements.Count;
+			while (start < end) {
+				// 候选元素的位置和右边界。
+				int middle = start + (end - start) / 2;
+				VisualLineElement element = CurrentElements[middle];
+				if (element.VisualColumn + element.VisualLength <= visualStartColumn)
+					start = middle + 1;
+				else
+					end = middle;
+			}
+			System.Diagnostics.Debug.Assert(start == CurrentElements.Count ||
+				CurrentElements[start].VisualColumn + CurrentElements[start].VisualLength > visualStartColumn);
+			for (int i = start; i < CurrentElements.Count; i++) {
 				VisualLineElement e = CurrentElements[i];
 				if (e.VisualColumn > visualEndColumn)
 					break;

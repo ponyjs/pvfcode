@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -290,11 +290,21 @@ namespace ICSharpCode.AvalonEdit.Rendering
 		public int GetVisualColumn(int relativeTextOffset)
 		{
 			ThrowUtil.CheckNotNegative(relativeTextOffset, "relativeTextOffset");
-			foreach (VisualLineElement element in elements) {
-				if (element.RelativeTextOffset <= relativeTextOffset
-					&& element.RelativeTextOffset + element.DocumentLength >= relativeTextOffset) {
-					return element.GetVisualColumn(relativeTextOffset);
-				}
+			// 查找文档终点不小于目标偏移的第一个元素，保留零长度元素的边界行为。
+			int start = 0;
+			int end = elements.Count;
+			while (start < end) {
+				// 当前候选元素的文档终点随索引单调递增或持平。
+				int middle = start + (end - start) / 2;
+				VisualLineElement element = elements[middle];
+				if (element.RelativeTextOffset + element.DocumentLength < relativeTextOffset)
+					start = middle + 1;
+				else
+					end = middle;
+			}
+			if (start < elements.Count) {
+				Debug.Assert(elements[start].RelativeTextOffset <= relativeTextOffset);
+				return elements[start].GetVisualColumn(relativeTextOffset);
 			}
 			return VisualLength;
 		}

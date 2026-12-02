@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -43,6 +43,11 @@ namespace ICSharpCode.AvalonEdit.Rendering
 
 		readonly Regex linkRegex;
 
+		// 缓存本次绘制已检查的文本范围和最靠后的链接标记。
+		int checkedStart;
+		int checkedEnd = -1;
+		int lastLinkMarker;
+
 		/// <summary>
 		/// Gets/Sets whether the user needs to press Control to click the link.
 		/// The default value is true.
@@ -73,9 +78,50 @@ namespace ICSharpCode.AvalonEdit.Rendering
 			this.RequireControlModifierForClick = options.RequireControlModifierForHyperlinkClick;
 		}
 
+		/// <inheritdoc/>
+		public override void StartGeneration(ITextRunConstructionContext context)
+		{
+			base.StartGeneration(context);
+			checkedEnd = -1;
+		}
+
+		/// <summary>
+		/// 检查指定文档偏移范围内是否存在内置链接规则所需的标记。
+		/// </summary>
+		/// <returns>可能含链接时返回真，自定义规则交给正则处理。</returns>
+		bool MayContainLink(int startOffset, int endOffset)
+		{
+			// 区分邮箱和常规网址。其他正则保持原来的匹配方式。
+			bool isEmail = ReferenceEquals(linkRegex, defaultMailRegex);
+			if (!isEmail && !ReferenceEquals(linkRegex, defaultLinkRegex))
+				return true;
+			if (checkedEnd != endOffset || startOffset < checkedStart) {
+				checkedStart = startOffset;
+				checkedEnd = endOffset;
+				// 在当前绘制范围内定位必要标记。无标记时可直接跳过整段正则扫描。
+				StringSegment text = CurrentContext.GetText(startOffset, endOffset - startOffset);
+				lastLinkMarker = -1;
+				if (text.Count > 0) {
+					// 末尾字符索引及范围内最后一个标记的字符串索引。
+					int lastIndex = text.Offset + text.Count - 1;
+					int marker = text.Text.LastIndexOf(isEmail ? '@' : ':', lastIndex, text.Count);
+					if (!isEmail)
+						marker = Math.Max(marker, text.Text.LastIndexOf("www.", lastIndex, text.Count, StringComparison.Ordinal));
+					if (marker >= text.Offset)
+						lastLinkMarker = startOffset + marker - text.Offset;
+				}
+				System.Diagnostics.Debug.Assert(lastLinkMarker < endOffset);
+			}
+			return lastLinkMarker >= startOffset;
+		}
+
 		Match GetMatch(int startOffset, out int matchOffset)
 		{
 			int endOffset = CurrentContext.VisualLine.LastDocumentLine.EndOffset;
+			if (!MayContainLink(startOffset, endOffset)) {
+				matchOffset = -1;
+				return Match.Empty;
+			}
 			StringSegment relevantText = CurrentContext.GetText(startOffset, endOffset - startOffset);
 			Match m = linkRegex.Match(relevantText.Text, relevantText.Offset, relevantText.Count);
 			matchOffset = m.Success ? m.Index - relevantText.Offset + startOffset : -1;

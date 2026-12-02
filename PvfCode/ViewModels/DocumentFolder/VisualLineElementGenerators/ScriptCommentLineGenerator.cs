@@ -27,16 +27,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         private readonly PvfFileType FileType;
         private readonly bool IsRegularLstFile;
 
-        private HashSet<string> SectionNames = new HashSet<string>
-        {
-            "Section","SectionEnd","String"
-        };
-
         private readonly FilePathLinkGoToDocumentPathDelegate FilePathGoToDocument;
 
         // 缓存高亮结果，避免重复调用
         private int _cachedLineNumber = -1;
-        private HighlightedLine _cachedHighlightLine = null;
+        // 当前行中需要生成注释或路径元素的高亮区间，按起点排序。
+        private List<HighlightedSection> _cachedCommentSections;
         private readonly Dictionary<int, LstPathSegmentCacheEntry> _lstPathSegmentCache = new();
 
         public ScriptCommentLineGenerator(TextEditorBase editorBase, DocumentHighlighter highlighter, PvfFile file)
@@ -59,23 +55,64 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
         {
             // 文档变化时清除高亮缓存
             _cachedLineNumber = -1;
-            _cachedHighlightLine = null;
+            _cachedCommentSections = null;
             _lstPathSegmentCache.Clear();
         }
 
         /// <summary>
-        /// 获取高亮行，带缓存
+        /// 根据行号取得注释使用的高亮区间，并缓存当前行的筛选结果。
         /// </summary>
-        private HighlightedLine GetHighlightLine(int lineNumber)
+        /// <param name="line">要绘制的文档行。</param>
+        /// <returns>按起点排序的标签、结束标签和字符串区间。</returns>
+        private List<HighlightedSection> GetCommentSections(DocumentLine line)
         {
-            if (_cachedLineNumber == lineNumber && _cachedHighlightLine != null)
+            if (_cachedLineNumber == line.LineNumber && _cachedCommentSections != null)
             {
-                return _cachedHighlightLine;
+                return _cachedCommentSections;
             }
 
-            _cachedLineNumber = lineNumber;
-            _cachedHighlightLine = this.Hig.HighlightLine(lineNumber);
-            return _cachedHighlightLine;
+            // 保留高亮器返回的顺序，包含在同一起点的区间仍按原顺序处理。
+            var sections = new List<HighlightedSection>();
+            foreach (var section in Hig.HighlightLine(line.LineNumber).Sections)
+            {
+                if (section.Color.Name is SectionFlag or SectionEndFlag or StringFlag)
+                {
+                    sections.Add(section);
+                }
+            }
+
+            _cachedLineNumber = line.LineNumber;
+            _cachedCommentSections = sections;
+            if (line.Length >= 2000)
+            {
+                System.Diagnostics.Debug.WriteLine($"脚本第 {line.LineNumber} 行共 {line.Length} 字符，缓存 {sections.Count} 个注释区间。");
+            }
+            return sections;
+        }
+
+        /// <summary>
+        /// 查找起点不小于指定偏移的第一个区间，查不到时返回区间数。
+        /// </summary>
+        private static int FindFirstSection(List<HighlightedSection> sections, int offset)
+        {
+            // 搜索区间的起点和排除在外的终点。
+            int start = 0;
+            int end = sections.Count;
+            while (start < end)
+            {
+                // 中点对应待比较的区间。
+                int middle = start + (end - start) / 2;
+                if (sections[middle].Offset < offset)
+                {
+                    start = middle + 1;
+                }
+                else
+                {
+                    end = middle;
+                }
+            }
+            System.Diagnostics.Debug.Assert(start == sections.Count || sections[start].Offset >= offset);
+            return start;
         }
 
         public override VisualLineElement ConstructElement(int offset)
@@ -88,46 +125,45 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                 return ConstructLstFilePathElement(line, offset);
             }
 
-            var higline = GetHighlightLine(line.LineNumber);
-            if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
+            // 只查看从该偏移开始的候选区间。
+            var sections = GetCommentSections(line);
+            for (int index = FindFirstSection(sections, offset); index < sections.Count; index++)
             {
-                foreach (var item in higline.Sections)
+                // 同一起点可以存在多个嵌套区间。
+                var item = sections[index];
+                if (item.Offset != offset) break;
+
+                // 确保长度不超出当前行边界
+                int maxLength = line.EndOffset - offset;
+                if (item.Length > maxLength || item.Length <= 0)
                 {
-                    if (item.Offset == offset)
-                    {
-                        // 确保长度不超出当前行边界
-                        int maxLength = line.EndOffset - offset;
-                        if (item.Length > maxLength || item.Length <= 0)
+                    continue; // 跳过无效的section
+                }
+
+                switch (item.Color.Name)
+                {
+                    case StringFlag:
+                        string text = this.CurrentContext.Document.GetText(item);
+                        if (string.IsNullOrEmpty(System.IO.Path.GetExtension(text.Replace("`", string.Empty))))
                         {
-                            continue; // 跳过无效的section
+                            return new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
+                        }
+                        else
+                        {
+                            //这些文件是脚本文件不是lst弃用文件地址创建 这个写法并不适用于所有类型 但目前是没问题
+                            if (AppSetting.Instance.PvfConfig.LstFileUseScriptFile.Contains(this.File.FileName))
+                            {
+                                return null;
+                            }
+                            int linkLength = Math.Min(item.Length - 1, maxLength);
+                            if (linkLength <= 0) return null;
+                            return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, linkLength);
                         }
 
-                        switch (item.Color.Name)
-                        {
-                            case StringFlag:
-                                string text = this.CurrentContext.Document.GetText(item);
-                                if (string.IsNullOrEmpty(System.IO.Path.GetExtension(text.Replace("`", string.Empty))))
-                                {
-                                    return new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
-                                }
-                                else
-                                {
-                                    //这些文件是脚本文件不是lst弃用文件地址创建 这个写法并不适用于所有类型 但目前是没问题
-                                    if (AppSetting.Instance.PvfConfig.LstFileUseScriptFile.Contains(this.File.FileName))
-                                    {
-                                        return null;
-                                    }
-                                    int linkLength = Math.Min(item.Length - 1, maxLength);
-                                    if (linkLength <= 0) return null;
-                                    return new FilePathLinkVisualLine(this.File, FilePathGoToDocument, CurrentContext.VisualLine, linkLength);
-                                }
-
-                            case SectionEndFlag:
-                            case SectionFlag:
-                                var linkText = new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
-                                return linkText;
-                        }
-                    }
+                    case SectionEndFlag:
+                    case SectionFlag:
+                        var linkText = new ScriptCommentVisualLine(CurrentContext.VisualLine, item.Length);
+                        return linkText;
                 }
             }
             return null;
@@ -145,31 +181,12 @@ namespace PvfCode.ViewModels.DocumentFolder.VisualLineElementGenerators
                 return segment.HasPath && segment.PathOffset >= startOffset ? segment.PathOffset : -1;
             }
 
-            if (line.Length > 0)
-            {
-                var higline = GetHighlightLine(line.LineNumber);
+            if (line.Length == 0) return -1;
 
-                if (higline != null && higline.Sections != null && higline.Sections.Count > 0)
-                {
-                    foreach (var item in higline.Sections)
-                    {
-                        if (item.Offset >= startOffset && this.SectionNames.Contains(item.Color.Name))
-                        {
-                            switch (item.Color.Name)
-                            {
-                                case StringFlag:
-
-                                    return item.Offset;
-
-                                case SectionEndFlag:
-                                case SectionFlag:
-                                    return item.Offset;
-                            }
-                        }
-                    }
-                }
-            }
-            return -1;
+            // 直接定位下一个注释或路径区间。
+            var sections = GetCommentSections(line);
+            int index = FindFirstSection(sections, startOffset);
+            return index < sections.Count ? sections[index].Offset : -1;
         }
 
         private VisualLineElement ConstructLstFilePathElement(DocumentLine line, int offset)
