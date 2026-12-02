@@ -25,6 +25,10 @@
     <SignAssembly>False</SignAssembly>
   </PropertyGroup>
   <ItemGroup>
+    <!-- 使用兼容布局算法，避免拖动停靠分隔条时 WPF 因浮点余量反复分配星号列宽。 -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Controls.Grid.StarDefinitionsCanExceedAvailableSpace" Value="true" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="ViewModels\NPK\**" />
     <Compile Remove="ViewModels\PublicSetting\**" />
     <Compile Remove="Views\新文件夹\**" />
